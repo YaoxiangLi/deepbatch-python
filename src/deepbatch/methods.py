@@ -377,6 +377,24 @@ def _local_fdr(p):
     return out
 
 
+def _hidden_count(resid, model, permutations, rng):
+    """Number of residual factors stronger than in permuted data (Buja and Eyuboglu)."""
+    hat = model @ np.linalg.pinv(model)
+    size = min(resid.shape) - int(np.ceil(np.trace(hat) - 1e-8))
+    if size < 2:
+        raise ValueError("Too few samples for this many protected covariates.")
+
+    def share(m):
+        s = np.linalg.svd(m, compute_uv=False)[:size] ** 2
+        return s / s.sum()
+
+    seen, higher = share(resid), np.zeros(size)
+    for _ in range(permutations):
+        null = rng.permuted(resid, axis=0)
+        higher += share(null - hat @ null) >= seen
+    return int((np.maximum.accumulate(higher / permutations) <= 0.1).sum())
+
+
 def _sva(x, model, *, permutations=20, rounds=5, seed=0):
     """Iteratively reweighted surrogate variable analysis, after sva::sva.
 
@@ -386,21 +404,7 @@ def _sva(x, model, *, permutations=20, rounds=5, seed=0):
     n = len(x)
     hat = model @ np.linalg.pinv(model)
     resid = x - hat @ x
-    size = min(x.shape) - int(np.ceil(np.trace(hat) - 1e-8))
-    if size < 2:
-        raise ValueError("'sva' has too few samples for this many protected covariates.")
-
-    def share(m):
-        s = np.linalg.svd(m, compute_uv=False)[:size] ** 2
-        return s / s.sum()
-
-    rng = np.random.default_rng(seed)
-    seen = share(resid)
-    higher = np.zeros(size)
-    for _ in range(permutations):
-        null = rng.permuted(resid, axis=0)
-        higher += share(null - hat @ null) >= seen
-    k = int((np.maximum.accumulate(higher / permutations) <= 0.1).sum())
+    k = _hidden_count(resid, model, permutations, np.random.default_rng(seed))
     if k == 0:
         return x.copy(), 0
     if n - model.shape[1] - k < 1:

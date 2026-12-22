@@ -22,7 +22,8 @@ __all__ += ["Dataset", "catalog", "load_dataset", "evaluate", "fit_correction",
 
 
 from .design import DesignCheck, check_design, cramers_v
-from .detection import (Detection, detect, dispersion_test, energy_test, feature_rank_tests, feature_scale_tests,
+from .detection import (Detection, batch_classifier, change_points, hidden_factors, replicate_icc,
+                        signal_to_noise, detect, dispersion_test, energy_test, feature_rank_tests, feature_scale_tests,
                         knn_batch_rejection, lisi, pca_scores, permutation_tests)
 from .methods import CorrectionResult, correct, shrunken_offsets
 from .compare import compare_methods
@@ -30,6 +31,7 @@ from .registry import list_methods
 from .report import report
 
 __all__ += ["DesignCheck", "check_design", "cramers_v", "Detection", "detect", "dispersion_test", "energy_test",
+            "batch_classifier", "change_points", "hidden_factors", "replicate_icc", "signal_to_noise",
             "feature_rank_tests", "feature_scale_tests", "knn_batch_rejection", "lisi", "pca_scores",
             "permutation_tests", "CorrectionResult", "correct", "shrunken_offsets", "compare_methods",
             "list_methods", "report"]

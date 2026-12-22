@@ -337,13 +337,15 @@
   "data": [
    "any"
   ],
-  "needs": [],
+  "needs": [
+   "batch"
+  ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "licence": "",
@@ -360,11 +362,11 @@
    "order"
   ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "licence": "",
@@ -377,13 +379,15 @@
   "data": [
    "any"
   ],
-  "needs": [],
+  "needs": [
+   "batch"
+  ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "licence": "",
@@ -396,13 +400,15 @@
   "data": [
    "any"
   ],
-  "needs": [],
+  "needs": [
+   "replicates"
+  ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "licence": "",
@@ -415,13 +421,15 @@
   "data": [
    "any"
   ],
-  "needs": [],
+  "needs": [
+   "replicates"
+  ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "licence": "",

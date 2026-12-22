@@ -282,6 +282,142 @@ def energy_test(data, batch, *, permutations=199, seed=0):
     return pd.Series({"energy_r2": observed, "p_value": (1 + hits) / (1 + permutations)})
 
 
+def batch_classifier(data, batch, *, folds=5, permutations=199, seed=0):
+    """How well batch can be predicted for samples a classifier has not seen.
+
+    Ridge regression on centred features, with folds that do not depend on the
+    labels. Balanced accuracy averages the share of correct calls over batches,
+    so guessing gives one divided by the number of batches.
+    """
+    x = _matrix(data)
+    codes, levels = pd.factorize(_labels(batch, data.index))
+    n, k = len(x), len(levels)
+    if k < 2 or np.bincount(codes).min() < 2 or n < 2 * folds:
+        raise ValueError("The classifier needs two samples per batch and ten samples in total.")
+    fold = np.empty(n, int)
+    fold[np.argsort((np.arange(1, n + 1) * 0.6180339887) % 1, kind="stable")] = np.arange(n) % folds
+    weights = np.zeros((n, n))
+    for v in range(folds):
+        tr, te = fold != v, fold == v
+        centre = x[tr].mean(0)
+        a, b = x[tr] - centre, x[te] - centre
+        gram = a @ a.T
+        ridge = np.trace(gram) / len(gram)
+        if ridge <= 0:
+            raise ValueError("The classifier needs variation in the training samples.")
+        h = np.linalg.solve(gram + ridge * np.eye(len(gram)), a @ b.T).T
+        weights[np.ix_(te, tr)] = h - h.mean(1, keepdims=True)
+
+    def accuracy(labels):
+        hit = (weights @ _indicator(labels)).argmax(1) == labels
+        return (np.bincount(labels, hit) / np.bincount(labels)).mean()
+
+    rng = np.random.default_rng(seed)
+    seen = accuracy(codes)
+    hits = sum(accuracy(rng.permutation(codes)) >= seen - 1e-12 for _ in range(permutations))
+    return pd.Series({"balanced_accuracy": seen, "chance": 1 / k, "p_value": (1 + hits) / (1 + permutations)})
+
+
+def change_points(data, order, *, components=5, shortest=5, permutations=999, alpha=0.05, seed=0):
+    """Places along the run where the main patterns jump, without using batch labels.
+
+    The run is split where two means describe the leading principal components
+    best, and each part is split again while a permutation test supports it.
+    Gradual drift can also produce splits. `after_run` is the last sample before
+    the jump, `r2` the variation in that stretch that the jump explains.
+    """
+    values = pd.Series(order, index=data.index).astype(float)
+    if values.isna().any() or values.duplicated().any():
+        raise ValueError("Change points need a run order that is complete and unique across batches.")
+    values = values.sort_values()
+    z = pca_scores(data.loc[values.index], components)[0].to_numpy()
+    if len(z) < 2 * shortest:
+        raise ValueError(f"Change points need at least {2 * shortest} samples.")
+    rng = np.random.default_rng(seed)
+
+    def split(part):
+        n = len(part)
+        part = part - part.mean(0)
+        left = np.arange(1, n)[:, None]
+        gain = (np.cumsum(part, axis=0)[:-1] ** 2 * n / (left * (n - left))).sum(1)[shortest - 1:n - shortest]
+        at = int(gain.argmax())
+        return at + shortest, gain[at] / max((part ** 2).sum(), 1e-300)
+
+    found, todo = [], [(0, len(z))]
+    while todo:
+        lo, hi = todo.pop()
+        if hi - lo < 2 * shortest:
+            continue
+        at, r2 = split(z[lo:hi])
+        hits = sum(split(rng.permutation(z[lo:hi]))[1] >= r2 - 1e-12 for _ in range(permutations))
+        p = (1 + hits) / (1 + permutations)
+        if p <= alpha * (hi - lo) / len(z):  # Short stretches get a smaller share of the error rate.
+            found.append((lo + at, values.index[lo + at - 1], values.iloc[lo + at - 1], r2, p))
+            todo += [(lo, lo + at), (lo + at, hi)]
+    table = pd.DataFrame(found, columns=["position", "after_sample", "after_run", "r2", "p_value"])
+    return table.sort_values("position", ignore_index=True)
+
+
+def hidden_factors(data, batch, protected=None, *, permutations=20, seed=0):
+    """Number of strong patterns not explained by the protected covariates.
+
+    batch_r2 is the average share of these patterns that the known batches
+    explain; a low value points to unrecorded batches or other hidden sources.
+    """
+    from .methods import _hidden_count
+    x = _matrix(data)
+    codes, levels = pd.factorize(_labels(batch, data.index))
+    model = np.ones((len(x), 1))
+    if protected is not None and protected.shape[1]:
+        model = np.column_stack((model, pd.get_dummies(protected, drop_first=True, dtype=float).to_numpy()))
+    resid = x - model @ (np.linalg.pinv(model) @ x)
+    k = _hidden_count(resid, model, permutations, np.random.default_rng(seed))
+    if k == 0:
+        return pd.Series({"factors": 0.0, "share_of_variation": 0.0, "batch_r2": np.nan})
+    u, s, _ = np.linalg.svd(resid, full_matrices=False)
+    z = _indicator(codes)
+    fitted = z @ ((z.T @ u[:, :k]) / z.sum(0)[:, None])
+    return pd.Series({"factors": k, "share_of_variation": (s[:k] ** 2).sum() / (s ** 2).sum(),
+                      "batch_r2": ((fitted - u[:, :k].mean(0)) ** 2).sum() / ((u[:, :k] - u[:, :k].mean(0)) ** 2).sum()})
+
+
+def _repeats(sample, index):
+    s = pd.Series(sample).reindex(index)
+    if not s.duplicated(keep=False)[s.notna()].any() or s.nunique() < 2:
+        raise ValueError("Replicate scores need at least two samples, one of them measured more than once.")
+    return s.notna().to_numpy(), pd.factorize(s.dropna())[0]
+
+
+def replicate_icc(data, sample):
+    """One-way intraclass correlation of every feature: 1 means repeats agree perfectly."""
+    known, codes = _repeats(sample, data.index)
+    x = _matrix(data)[known]
+    z = _indicator(codes)
+    size, n, k = z.sum(0), len(x), z.shape[1]
+    means = (z.T @ x) / size[:, None]
+    within = ((x - means[codes]) ** 2).sum(0) / (n - k)
+    between = (size[:, None] * (means - x.mean(0)) ** 2).sum(0) / (k - 1)
+    typical = (n - (size ** 2).sum() / n) / (k - 1)
+    total = between + (typical - 1) * within
+    return pd.DataFrame({"icc": np.divide(between - within, total, out=np.full(len(total), np.nan), where=total > 0)},
+                        index=data.columns)
+
+
+def signal_to_noise(data, sample):
+    """Distances between different samples against distances between repeats, in decibels.
+
+    Follows the Quartet project: squared distances on the first two principal
+    components, weighted by the variation that each explains.
+    """
+    known, codes = _repeats(sample, data.index)
+    scores, share = pca_scores(data[known], 2)
+    z = scores.to_numpy() * np.sqrt(share.to_numpy())
+    i, j = np.triu_indices(len(z), 1)
+    d = ((z[i] - z[j]) ** 2).sum(1)
+    same = codes[i] == codes[j]
+    return float(10 * np.log10(d[~same].mean() / d[same].mean()))
+
+
 @dataclass
 class Detection:
     """Scalar results in `table`, per-feature results in `features`."""
@@ -301,15 +437,19 @@ class Detection:
 
 
 DETECT_DEFAULT = ("adaptive", "variance", "pcr", "dispersion", "silhouette", "feature_f", "feature_scale")
-DETECT_ALL = DETECT_DEFAULT + ("gpca", "kruskal", "energy", "lisi", "knn_rejection")
+DETECT_ALL = DETECT_DEFAULT + ("gpca", "kruskal", "energy", "lisi", "knn_rejection", "classifier", "sva_factors",
+                              "change_points", "icc", "snr")
 
 
-def detect(data, obs, *, batch="batch", protected=(), methods=None, permutations=999, seed=0, alpha=0.05):
+def detect(data, obs, *, batch="batch", protected=(), methods=None, permutations=999, seed=0, alpha=0.05,
+           order="order", sample="sample"):
     """Run batch-detection methods and collect them in one table.
 
     data: samples-by-features DataFrame on an analysis scale (for example log2).
     obs: sample metadata holding the batch column and any protected columns.
     methods: names from DETECT_ALL, 'all', or None for the default set.
+    order: run-order column, used by 'change_points'.
+    sample: column that is equal for repeats of one sample, used by 'icc' and 'snr'.
     """
     if isinstance(protected, str):
         protected = [protected]
@@ -331,6 +471,11 @@ def detect(data, obs, *, batch="batch", protected=(), methods=None, permutations
     def pcs():
         return pca_scores(data, 30)[0]
 
+    def need(column, name):
+        if column not in obs:
+            raise ValueError(f"'{name}' needs the column '{column}' in obs.")
+        return obs.loc[data.index, column]
+
     def run(name):
         if name == "adaptive":
             return permutation_tests(data, b, cov, permutations=permutations, seed=seed)
@@ -350,13 +495,25 @@ def detect(data, obs, *, batch="batch", protected=(), methods=None, permutations
             return {"median_lisi": lisi(pcs(), b).median(), "best_possible": 1 / ((b.value_counts(normalize=True) ** 2).sum())}
         if name == "knn_rejection":
             return {"rejection_rate": knn_batch_rejection(pcs(), b)}
+        if name == "classifier":
+            return batch_classifier(data, b, permutations=permutations, seed=seed)
+        if name == "sva_factors":
+            return hidden_factors(data, b, cov, seed=seed)
+        if name == "change_points":
+            jumps = change_points(data, need(order, name), permutations=permutations, alpha=alpha, seed=seed)
+            return {"jumps": len(jumps), "largest_r2": jumps.r2.max() if len(jumps) else 0.0}
+        if name == "snr":
+            return {"decibels": signal_to_noise(data, need(sample, name))}
+        if name == "icc":
+            features[name] = replicate_icc(data, need(sample, name))
+            return {"median_icc": features[name].icc.median()}
         out = {"feature_f": lambda: feature_batch_tests(data, b, cov),
                "feature_scale": lambda: feature_scale_tests(data, b),
                "kruskal": lambda: feature_rank_tests(data, b)}[name]()
         features[name] = out
         return {"features_below_q05": (out.bh_q.dropna() < 0.05).mean()}
 
-    unadjusted = {"silhouette", "gpca", "kruskal", "energy", "lisi", "knn_rejection", "feature_scale"}
+    unadjusted = {"silhouette", "gpca", "kruskal", "energy", "lisi", "knn_rejection", "feature_scale", "classifier"}
     for name in methods:
         note = "not adjusted for protected covariates" if protected and name in unadjusted else ""
         try:

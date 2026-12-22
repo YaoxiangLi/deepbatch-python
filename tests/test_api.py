@@ -18,7 +18,8 @@ class ApiTests(unittest.TestCase):
         self.x, self.obs = self.sim.observed.matrix, self.sim.observed.obs
 
     def test_detect_runs_every_method(self):
-        out = db.detect(self.x, self.obs, protected="group", methods="all", permutations=99)
+        obs = self.obs.assign(order=range(len(self.obs)), sample=[i // 2 for i in range(len(self.obs))])
+        out = db.detect(self.x, obs, protected="group", methods="all", permutations=99)
         self.assertTrue(out.detected)
         self.assertEqual(set(out.table.status), {"ok"})
 
@@ -52,6 +53,27 @@ class ApiTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fully confounded"):
             db.correct(self.x, obs.drop(columns="reference"), protected="group")
         self.assertEqual(db.correct(self.x, obs, protected="group").method, "ratio")
+
+    def test_run_order_jumps_classifier_and_replicates(self):
+        r = np.random.default_rng(0)
+        obs = pd.DataFrame({"batch": np.repeat(["a", "b", "c"], 20), "order": np.arange(60),
+                            "sample": np.tile(np.arange(20), 3).astype(str)}, index=[f"s{i}" for i in range(60)])
+        noise = pd.DataFrame(r.normal(size=(60, 40)), index=obs.index)
+        x = noise + r.normal(size=(3, 40)).repeat(20, axis=0)
+        mixed = obs.sample(frac=1, random_state=1).index  # Row order must not matter.
+        jumps = db.change_points(x.loc[mixed], obs.order.loc[mixed])
+        self.assertEqual(list(jumps.after_run), [19, 39])
+        self.assertEqual(len(db.change_points(noise, obs.order)), 0)
+        self.assertGreater(db.batch_classifier(x, obs.batch).balanced_accuracy, 0.9)
+        self.assertLess(db.batch_classifier(noise, obs.batch).balanced_accuracy, 0.55)
+        self.assertEqual(db.hidden_factors(x, obs.batch).factors, 2)
+        self.assertGreater(db.hidden_factors(x, obs.batch).batch_r2, 0.8)
+        good = pd.DataFrame(np.tile(r.normal(0, 3, (20, 40)), (3, 1)), index=obs.index) + noise
+        self.assertAlmostEqual(db.replicate_icc(good, obs["sample"]).icc.median(), 0.9, delta=0.04)
+        self.assertGreater(db.signal_to_noise(good, obs["sample"]), 5)
+        self.assertLess(abs(db.signal_to_noise(noise, obs["sample"])), 2)
+        table = db.detect(x, obs.drop(columns="sample"), methods=["icc", "snr"]).table
+        self.assertEqual(set(table.status), {"ineligible"})
 
     def test_shrinkage_aligns_spread_only_where_it_differs(self):
         from deepbatch.methods import _shrink, shrunken_offsets
