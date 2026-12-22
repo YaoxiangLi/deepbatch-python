@@ -1,0 +1,84 @@
+import importlib.util
+import unittest
+
+import numpy as np
+import pandas as pd
+from scipy.stats import levene
+
+import deepbatch as db
+from deepbatch.detection import DETECT_ALL
+from deepbatch.methods import CORRECT_METHODS
+
+HAS_MPL = importlib.util.find_spec("matplotlib") is not None
+
+
+class ApiTests(unittest.TestCase):
+    def setUp(self):
+        self.sim = db.simulate({"batches": 3, "confounding": 0.4, "features": 60}, seed=5)
+        self.x, self.obs = self.sim.observed.matrix, self.sim.observed.obs
+
+    def test_detect_runs_every_method(self):
+        out = db.detect(self.x, self.obs, protected="group", methods="all", permutations=99)
+        self.assertTrue(out.detected)
+        self.assertEqual(set(out.table.status), {"ok"})
+
+    def test_multibatch_permanova_matches_partial_ss(self):
+        # One stratum: the permutation R2 is the ordinary batch share of variation.
+        p = db.permutation_tests(self.x, self.obs.batch, permutations=9)
+        self.assertAlmostEqual(p.permanova_r2, db.fit_batch(self.x, self.obs.batch).global_scores.batch_share_total)
+
+    def test_brown_forsythe_matches_scipy(self):
+        groups = [self.x[self.obs.batch == b] for b in self.obs.batch.unique()]
+        expected = [levene(*[g[c] for g in groups], center="median").pvalue for c in self.x]
+        np.testing.assert_allclose(db.feature_scale_tests(self.x, self.obs.batch).p_value, expected)
+
+    def test_corrections_reduce_error_and_keep_shape(self):
+        clean = self.sim.clean.matrix
+        base = ((self.x - clean) ** 2).to_numpy().mean()
+        for m in set(CORRECT_METHODS) - {"ruvg", "quantile", "none"}:
+            out = db.correct(self.x, self.obs, method=m, protected="group")
+            self.assertTrue(out.matrix.columns.equals(self.x.columns))
+            self.assertLess(((out.matrix - clean) ** 2).to_numpy().mean(), base, m)
+
+    def test_confounded_design_is_refused_without_references(self):
+        obs = self.obs.assign(group=self.obs.batch)
+        self.assertEqual(db.check_design(obs.batch, obs[["group"]]).status, "confounded")
+        with self.assertRaisesRegex(ValueError, "fully confounded"):
+            db.correct(self.x, obs.drop(columns="reference"), protected="group")
+        self.assertEqual(db.correct(self.x, obs, protected="group").method, "ratio")
+
+    def test_shrinkage_leaves_null_data_nearly_unchanged(self):
+        n = db.simulate({"effect": "null", "features": 300}, seed=2).observed
+        change = {m: np.abs(db.correct(n.matrix, n.obs, method=m, protected="group").matrix - n.matrix).to_numpy().mean()
+                  for m in ("limma", "shrink")}
+        self.assertLess(change["shrink"], 0.35 * change["limma"])
+
+    def test_quantile_equalises_distributions(self):
+        y = np.sort(db.correct(self.x, self.obs, method="quantile").matrix.to_numpy(), axis=1)
+        np.testing.assert_allclose(y, np.tile(y[0], (len(y), 1)))
+
+    def test_registry(self):
+        t = db.list_methods()
+        self.assertTrue(t.id.is_unique)
+        native = set(t[(t.task == "correct") & (t.python == "native")].id)
+        self.assertEqual(native, set(CORRECT_METHODS))
+        native = set(t[(t.task == "detect") & (t.python == "native")].id)
+        self.assertEqual(native, set(DETECT_ALL) | {"qc_metrics"})
+        self.assertNotIn("qc_drift", set(db.list_methods("correct", have=["batch"]).id))
+
+    @unittest.skipUnless(HAS_MPL, "matplotlib not installed")
+    def test_report_is_self_contained_and_escapes(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "r.html"
+            db.report(self.x, self.obs, path, protected="group", title="<script>x</script>", permutations=49)
+            text = path.read_text()
+        self.assertNotIn("<script", text)
+        self.assertNotIn("skipped", text)
+        self.assertNotIn('src="http', text)
+        self.assertIn("Methods text", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

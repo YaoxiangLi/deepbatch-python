@@ -1,0 +1,10 @@
+scenario,test,runs,rejection_rate,lower,upper
+null,dense_p,300,0.0567,0.0357,0.0889
+null,sparse_p,300,0.0500,0.0305,0.0808
+null,omnibus_p,300,0.0533,0.0331,0.0849
+dense,dense_p,300,0.9500,0.9192,0.9695
+dense,sparse_p,300,0.4367,0.3817,0.4932
+dense,omnibus_p,300,0.9300,0.8954,0.9538
+sparse,dense_p,300,0.3267,0.2761,0.3816
+sparse,sparse_p,300,0.6600,0.6047,0.7113
+sparse,omnibus_p,300,0.6400,0.5842,0.6922

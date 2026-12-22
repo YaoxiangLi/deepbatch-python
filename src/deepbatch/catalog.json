@@ -1,0 +1,146 @@
+[
+  {
+    "id": "quartet-rna",
+    "assay": "bulk RNA-seq",
+    "design": "Four repeated reference materials across ten batches",
+    "endpoint": "D6 calibration, held-out donor replicate contrasts",
+    "source": "https://github.com/YingYu12345/Reference_standard_protocol",
+    "runnable": true
+  },
+  {
+    "id": "cellbench",
+    "assay": "single-cell RNA mixtures",
+    "design": "Known RNA proportions at multiple input masses on two protocols",
+    "endpoint": "Compare protocol effects within mixture and input mass",
+    "source": "https://github.com/LuyiTian/CellBench_data",
+    "runnable": true
+  },
+  {
+    "id": "serrf",
+    "assay": "lipidomics",
+    "design": "Pooled QC injections, injection order and separate validation material",
+    "endpoint": "Estimate QC drift and score validation precision",
+    "source": "https://github.com/slfan2013/Shiny-SERRF",
+    "runnable": true
+  },
+  {
+    "id": "quartet-metabolomics",
+    "assay": "metabolomics",
+    "design": "Repeated family reference materials",
+    "endpoint": "Use within-material cross-batch agreement; verify design per release",
+    "source": "https://docs.chinese-quartet.org/getting_started/request_omics_data/",
+    "runnable": false
+  },
+  {
+    "id": "quartet-proteomics",
+    "assay": "proteomics",
+    "design": "Repeated family reference materials",
+    "endpoint": "Use within-material cross-batch agreement; verify design per release",
+    "source": "https://docs.chinese-quartet.org/getting_started/request_omics_data/",
+    "runnable": false
+  },
+  {
+    "id": "quartet-methylation",
+    "assay": "methylation",
+    "design": "Repeated family reference materials",
+    "endpoint": "Use within-material cross-batch agreement; verify design per release",
+    "source": "https://docs.chinese-quartet.org/getting_started/request_omics_data/",
+    "runnable": false
+  },
+  {
+    "id": "quartet-miRNA",
+    "assay": "miRNA",
+    "design": "Repeated family reference materials",
+    "endpoint": "Use within-material cross-batch agreement; verify design per release",
+    "source": "https://docs.chinese-quartet.org/getting_started/request_omics_data/",
+    "runnable": false
+  },
+  {
+    "id": "PXD045065",
+    "assay": "proteomics MS",
+    "design": "Multi-laboratory Quartet standards",
+    "endpoint": "Compare reference ratios and missing peptides across labs",
+    "source": "https://proteomecentral.proteomexchange.org/cgi/GetDataset?ID=PXD045065",
+    "runnable": false
+  },
+  {
+    "id": "GSE194028",
+    "assay": "single-cell ATAC",
+    "design": "PBMC technical and center replicates",
+    "endpoint": "Pseudobulk common genome-build peaks by donor and cell type",
+    "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE194028",
+    "runnable": false
+  },
+  {
+    "id": "ENCSR637XSC",
+    "assay": "bulk ATAC",
+    "design": "GM12878 replicate libraries",
+    "endpoint": "Compare coverage and peak overlap within target; audit library independence",
+    "source": "https://www.encodeproject.org/experiments/ENCSR637XSC/",
+    "runnable": false
+  },
+  {
+    "id": "ENCSR000AKC",
+    "assay": "H3K27ac ChIP-seq",
+    "design": "GM12878 replicate libraries",
+    "endpoint": "Compare coverage and peak overlap within target; audit library independence",
+    "source": "https://www.encodeproject.org/experiments/ENCSR000AKC/",
+    "runnable": false
+  },
+  {
+    "id": "ENCSR000AKD",
+    "assay": "H3K27me3 ChIP-seq",
+    "design": "GM12878 replicate libraries",
+    "endpoint": "Compare coverage and peak overlap within target; audit library independence",
+    "source": "https://www.encodeproject.org/experiments/ENCSR000AKD/",
+    "runnable": false
+  },
+  {
+    "id": "GSE124557",
+    "assay": "CUT&Tag",
+    "design": "Histone profiling across assay conditions",
+    "endpoint": "Match target and material before replicate agreement analysis",
+    "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE124557",
+    "runnable": false
+  },
+  {
+    "id": "GSE84474",
+    "assay": "CUT&RUN",
+    "design": "Chromatin profiling with targeted digestion",
+    "endpoint": "Match target and material; audit replicate labels",
+    "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE84474",
+    "runnable": false
+  },
+  {
+    "id": "MBQC",
+    "assay": "microbiome",
+    "design": "Shared specimens processed across laboratories",
+    "endpoint": "Measure taxon profile agreement within specimen",
+    "source": "https://www.hmpdacc.org/hmp/MBQC/",
+    "runnable": false
+  },
+  {
+    "id": "GSE5350",
+    "assay": "microarray",
+    "design": "MAQC reference RNAs and titrations across sites",
+    "endpoint": "Check titration order and site agreement",
+    "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE5350",
+    "runnable": false
+  },
+  {
+    "id": "spatialLIBD",
+    "assay": "spatial transcriptomics",
+    "design": "Neighboring DLPFC sections and layer annotations",
+    "endpoint": "Compare matched layers within donor; adjacent tissue varies biologically",
+    "source": "https://research.libd.org/spatialLIBD/",
+    "runnable": false
+  },
+  {
+    "id": "GIAB",
+    "assay": "whole-genome sequencing",
+    "design": "Reference genomes with high-confidence variant calls",
+    "endpoint": "Assess variant accuracy by platform within benchmark regions",
+    "source": "https://www.nist.gov/programs-projects/genome-bottle",
+    "runnable": false
+  }
+]

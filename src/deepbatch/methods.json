@@ -1,0 +1,1376 @@
+[
+ {
+  "id": "adaptive",
+  "title": "Dense/sparse omnibus permutation test, with Euclidean PERMANOVA",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "variance",
+  "title": "Adjusted variance shares",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "pcr",
+  "title": "Principal component regression",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "dispersion",
+  "title": "Within-batch dispersion test",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Slightly liberal (about 7% at a nominal 5%) when batch-by-group cells are very small."
+ },
+ {
+  "id": "silhouette",
+  "title": "Batch silhouette width",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "feature_f",
+  "title": "Per-feature partial F tests",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "feature_scale",
+  "title": "Per-feature Brown-Forsythe variance tests",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "gpca",
+  "title": "Guided PCA",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "kruskal",
+  "title": "Per-feature Kruskal-Wallis tests",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "energy",
+  "title": "Energy-distance test",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "lisi",
+  "title": "Local inverse Simpson index",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "knn_rejection",
+  "title": "kBET-style neighbourhood rejection rate",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Descriptive: neighbourhoods overlap. Not identical to the kBET package."
+ },
+ {
+  "id": "pvca",
+  "title": "PVCA",
+  "task": "detect",
+  "data": [
+   "microarray",
+   "proteomics",
+   "metabolomics"
+  ],
+  "needs": [],
+  "python": {
+   "status": "wrapper",
+   "package": "R pvca"
+  },
+  "r": {
+   "status": "planned",
+   "package": "pvca"
+  },
+  "licence": "LGPL (>= 2.0)",
+  "note": ""
+ },
+ {
+  "id": "variancePartition",
+  "title": "variancePartition",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "wrapper",
+   "package": "R variancePartition"
+  },
+  "r": {
+   "status": "planned",
+   "package": "variancePartition"
+  },
+  "licence": "GPL-2",
+  "note": ""
+ },
+ {
+  "id": "permdisp",
+  "title": "PERMDISP",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "wrapper",
+   "package": "R vegan"
+  },
+  "r": {
+   "status": "planned",
+   "package": "vegan"
+  },
+  "licence": "GPL-2",
+  "note": ""
+ },
+ {
+  "id": "scib",
+  "title": "scIB metrics",
+  "task": "detect",
+  "data": [
+   "scrna",
+   "scatac"
+  ],
+  "needs": [
+   "embedding"
+  ],
+  "python": {
+   "status": "wrapper",
+   "package": "scib-metrics"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "BSD-3-Clause",
+  "note": ""
+ },
+ {
+  "id": "qc_metrics",
+  "title": "QC RSD and D-ratio",
+  "task": "detect",
+  "data": [
+   "metabolomics",
+   "proteomics"
+  ],
+  "needs": [
+   "qc"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "sva_factors",
+  "title": "Surrogate variables for unknown batches",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "change_points",
+  "title": "Run-order change points",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "order"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "classifier",
+  "title": "Batch-prediction classifier",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "icc",
+  "title": "Intraclass correlation of replicates",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "snr",
+  "title": "Reference-material signal-to-noise",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "none",
+  "title": "No correction",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "limma",
+  "title": "Linear-model offsets (removeBatchEffect)",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "wrapper",
+   "package": "limma"
+  },
+  "licence": "GPL (>= 2)",
+  "note": ""
+ },
+ {
+  "id": "combat",
+  "title": "ComBat",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "wrapper",
+   "package": "sva"
+  },
+  "licence": "Artistic-2.0",
+  "note": ""
+ },
+ {
+  "id": "shrink",
+  "title": "Shrunken linear-model offsets",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Experimental. Corrects shifts only, not differences in spread."
+ },
+ {
+  "id": "ratio",
+  "title": "Ratio to shared reference",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch",
+   "reference"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "center_mean",
+  "title": "Per-batch mean centring",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Removes biology when groups are unbalanced across batches."
+ },
+ {
+  "id": "center_median",
+  "title": "Per-batch median centring",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Removes biology when groups are unbalanced across batches."
+ },
+ {
+  "id": "zscore",
+  "title": "Per-batch mean and variance alignment",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Removes biology when groups are unbalanced across batches."
+ },
+ {
+  "id": "quantile",
+  "title": "Quantile normalisation",
+  "task": "correct",
+  "data": [
+   "microarray",
+   "rnaseq",
+   "proteomics",
+   "methylation"
+  ],
+  "needs": [],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "qc_drift",
+  "title": "QC local-linear drift correction",
+  "task": "correct",
+  "data": [
+   "metabolomics",
+   "proteomics"
+  ],
+  "needs": [
+   "batch",
+   "reference",
+   "order"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "ruvg",
+  "title": "RUVg on a log scale",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "controls"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": ""
+ },
+ {
+  "id": "combat_seq",
+  "title": "ComBat-seq",
+  "task": "correct",
+  "data": [
+   "rnaseq",
+   "scrna"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "inmoose"
+  },
+  "r": {
+   "status": "planned",
+   "package": "sva"
+  },
+  "licence": "Artistic-2.0 (R), GPL-3 (Python)",
+  "note": ""
+ },
+ {
+  "id": "sva",
+  "title": "Surrogate variable analysis",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [],
+  "python": {
+   "status": "planned",
+   "package": "inmoose"
+  },
+  "r": {
+   "status": "planned",
+   "package": "sva"
+  },
+  "licence": "Artistic-2.0",
+  "note": ""
+ },
+ {
+  "id": "ruvseq",
+  "title": "RUVSeq (RUVg, RUVs, RUVr)",
+  "task": "correct",
+  "data": [
+   "rnaseq"
+  ],
+  "needs": [
+   "controls"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "RUVSeq"
+  },
+  "licence": "Artistic-2.0",
+  "note": ""
+ },
+ {
+  "id": "harman",
+  "title": "Harman",
+  "task": "correct",
+  "data": [
+   "microarray",
+   "methylation"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "Harman"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "eigenms",
+  "title": "EigenMS",
+  "task": "correct",
+  "data": [
+   "proteomics",
+   "metabolomics"
+  ],
+  "needs": [],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "ProteoMM"
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "recombat",
+  "title": "reComBat (regularised)",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "reComBat"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "BSD-3-Clause",
+  "note": ""
+ },
+ {
+  "id": "statTarget",
+  "title": "QC-RFSC and QC-RLSC",
+  "task": "correct",
+  "data": [
+   "metabolomics",
+   "proteomics"
+  ],
+  "needs": [
+   "batch",
+   "reference",
+   "order"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "statTarget"
+  },
+  "licence": "LGPL (>= 3)",
+  "note": ""
+ },
+ {
+  "id": "pmp",
+  "title": "QC robust spline",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "batch",
+   "reference",
+   "order"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "pmp"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "tiger",
+  "title": "TIGER",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "batch",
+   "reference",
+   "order"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "TIGERr"
+  },
+  "licence": "GPL (>= 3)",
+  "note": ""
+ },
+ {
+  "id": "batchcorr",
+  "title": "batchCorr",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "batch",
+   "reference",
+   "order"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "batchCorr"
+  },
+  "licence": "GPL-2",
+  "note": ""
+ },
+ {
+  "id": "probatch",
+  "title": "proBatch",
+  "task": "correct",
+  "data": [
+   "proteomics"
+  ],
+  "needs": [
+   "batch",
+   "order"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "proBatch"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "serrf",
+  "title": "SERRF",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "batch",
+   "reference",
+   "order"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
+ },
+ {
+  "id": "waveica",
+  "title": "WaveICA",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "batch",
+   "order"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
+ },
+ {
+  "id": "harmony",
+  "title": "Harmony",
+  "task": "correct",
+  "data": [
+   "scrna",
+   "scatac",
+   "cytometry"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "harmonypy"
+  },
+  "r": {
+   "status": "planned",
+   "package": "harmony"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "mnn",
+  "title": "MNN / fastMNN",
+  "task": "correct",
+  "data": [
+   "scrna"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "mnnpy"
+  },
+  "r": {
+   "status": "planned",
+   "package": "batchelor"
+  },
+  "licence": "GPL-3 (R), BSD-3 (Python)",
+  "note": ""
+ },
+ {
+  "id": "seurat",
+  "title": "Seurat CCA / RPCA",
+  "task": "correct",
+  "data": [
+   "scrna",
+   "scatac"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "Seurat"
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "liger",
+  "title": "LIGER",
+  "task": "correct",
+  "data": [
+   "scrna",
+   "scatac"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "pyliger"
+  },
+  "r": {
+   "status": "planned",
+   "package": "rliger"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "bbknn",
+  "title": "BBKNN",
+  "task": "correct",
+  "data": [
+   "scrna"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "bbknn"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "scanorama",
+  "title": "Scanorama",
+  "task": "correct",
+  "data": [
+   "scrna"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "scanorama"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "scvi",
+  "title": "scVI / scANVI / PeakVI",
+  "task": "correct",
+  "data": [
+   "scrna",
+   "scatac"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "scvi-tools"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "BSD-3-Clause",
+  "note": ""
+ },
+ {
+  "id": "scgen",
+  "title": "scGen",
+  "task": "correct",
+  "data": [
+   "scrna"
+  ],
+  "needs": [
+   "batch",
+   "celltype"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "scgen"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "scmerge",
+  "title": "scMerge",
+  "task": "correct",
+  "data": [
+   "scrna"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "scMerge"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "signac",
+  "title": "Signac LSI integration",
+  "task": "correct",
+  "data": [
+   "scatac"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "Signac"
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "precast",
+  "title": "PRECAST",
+  "task": "correct",
+  "data": [
+   "spatial"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "PRECAST"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "funnorm",
+  "title": "Functional normalisation",
+  "task": "correct",
+  "data": [
+   "methylation"
+  ],
+  "needs": [
+   "controls"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "minfi"
+  },
+  "licence": "Artistic-2.0",
+  "note": ""
+ },
+ {
+  "id": "beclear",
+  "title": "BEclear",
+  "task": "correct",
+  "data": [
+   "methylation"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "BEclear"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "mmuphin",
+  "title": "MMUPHin",
+  "task": "correct",
+  "data": [
+   "microbiome"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "MMUPHin"
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "plsda_batch",
+  "title": "PLSDA-batch",
+  "task": "correct",
+  "data": [
+   "microbiome"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": "PLSDAbatch"
+  },
+  "licence": "GPL-3",
+  "note": ""
+ },
+ {
+  "id": "conqur",
+  "title": "ConQuR",
+  "task": "correct",
+  "data": [
+   "microbiome"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
+ },
+ {
+  "id": "neurocombat",
+  "title": "neuroCombat",
+  "task": "correct",
+  "data": [
+   "imaging"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "neuroCombat"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "neuroharmonize",
+  "title": "neuroHarmonize (nonlinear covariates)",
+  "task": "correct",
+  "data": [
+   "imaging"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "neuroHarmonize"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "MIT",
+  "note": ""
+ },
+ {
+  "id": "cytonorm",
+  "title": "CytoNorm",
+  "task": "correct",
+  "data": [
+   "cytometry"
+  ],
+  "needs": [
+   "batch",
+   "reference"
+  ],
+  "python": {
+   "status": "planned",
+   "package": "cytonormpy"
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "MIT (Python)",
+  "note": ""
+ },
+ {
+  "id": "cycombine",
+  "title": "cyCombine",
+  "task": "correct",
+  "data": [
+   "cytometry"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "planned",
+   "package": null
+  },
+  "r": {
+   "status": "planned",
+   "package": null
+  },
+  "licence": "",
+  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
+ }
+]

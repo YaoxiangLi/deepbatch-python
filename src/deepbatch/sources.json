@@ -1,0 +1,48 @@
+{
+  "quartet-rna": [
+    [
+      "https://raw.githubusercontent.com/YingYu12345/Reference_standard_protocol/0a5df88a163f47e227d809c3e0ffaf1167fc34aa/example/input/",
+      "example_expr_multibatch_log2.csv",
+      "2975fbe6aa3f7477c671832076bbbc68ef206e2510da70a7fe940a31ae27d21a"
+    ],
+    [
+      "https://raw.githubusercontent.com/YingYu12345/Reference_standard_protocol/0a5df88a163f47e227d809c3e0ffaf1167fc34aa/example/input/",
+      "metadata.csv",
+      "148e043d897d4871ea54542adf2b0d0c2276725d76f5c6f240f57b8872f98be4"
+    ]
+  ],
+  "cellbench": [
+    [
+      "https://raw.githubusercontent.com/LuyiTian/CellBench_data/7d00ffb0bd043467f365a9358d7312f294f13c9f/data/csv/",
+      "RNAmix_celseq2.count.csv.gz",
+      "3bc1323f10f74779e69f068cbfd052633049745f69107bba4133368a01ec24b9"
+    ],
+    [
+      "https://raw.githubusercontent.com/LuyiTian/CellBench_data/7d00ffb0bd043467f365a9358d7312f294f13c9f/data/csv/",
+      "RNAmix_celseq2.metadata.csv.gz",
+      "b4dfd97335bb24691d22b16748410d42ea08c7dee634d2d9d2584ef2d9e60956"
+    ],
+    [
+      "https://raw.githubusercontent.com/LuyiTian/CellBench_data/7d00ffb0bd043467f365a9358d7312f294f13c9f/data/csv/",
+      "RNAmix_sortseq.count.csv.gz",
+      "81a2c15fc0fc1216328fa348ad3375b0b2faa604fce9811330b78a190cdfd3d0"
+    ],
+    [
+      "https://raw.githubusercontent.com/LuyiTian/CellBench_data/7d00ffb0bd043467f365a9358d7312f294f13c9f/data/csv/",
+      "RNAmix_sortseq.metadata.csv.gz",
+      "1ea8edd24736c3efdf7dec102e42b01b75df18a811084cfcfd2ea5c87b89fead"
+    ],
+    [
+      "https://raw.githubusercontent.com/LuyiTian/CellBench_data/7d00ffb0bd043467f365a9358d7312f294f13c9f/data/",
+      "mRNAmix_qc.RData",
+      "256f1c393757553a1a22ed74bc80f27b4c35b5445dddd0544270621d5bc4d2a9"
+    ]
+  ],
+  "serrf": [
+    [
+      "https://raw.githubusercontent.com/slfan2013/Shiny-SERRF/fb19f2a80a742dcdd469a9d9bcc1ecef8ee585a2/",
+      "SERRF example dataset - with validate.xlsx",
+      "23bdb821e5e7ae50d133d82e2f0d169dce659c70c1489e76d261a9254472aa9e"
+    ]
+  ]
+}
