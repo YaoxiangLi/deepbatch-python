@@ -19,6 +19,11 @@ keep = det.table[~det.table.metric.str.endswith("p_value") & ~det.table.metric.i
 det.features["feature_f"].to_csv(out / "feature_f.csv")
 for m in ("limma", "combat", "ratio", "shrink", "center_mean", "center_median", "zscore", "quantile"):
     db.correct(x, obs, method=m, protected="group").matrix.to_csv(out / f"correct_{m}.csv")
+wide = db.simulate({"batches": 3, "effect": "scale", "strength": 2.0, "features": 40, "confounding": 0.4},
+                   seed=8).observed
+wide.matrix.round(6).to_csv(out / "wide_x.csv")
+wide.obs[["batch", "group"]].to_csv(out / "wide_obs.csv")
+db.correct(wide.matrix.round(6), wide.obs, method="shrink", protected="group").matrix.to_csv(out / "wide_shrink.csv")
 db.correct(x, obs, method="ruvg", controls=list(x.columns[:10])).matrix.to_csv(out / "correct_ruvg.csv")
 
 # Reader examples: small invented files that follow each tool's export layout.

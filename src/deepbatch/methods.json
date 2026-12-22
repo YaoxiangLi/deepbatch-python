@@ -490,7 +490,7 @@
  },
  {
   "id": "shrink",
-  "title": "Shrunken linear-model offsets",
+  "title": "Shrunken batch shifts and spread",
   "task": "correct",
   "data": [
    "any"

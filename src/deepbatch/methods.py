@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from scipy.special import digamma, polygamma
+
 from .correction import fit_correction
 from .design import _encode, check_design
 from .model import _labels, _matrix, fit_batch
@@ -442,6 +444,55 @@ def shrunken_offsets(data, batch, protected=None):
     return pd.DataFrame(offsets * factor, index=fit.offsets.index, columns=data.columns), factor
 
 
+def _shrink(data, batch, protected=None, new=None):
+    """Remove shrunken batch offsets, then align spread where batches clearly differ in it.
+
+    The residuals of batch b and feature f are divided by exp(v / 2), where v is
+    the log variance ratio to the pooled variance. v is shrunk towards the batch
+    average by the method of moments, and a batch average or a spread between
+    features within three standard errors of zero is treated as zero.
+    new: optional (data, batch, protected) to correct with values estimated on `data`.
+    """
+    offsets, _ = shrunken_offsets(data, batch, protected)
+    target, target_batch, target_cov = new or (data, batch, protected)
+    n, levels = len(data), offsets.index
+
+    def design(cov):
+        return np.ones((len(cov), 1)) if protected is None else np.column_stack((np.ones(len(cov)), cov))
+    if protected is None:
+        base, base_new = design(data), design(target)
+    else:
+        both = pd.get_dummies(pd.concat([protected, target_cov], ignore_index=True), drop_first=True, dtype=float)
+        base, base_new = design(both.to_numpy()[:n]), design(both.to_numpy()[n:])
+    codes, codes_new = (levels.get_indexer(_labels(v, d.index)) for v, d in ((batch, data), (target_batch, target)))
+    x, x_new = (np.column_stack((b, (c[:, None] == np.arange(1, len(levels))).astype(float)))
+                for b, c in ((base, codes), (base_new, codes_new)))
+    y, y_new = _matrix(data), _matrix(target)
+    q, r = np.linalg.qr(x)
+    coef = np.linalg.solve(r, q.T @ y)
+    resid, resid_new = y - x @ coef, y_new - x_new @ coef
+    leverage = (q ** 2).sum(1)
+    noise = (resid ** 2).sum(0) / (n - x.shape[1])
+    ok = noise > np.finfo(float).eps * np.maximum(1, y.var(0))
+    out = y_new - offsets.to_numpy()[codes_new]
+    features = ok.sum()
+    for k in range(len(levels)):
+        i, j = codes == k, codes_new == k
+        df = (1 - leverage[i]).sum()
+        if df < 3 or features < 2:
+            continue
+        v = np.log(np.maximum((resid[i][:, ok] ** 2).sum(0) / df / noise[ok], 1e-6)) - (digamma(df / 2) - np.log(df / 2))
+        error, mean, spread = polygamma(1, df / 2), v.mean(), v.var()
+        tau2 = max(0, spread - error)
+        if abs(mean) <= 3 * np.sqrt(spread / features):
+            mean = 0
+        if tau2 <= 3 * (tau2 + error) * np.sqrt(2 / features):
+            tau2 = 0
+        v = mean + tau2 / (tau2 + error) * (v - v.mean())
+        out[np.ix_(j, ok)] += resid_new[np.ix_(j, ok)] * np.expm1(-v / 2)
+    return pd.DataFrame(out, index=target.index, columns=data.columns)
+
+
 def worth_correcting(data, batch, protected=None):
     """Whether subtracting estimated batch offsets should reduce error.
 
@@ -478,7 +529,7 @@ CORRECT_METHODS = {
     "eigenms": "Remove residual eigen-trends (EigenMS)",
     "sva": "Remove estimated hidden factors (surrogate variable analysis)",
     "ruvg": "Remove factors estimated from control features",
-    "shrink": "Experimental: linear-model offsets shrunk towards zero",
+    "shrink": "Experimental: batch shifts and spread, shrunk towards no change",
 }
 _IGNORES_BIOLOGY = {"center_mean", "center_median", "zscore"}
 
@@ -545,8 +596,7 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     elif method == "limma":
         y = fit_batch(data, b, cov).correct(data, b).to_numpy()
     elif method == "shrink":
-        offsets, _ = shrunken_offsets(data, b, cov)
-        y = x - offsets.loc[b.tolist()].to_numpy()
+        y = _shrink(data, b, cov).to_numpy()
     elif method in ("combat", "ratio", "qc_drift"):
         meta = obs[protected].copy()
         meta["batch"] = b

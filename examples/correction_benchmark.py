@@ -6,14 +6,20 @@ Rules, fixed before any result was seen:
   the same data simulated without a batch effect, relative to no correction.
 - A method that refuses or fails counts as no correction for that dataset, and
   its refusals are reported.
-- A new method becomes the default only if its mean log relative error is no worse
-  than that of the best existing method, and it leaves null data nearly unchanged
-  (relative change below 5% of the measurement spread). Otherwise the best existing
-  method is the default.
+- Development data (seeds below 1000 and the DEVELOPMENT sets) may be used for tuning.
+  The HELD_OUT sets are only checked for loading until the deciding run.
+- Every score is an error divided by the error without correction, on a log scale.
+  Simulations use the error in values. Real sets use the scores in `real`; scores are
+  averaged within a set first, then over sets, so that each set counts once.
+- The best existing method has the lowest mean of the simulated and held-out averages.
+- A new method becomes the default only if it is no worse than that method on the
+  simulated average and on the held-out average, and changes data without a batch
+  effect by less than 5% of the spread, on average, in simulations and in real batches
+  split at random. Otherwise the best existing method is the default.
 - Methods needing QC samples and run order are ranked separately.
 
 Usage: python correction_benchmark.py OUT.jsonl [--seeds 0:1] [--workers N]
-       [--minutes M] [--limit N] [--real DIR]
+       [--minutes M] [--limit N] [--real DIR] [--sets development|held_out] [--check]
 """
 import argparse
 import itertools
@@ -97,37 +103,115 @@ def simulated(job):
     return {"kind": "simulated", **config, "seed": seed, **row, **errors(y, truth, obs)}
 
 
-def load_real(folder):
-    """Two public datasets, each with replicates that no correction is told about."""
+# Name: (data type, protected columns, scores). 'effect' names the two groups to contrast.
+DEVELOPMENT = {
+    "quartet": (None, ["group"], {"effect": ("D5", "F7")}),
+    "mouse": ("proteomics", ["group"], {"effect": ("CD", "HF"), "replicate": True}),
+    "serrf": (None, [], {"rsd": ["validate"]})}
+HELD_OUT = {
+    "seqc": ("rnaseq", ["group"], {"effect": ("A", "B")}),
+    "ecoli": ("proteomics", ["group"], {"effect": ("Glu", "Pyr")}),
+    "mtbls79": ("metabolomics", ["group"], {"effect": ("C", "S"), "replicate": True}),
+    "ff4": ("metabolomics", [], {"rsd": ["QC1", "QC2", "QC3"]}),
+    "threebatch": ("metabolomics", [], {"rsd": ["Ref"]})}
+
+
+def load_real(folder, name):
+    """Analysis-scale values and sample information of one public dataset."""
     folder = Path(folder)
-    d = db.load_dataset("serrf", cache=folder / "sf")
-    x = d.analysis()
-    x = x.loc[:, x.notna().all()]
-    obs = d.obs[["type", "batch", "order"]].copy()
-    obs["reference"] = obs.type == "qc"
-    yield "serrf", x, obs, ()
-    raw = pd.read_csv(folder / "pb_x.csv", index_col=0).T
-    meta = pd.read_csv(folder / "pb_a.csv").set_index("FullRunName").loc[raw.index]
-    p = db.prepare(raw, meta.assign(batch=meta.MS_batch), "proteomics", normalize="none")
-    yield "proteomics", p.matrix, p.obs, "Diet"
+    if name == "quartet":
+        d = db.load_dataset("quartet-rna", cache=folder)
+        return d.matrix, d.obs[["batch", "group"]].astype(str)
+    if name == "serrf":
+        d = db.load_dataset("serrf", cache=folder / "sf")
+        x = d.analysis()
+        return x.loc[:, x.notna().all()], d.obs.assign(sample=d.obs.type)[["batch", "sample", "order", "reference"]]
+    if name == "mouse":
+        x = pd.read_csv(folder / "pb_x.csv", index_col=0).T
+        obs = pd.read_csv(folder / "pb_a.csv").set_index("FullRunName").loc[x.index]
+        obs = obs.assign(batch=obs.MS_batch, group=obs.Diet, sample=obs.EarTag)[["batch", "group", "sample"]]
+    else:
+        x = pd.read_csv(folder / "heldout" / f"{name}_x.csv.gz", index_col=0).T
+        obs = pd.read_csv(folder / "heldout" / f"{name}_obs.csv", index_col=0).loc[x.index]
+        x.columns = x.columns.astype(str)
+    p = db.prepare(x, obs, (DEVELOPMENT | HELD_OUT)[name][0])
+    y = p.matrix
+    if y.shape[1] > 2000:  # Keeps the slow methods affordable.
+        y = y.iloc[:, np.sort(np.random.default_rng(0).choice(y.shape[1], 2000, replace=False))]
+    return y, p.obs
+
+
+def unbalanced(obs, groups, rng):
+    """Mark samples so that every batch favours one group; the rest give the truth."""
+    use = np.ones(len(obs), bool)
+    batches = list(pd.unique(obs.batch))
+    favours = rng.permutation(np.arange(len(batches)) % 2)
+    for b, f in zip(batches, favours):
+        for g, group in enumerate(groups):
+            i = np.flatnonzero((obs.batch == b) & (obs.group == group))
+            keep = min(max(1, round((0.75 if g == f else 0.25) * len(i))), len(i) - 1)
+            use[rng.permutation(i)[max(keep, 0):]] = False
+    return use
+
+
+def real_jobs(folder, sets, seeds):
+    for name, (_, protected, scores) in sets.items():
+        x, obs = load_real(folder, name)
+        methods = GENERAL + (WITH_QC if "reference" in obs else ["waveica"])
+        for m in methods:
+            for score, detail in scores.items():
+                for seed in seeds if score == "effect" else [0]:
+                    yield name, x, obs, protected, score, detail, seed, m
+            if protected:
+                for seed in seeds:
+                    yield name, x, obs, protected, "null", None, seed, m
 
 
 def real(job):
-    name, x, obs, protected, method = job
+    """One score, lower is better.
+
+    effect: error in a group difference estimated from an unbalanced part of the samples,
+      against the mean within-batch difference among the samples left out.
+    replicate: share of other samples, from any batch, that lie closer to a sample than
+      its own repeat in another batch does. Methods are not told about the repeats.
+    rsd: relative standard deviation of materials whose identity no method is told.
+    null: change caused by correcting one real batch split into two at random.
+    """
+    name, x, obs, protected, score, detail, seed, method = job
+    rng = np.random.default_rng([seed, zlib.crc32(name.encode())])
+    if score == "effect":
+        use = unbalanced(obs, detail, rng)
+        rest, info = x[~use], obs[~use]
+        x, obs = x[use], obs[use]
+    elif score == "null":
+        obs = obs[obs.batch == rng.choice(obs.batch.value_counts().index[:3])].copy()
+        order = rng.permutation(len(obs))
+        obs["batch"] = np.where(pd.Series(order).groupby(obs.group.to_numpy()).rank() % 2 == 0, "x", "y")
+        x = x.loc[obs.index]
+        obs = obs[obs.groupby("group").batch.transform("nunique") == 2]
+        x = x.loc[obs.index]
     y, row = attempt(method, x, obs, protected)
-    out = {"kind": "real", "dataset": name, **row}
-    if name == "serrf":  # Repeated validation samples, which are not the QC samples used for correction.
-        v = 2 ** y[(obs.type == "validate").to_numpy()]
-        out["validation_rsd"] = float((100 * v.std() / v.mean()).median())
-    else:  # The same mouse measured in different batches, against different mice.
-        z = y.to_numpy()
-        r = np.corrcoef(z - z.mean(0))
-        i, j = np.triu_indices(len(z), 1)
-        ear, b = obs.EarTag.to_numpy(), obs.batch.to_numpy()
-        same = (ear[i] == ear[j]) & (b[i] != b[j])
-        out["replicate_r"] = float(np.median(r[i, j][same]))
-        out["other_r"] = float(np.median(r[i, j][ear[i] != ear[j]]))
-    return out
+    if score == "effect":
+        def gap(d, o):
+            return d[(o.group == detail[0]).to_numpy()].mean() - d[(o.group == detail[1]).to_numpy()].mean()
+        truth = [gap(rest[(info.batch == b).to_numpy()], info[info.batch == b]) for b in pd.unique(info.batch)]
+        value = np.sqrt(((gap(y, obs) - pd.concat(truth, axis=1).mean(axis=1)) ** 2).mean())
+    elif score == "replicate":
+        keep = ~obs.reference.to_numpy(bool) if "reference" in obs else np.ones(len(y), bool)
+        z, ids, b = y.to_numpy()[keep], obs["sample"].to_numpy()[keep], obs.batch.to_numpy()[keep]
+        norms = (z ** 2).sum(1)
+        d = norms[:, None] + norms - 2 * z @ z.T
+        ranks = {}
+        for i, j in zip(*np.nonzero((ids[:, None] == ids) & (b[:, None] != b))):
+            other = d[i, ids != ids[i]]
+            ranks.setdefault(ids[i], []).append(((other < d[i, j]).sum() + 1) / (len(other) + 1))
+        value = np.mean([np.mean(v) for v in ranks.values()])  # Each hidden sample counts once.
+    elif score == "rsd":
+        kinds = [2 ** y[(obs["sample"] == m).to_numpy()] for m in detail]
+        value = np.mean([(100 * v.std() / v.mean()).median() for v in kinds])
+    else:
+        value = np.sqrt(((y - y.mean() - x + x.mean()) ** 2).to_numpy().mean() / x.var(ddof=0).mean())
+    return {"kind": "real", "dataset": name, "score": score, "seed": seed, "value": float(value), **row}
 
 
 def run(job):
@@ -143,13 +227,21 @@ def main():
     a.add_argument("--minutes", type=float, default=20)
     a.add_argument("--limit", type=int)
     a.add_argument("--real")
+    a.add_argument("--sets", choices=("development", "held_out"), default="development")
+    a.add_argument("--check", action="store_true", help="only load the real sets and print their shapes")
     a = a.parse_args()
+    sets = DEVELOPMENT if a.sets == "development" else HELD_OUT
+    if a.check:
+        for name in sets:
+            x, obs = load_real(a.real, name)
+            print(name, x.shape, "batches", obs.batch.nunique(), {c: obs[c].nunique() for c in obs if c != "batch"})
+        return
     lo, hi = map(int, a.seeds.split(":"))
     jobs = [(c, s, m) for s in range(lo, hi) for c in grid() for m in GENERAL + WITH_QC]
     # A shuffled order keeps every setting covered if time runs out.
     jobs = [jobs[i] for i in np.random.default_rng(0).permutation(len(jobs))][:a.limit]
     if a.real:
-        jobs = [(*d, m) for d in load_real(a.real) for m in GENERAL + WITH_QC] + jobs
+        jobs = list(real_jobs(a.real, sets, range(lo, hi))) + jobs
     stop, done = time.monotonic() + 60 * a.minutes, 0
     start = time.monotonic()
     with mp.get_context("spawn").Pool(a.workers) as pool, open(a.out, "w") as f:

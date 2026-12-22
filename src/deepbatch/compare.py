@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from .correction import fit_correction
-from .methods import shrunken_offsets
+from .methods import _shrink
 from .design import check_design
 from .model import _labels, fit_batch
 
@@ -16,8 +16,8 @@ def _fit_apply(method, train, meta, test, meta_test, protected):
     if method == "limma":
         return fit_batch(train, meta.batch, meta[protected] if protected else None).correct(test, meta_test.batch)
     if method == "shrink":
-        offsets, _ = shrunken_offsets(train, meta.batch, meta[protected] if protected else None)
-        return test - offsets.loc[meta_test.batch.tolist()].to_numpy()
+        return _shrink(train, meta.batch, meta[protected] if protected else None,
+                       (test, meta_test.batch, meta_test[protected] if protected else None))
     name = "reference" if method == "ratio" else method
     return fit_correction(train, meta, name, protected=protected if method == "combat" else ()).transform(
         test, meta_test)

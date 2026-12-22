@@ -53,6 +53,25 @@ class ApiTests(unittest.TestCase):
             db.correct(self.x, obs.drop(columns="reference"), protected="group")
         self.assertEqual(db.correct(self.x, obs, protected="group").method, "ratio")
 
+    def test_shrinkage_aligns_spread_only_where_it_differs(self):
+        from deepbatch.methods import _shrink, shrunken_offsets
+        s = db.simulate({"batches": 2, "effect": "null", "features": 200}, seed=4).observed
+        cov, b = s.obs[["group"]], s.obs.batch
+        shift, _ = shrunken_offsets(s.matrix, b, cov)
+        plain = s.matrix - shift.loc[b.tolist()].to_numpy()
+        self.assertLess(np.abs(_shrink(s.matrix, b, cov) - plain).to_numpy().max(), 0.1)
+        x = s.matrix.copy()
+        wide = (b == "1").to_numpy()
+        x[wide] = x[wide].mean() + 2 * (x[wide] - x[wide].mean())
+        y = _shrink(x, b, cov)
+        def within(d, keep):  # The method leaves group differences as they are.
+            return (d[keep] - d[keep].groupby(s.obs.group[keep]).transform("mean")).var().mean()
+        self.assertGreater(within(x, wide) / within(x, ~wide), 3)
+        ratio = within(y, wide) / within(y, ~wide)
+        self.assertTrue(0.75 < ratio < 1.33, ratio)
+        # Training values applied to the training samples themselves change nothing.
+        pd.testing.assert_frame_equal(y, _shrink(x, b, cov, (x, b, cov)))
+
     def test_shrinkage_leaves_null_data_nearly_unchanged(self):
         n = db.simulate({"effect": "null", "features": 300}, seed=2).observed
         change = {m: np.abs(db.correct(n.matrix, n.obs, method=m, protected="group").matrix - n.matrix).to_numpy().mean()
