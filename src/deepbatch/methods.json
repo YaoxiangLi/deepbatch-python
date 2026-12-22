@@ -922,7 +922,7 @@
    "package": null
   },
   "licence": "",
-  "note": "Reimplemented from the publication; results differ slightly from the original web tool. Needs scikit-learn."
+  "note": "Experimental reimplementation from the publication; it does not match the original web tool, which was more precise on the SERRF example data (median RSD 5.4% versus 8.6%). Needs scikit-learn."
  },
  {
   "id": "waveica",

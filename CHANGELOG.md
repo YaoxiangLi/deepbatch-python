@@ -13,7 +13,7 @@
 - `prepare`: presets for RNA-seq, ATAC-seq, scRNA-seq, scATAC-seq, proteomics, metabolomics,
   methylation, microarray and microbiome data, recording each step and every imputed value.
 - `correct_counts` (ComBat-seq) and `integrate` (Harmony, Scanorama), with a warning when batches stay separated.
-- `serrf`: random-forest QC correction, reimplemented from the publication.
+- `serrf` (experimental): random-forest QC correction, reimplemented from the publication; less precise than the original tool so far.
 - `integrate(method="scvi")`, `read_10x_h5`, and `merge_peaks` for scATAC runs with different peaks.
 - `auto` now leaves data uncorrected when batch shifts are no larger than their own error.
 - Variable genes are chosen within batches.

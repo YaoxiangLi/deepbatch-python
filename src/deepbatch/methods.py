@@ -263,6 +263,7 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
             raise ValueError(f"'serrf' needs the columns '{reference}' and '{order}'.")
         y = _serrf(x, codes, obs[reference].astype(bool).to_numpy(), obs[order].to_numpy(float), jobs=jobs)
         notes.append("QC samples were corrected out of sample, so their precision is not overstated.")
+        notes.append("Experimental: this SERRF reimplementation is less precise than the original web tool on its example data.")
     elif method == "center_mean":
         y = _center(x, codes, "mean")
     elif method == "center_median":
