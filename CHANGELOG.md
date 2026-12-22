@@ -24,7 +24,8 @@
 - `neuroharmonize`: ComBat with smooth effects of covariates such as age. `combat` gives the same result as neuroCombat.
 - `cytonorm` for cytometry and `batch_balanced_neighbors` (BBKNN) for single cells.
 - `integrate(method="scvi")`, `read_10x_h5`, and `merge_peaks` for scATAC runs with different peaks.
-- `auto` now leaves data uncorrected when batch shifts are no larger than their own error.
+- `auto` now uses ComBat, which had the lowest error of the established methods in a benchmark whose rules were
+  fixed beforehand. It warns when batch shifts are no larger than their own error.
 - Variable genes are chosen within batches.
 - The `singlecell` extra now installs integration tools; scIB metrics moved to `scib`.
 - Licence: Artistic-2.0.

@@ -599,9 +599,10 @@ CORRECT_METHODS = {
     "shrink": "Experimental: batch shifts and spread, shrunk towards no change",
 }
 _IGNORES_BIOLOGY = {"center_mean", "center_median", "zscore"}
+_IN_SAMPLE = "The curves were fitted to the QC samples, so QC precision looks better than it is."
 
 
-def _choose(design, obs, b, reference):
+def _choose(x, design, obs, b, reference):
     has_ref = False
     if reference and reference in obs:
         flags = obs[reference].astype(bool)
@@ -612,17 +613,23 @@ def _choose(design, obs, b, reference):
         raise ValueError("Batch and the protected covariates are fully confounded and there are no shared "
                          "reference samples in every batch. No method can separate them. Add bridging "
                          "samples, or analyse each batch separately and combine the results.")
-    return "limma", "Batch is estimable with the protected covariates in the model."
+    varied = np.logical_and.reduce([np.ptp(x[(b == level).to_numpy()], axis=0) > 0 for level in b.unique()])
+    if design.batch_sizes.min() < 2 or varied.sum() < 2:
+        return "limma", ("Batch can be separated from the protected covariates. ComBat, the usual choice, needs two "
+                         "samples in every batch and two features that vary within every batch.")
+    return "combat", ("Batch can be separated from the protected covariates, and ComBat had the lowest error of the "
+                      "established methods in the deepbatch benchmark.")
 
 
 def correct(data, obs, *, method="auto", batch="batch", protected=(), reference="reference", order="order",
             controls=None, k=2, jobs=1):
     """Correct a samples-by-features analysis-scale DataFrame.
 
-    method: a key of CORRECT_METHODS, or 'auto'. Auto picks limma-style offsets
-    when batch is estimable and its shifts are large enough to be worth
-    removing, 'none' when they are not, and the shared-reference ratio when only references
-    can separate batch from biology, and stops when neither is possible.
+    method: a key of CORRECT_METHODS, or 'auto'. Auto picks ComBat when batch
+    can be separated from the protected covariates ('limma' if a batch has a
+    single sample), the shared-reference ratio when only references can separate
+    batch from biology, and stops when neither is possible. It warns when the
+    batch shifts look too small to be worth removing.
     jobs: parallel workers for 'serrf', the only slow method.
     Corrected values are for exploration, clustering and prediction. For
     differential testing, model batch directly on the original data.
@@ -644,12 +651,12 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     notes = list(design.messages)
     reason = "Chosen by the user."
     if method == "auto":
-        method, reason = _choose(design, obs, b, reference)
-        if method == "limma" and not worth_correcting(data, b, cov):
-            method = "none"
-            reason = ("The estimated batch shifts are no larger than their own error, so correcting would add more "
-                      "noise than it removes.")
-            notes.append(reason + " Keep batch in the model when testing; choose a method by name to correct anyway.")
+        method, reason = _choose(x, design, obs, b, reference)
+        if method != "ratio" and not worth_correcting(data, b, cov):
+            notes.append("The estimated batch shifts are no larger than their own error, so correcting may add more "
+                         "noise than it removes. Compare the result with method='none'. If samples differ in known "
+                         "ways, such as material or tissue, protect those columns too: undeclared differences count "
+                         "as noise and can hide a batch effect.")
         if reference in obs and order in obs and pd.api.types.is_numeric_dtype(obs[order]):
             qc = obs[order].where(obs[reference].astype(bool)).groupby(b).nunique()
             if qc.min() >= 4:
@@ -675,6 +682,10 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
             if order not in obs:
                 raise ValueError(f"'qc_drift' needs a numeric run-order column named '{order}'.")
             meta["order"] = obs[order]
+        if method == "qc_drift":
+            notes.append(_IN_SAMPLE)
+        elif method == "ratio":
+            notes.append("The offsets come from the reference samples, so their agreement looks better than it is.")
         name = "reference" if method == "ratio" else method
         y = fit_correction(data, meta, name, protected=protected if method == "combat" else ()).transform(
             data, meta).to_numpy()
@@ -694,7 +705,7 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
         if {reference, order} - set(obs):
             raise ValueError(f"'qc_spline' needs the columns '{reference}' and '{order}'.")
         y = _qc_spline(x, codes, obs[reference].astype(bool).to_numpy(), obs[order].to_numpy(float))
-        notes.append("The curves were fitted to the QC samples, so QC precision looks better than it is.")
+        notes.append(_IN_SAMPLE)
     elif method == "qc_rfsc":
         if {reference, order} - set(obs):
             raise ValueError(f"'qc_rfsc' needs the columns '{reference}' and '{order}'.")

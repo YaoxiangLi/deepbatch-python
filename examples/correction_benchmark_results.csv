@@ -1,0 +1,270 @@
+part,setting,method,value,datasets
+average relative error,simulated,none,1.0,9780
+average relative error,simulated,auto,0.6252,9780
+average relative error,simulated,limma,0.7157,9780
+average relative error,simulated,combat,0.6114,9780
+average relative error,simulated,center_mean,0.8694,9780
+average relative error,simulated,center_median,0.9606,9780
+average relative error,simulated,zscore,0.9268,9780
+average relative error,simulated,quantile,1.1982,9780
+average relative error,simulated,eigenms,0.8707,9780
+average relative error,simulated,sva,0.869,9780
+average relative error,simulated,shrink,0.5503,9780
+average relative error,held_out,none,1.0,5
+average relative error,held_out,auto,0.5931,5
+average relative error,held_out,limma,0.4974,5
+average relative error,held_out,combat,0.4814,5
+average relative error,held_out,center_mean,0.6756,5
+average relative error,held_out,center_median,0.8692,5
+average relative error,held_out,zscore,0.6428,5
+average relative error,held_out,quantile,1.2476,5
+average relative error,held_out,eigenms,1.0634,5
+average relative error,held_out,sva,0.9092,5
+average relative error,held_out,shrink,0.5821,5
+average relative error,both,none,1.0,
+average relative error,both,auto,0.6089,
+average relative error,both,limma,0.5967,
+average relative error,both,combat,0.5425,
+average relative error,both,center_mean,0.7664,
+average relative error,both,center_median,0.9138,
+average relative error,both,zscore,0.7719,
+average relative error,both,quantile,1.2227,
+average relative error,both,eigenms,0.9623,
+average relative error,both,sva,0.8889,
+average relative error,both,shrink,0.566,
+change without a batch effect,null_simulated,none,0.0,
+change without a batch effect,null_simulated,auto,0.0,
+change without a batch effect,null_simulated,limma,0.181,
+change without a batch effect,null_simulated,combat,0.1087,
+change without a batch effect,null_simulated,center_mean,0.2451,
+change without a batch effect,null_simulated,center_median,0.2785,
+change without a batch effect,null_simulated,zscore,0.2882,
+change without a batch effect,null_simulated,quantile,0.204,
+change without a batch effect,null_simulated,eigenms,0.3702,
+change without a batch effect,null_simulated,sva,0.2558,
+change without a batch effect,null_simulated,shrink,0.0099,
+change without a batch effect,null_real,none,0.0,
+change without a batch effect,null_real,auto,0.0017,
+change without a batch effect,null_real,limma,0.0994,
+change without a batch effect,null_real,combat,0.0627,
+change without a batch effect,null_real,center_mean,0.0995,
+change without a batch effect,null_real,center_median,0.1208,
+change without a batch effect,null_real,zscore,0.1435,
+change without a batch effect,null_real,quantile,0.2409,
+change without a batch effect,null_real,eigenms,0.3097,
+change without a batch effect,null_real,sva,0.2872,
+change without a batch effect,null_real,shrink,0.0352,
+simulated relative error,continuous dense,none,1.0,1140
+simulated relative error,continuous dense,auto,0.2829,1140
+simulated relative error,continuous dense,limma,0.2806,1140
+simulated relative error,continuous dense,combat,0.2702,1140
+simulated relative error,continuous dense,center_mean,0.4069,1140
+simulated relative error,continuous dense,center_median,0.4741,1140
+simulated relative error,continuous dense,zscore,0.4832,1140
+simulated relative error,continuous dense,quantile,1.0452,1140
+simulated relative error,continuous dense,eigenms,0.4666,1140
+simulated relative error,continuous dense,sva,0.5179,1140
+simulated relative error,continuous dense,shrink,0.2506,1140
+simulated relative error,continuous drift,none,1.0,1080
+simulated relative error,continuous drift,auto,0.6875,1080
+simulated relative error,continuous drift,limma,0.6835,1080
+simulated relative error,continuous drift,combat,0.6573,1080
+simulated relative error,continuous drift,center_mean,0.7477,1080
+simulated relative error,continuous drift,center_median,0.7849,1080
+simulated relative error,continuous drift,zscore,0.7856,1080
+simulated relative error,continuous drift,quantile,0.9497,1080
+simulated relative error,continuous drift,eigenms,0.3702,1080
+simulated relative error,continuous drift,sva,0.4476,1080
+simulated relative error,continuous drift,shrink,0.6625,1080
+simulated relative error,continuous random,none,1.0,1080
+simulated relative error,continuous random,auto,0.2717,1080
+simulated relative error,continuous random,limma,0.2707,1080
+simulated relative error,continuous random,combat,0.2705,1080
+simulated relative error,continuous random,center_mean,0.3979,1080
+simulated relative error,continuous random,center_median,0.4618,1080
+simulated relative error,continuous random,zscore,0.4713,1080
+simulated relative error,continuous random,quantile,1.064,1080
+simulated relative error,continuous random,eigenms,0.5538,1080
+simulated relative error,continuous random,sva,0.6005,1080
+simulated relative error,continuous random,shrink,0.2579,1080
+simulated relative error,continuous scale,none,1.0,1080
+simulated relative error,continuous scale,auto,0.9693,1080
+simulated relative error,continuous scale,limma,1.0177,1080
+simulated relative error,continuous scale,combat,0.6924,1080
+simulated relative error,continuous scale,center_mean,1.107,1080
+simulated relative error,continuous scale,center_median,1.1809,1080
+simulated relative error,continuous scale,zscore,0.8521,1080
+simulated relative error,continuous scale,quantile,1.0277,1080
+simulated relative error,continuous scale,eigenms,1.3378,1080
+simulated relative error,continuous scale,sva,1.3297,1080
+simulated relative error,continuous scale,shrink,0.7024,1080
+simulated relative error,continuous sparse,none,1.0,1080
+simulated relative error,continuous sparse,auto,0.8529,1080
+simulated relative error,continuous sparse,limma,1.2743,1080
+simulated relative error,continuous sparse,combat,0.9655,1080
+simulated relative error,continuous sparse,center_mean,1.8697,1080
+simulated relative error,continuous sparse,center_median,2.1672,1080
+simulated relative error,continuous sparse,zscore,2.216,1080
+simulated relative error,continuous sparse,quantile,2.1083,1080
+simulated relative error,continuous sparse,eigenms,2.5876,1080
+simulated relative error,continuous sparse,sva,2.1544,1080
+simulated relative error,continuous sparse,shrink,0.7041,1080
+simulated relative error,counts dense,none,1.0,1080
+simulated relative error,counts dense,auto,0.4976,1080
+simulated relative error,counts dense,limma,0.5074,1080
+simulated relative error,counts dense,combat,0.4727,1080
+simulated relative error,counts dense,center_mean,0.5808,1080
+simulated relative error,counts dense,center_median,0.6398,1080
+simulated relative error,counts dense,zscore,0.6527,1080
+simulated relative error,counts dense,quantile,1.0516,1080
+simulated relative error,counts dense,eigenms,0.6763,1080
+simulated relative error,counts dense,sva,0.6672,1080
+simulated relative error,counts dense,shrink,0.4465,1080
+simulated relative error,counts drift,none,1.0,1080
+simulated relative error,counts drift,auto,0.7523,1080
+simulated relative error,counts drift,limma,0.7609,1080
+simulated relative error,counts drift,combat,0.7205,1080
+simulated relative error,counts drift,center_mean,0.8003,1080
+simulated relative error,counts drift,center_median,0.8394,1080
+simulated relative error,counts drift,zscore,0.845,1080
+simulated relative error,counts drift,quantile,0.971,1080
+simulated relative error,counts drift,eigenms,0.5237,1080
+simulated relative error,counts drift,sva,0.5334,1080
+simulated relative error,counts drift,shrink,0.7163,1080
+simulated relative error,counts scale,none,1.0,1080
+simulated relative error,counts scale,auto,0.9836,1080
+simulated relative error,counts scale,limma,1.1116,1080
+simulated relative error,counts scale,combat,0.8795,1080
+simulated relative error,counts scale,center_mean,1.165,1080
+simulated relative error,counts scale,center_median,1.2436,1080
+simulated relative error,counts scale,zscore,1.0825,1080
+simulated relative error,counts scale,quantile,1.0557,1080
+simulated relative error,counts scale,eigenms,1.2576,1080
+simulated relative error,counts scale,sva,1.2074,1080
+simulated relative error,counts scale,shrink,0.8633,1080
+simulated relative error,counts sparse,none,1.0,1080
+simulated relative error,counts sparse,auto,0.9474,1080
+simulated relative error,counts sparse,limma,1.7972,1080
+simulated relative error,counts sparse,combat,1.2974,1080
+simulated relative error,counts sparse,center_mean,2.1817,1080
+simulated relative error,counts sparse,center_median,2.467,1080
+simulated relative error,counts sparse,zscore,2.5935,1080
+simulated relative error,counts sparse,quantile,2.0797,1080
+simulated relative error,counts sparse,eigenms,2.0193,1080
+simulated relative error,counts sparse,sva,1.6971,1080
+simulated relative error,counts sparse,shrink,0.8267,1080
+held-out relative error,ecoli effect,none,1.0,1
+held-out relative error,ecoli effect,auto,0.3434,1
+held-out relative error,ecoli effect,limma,0.3434,1
+held-out relative error,ecoli effect,combat,0.3313,1
+held-out relative error,ecoli effect,center_mean,0.5714,1
+held-out relative error,ecoli effect,center_median,0.9418,1
+held-out relative error,ecoli effect,zscore,0.5448,1
+held-out relative error,ecoli effect,quantile,1.0221,1
+held-out relative error,ecoli effect,eigenms,1.0,1
+held-out relative error,ecoli effect,sva,0.9151,1
+held-out relative error,ecoli effect,shrink,0.3343,1
+held-out relative error,ff4 rsd,none,1.0,1
+held-out relative error,ff4 rsd,auto,1.0,1
+held-out relative error,ff4 rsd,limma,0.4149,1
+held-out relative error,ff4 rsd,combat,0.4302,1
+held-out relative error,ff4 rsd,center_mean,0.4149,1
+held-out relative error,ff4 rsd,center_median,0.5208,1
+held-out relative error,ff4 rsd,zscore,0.3754,1
+held-out relative error,ff4 rsd,quantile,0.9061,1
+held-out relative error,ff4 rsd,eigenms,1.0,1
+held-out relative error,ff4 rsd,sva,1.0,1
+held-out relative error,ff4 rsd,shrink,0.9872,1
+held-out relative error,mtbls79 effect,none,1.0,1
+held-out relative error,mtbls79 effect,auto,0.9636,1
+held-out relative error,mtbls79 effect,limma,0.9636,1
+held-out relative error,mtbls79 effect,combat,0.9485,1
+held-out relative error,mtbls79 effect,center_mean,1.1539,1
+held-out relative error,mtbls79 effect,center_median,1.1222,1
+held-out relative error,mtbls79 effect,zscore,1.1133,1
+held-out relative error,mtbls79 effect,quantile,1.0238,1
+held-out relative error,mtbls79 effect,eigenms,1.0,1
+held-out relative error,mtbls79 effect,sva,0.9977,1
+held-out relative error,mtbls79 effect,shrink,0.9384,1
+held-out relative error,mtbls79 replicate,none,1.0,1
+held-out relative error,mtbls79 replicate,auto,0.2585,1
+held-out relative error,mtbls79 replicate,limma,0.2585,1
+held-out relative error,mtbls79 replicate,combat,0.2191,1
+held-out relative error,mtbls79 replicate,center_mean,0.2592,1
+held-out relative error,mtbls79 replicate,center_median,0.2959,1
+held-out relative error,mtbls79 replicate,zscore,0.236,1
+held-out relative error,mtbls79 replicate,quantile,0.6647,1
+held-out relative error,mtbls79 replicate,eigenms,1.8497,1
+held-out relative error,mtbls79 replicate,sva,0.5842,1
+held-out relative error,mtbls79 replicate,shrink,0.255,1
+held-out relative error,seqc effect,none,1.0,1
+held-out relative error,seqc effect,auto,0.784,1
+held-out relative error,seqc effect,limma,0.784,1
+held-out relative error,seqc effect,combat,0.7772,1
+held-out relative error,seqc effect,center_mean,1.9877,1
+held-out relative error,seqc effect,center_median,3.1282,1
+held-out relative error,seqc effect,zscore,1.9322,1
+held-out relative error,seqc effect,quantile,4.1758,1
+held-out relative error,seqc effect,eigenms,1.0,1
+held-out relative error,seqc effect,sva,0.8892,1
+held-out relative error,seqc effect,shrink,0.7772,1
+held-out relative error,threebatch rsd,none,1.0,1
+held-out relative error,threebatch rsd,auto,0.5462,1
+held-out relative error,threebatch rsd,limma,0.5462,1
+held-out relative error,threebatch rsd,combat,0.5121,1
+held-out relative error,threebatch rsd,center_mean,0.5462,1
+held-out relative error,threebatch rsd,center_median,0.5611,1
+held-out relative error,threebatch rsd,zscore,0.5419,1
+held-out relative error,threebatch rsd,quantile,0.9474,1
+held-out relative error,threebatch rsd,eigenms,1.0,1
+held-out relative error,threebatch rsd,sva,1.0,1
+held-out relative error,threebatch rsd,shrink,0.5327,1
+relative error with QC samples,dense,none,1.0,1140
+relative error with QC samples,dense,ratio,0.4102,1140
+relative error with QC samples,dense,qc_drift,0.8459,1140
+relative error with QC samples,dense,qc_spline,0.8417,1140
+relative error with QC samples,dense,qc_rfsc,0.7566,1140
+relative error with QC samples,dense,serrf,0.4468,1140
+relative error with QC samples,dense,waveica,0.7105,1140
+relative error with QC samples,drift,none,1.0,1080
+relative error with QC samples,drift,ratio,0.7565,1080
+relative error with QC samples,drift,qc_drift,0.7088,1080
+relative error with QC samples,drift,qc_spline,0.703,1080
+relative error with QC samples,drift,qc_rfsc,0.676,1080
+relative error with QC samples,drift,serrf,0.6997,1080
+relative error with QC samples,drift,waveica,0.7271,1080
+relative error with QC samples,random,none,1.0,540
+relative error with QC samples,random,ratio,0.2825,540
+relative error with QC samples,random,qc_drift,0.6205,540
+relative error with QC samples,random,qc_spline,0.6162,540
+relative error with QC samples,random,qc_rfsc,0.6407,540
+relative error with QC samples,random,serrf,0.312,540
+relative error with QC samples,random,waveica,0.655,540
+relative error with QC samples,scale,none,1.0,1080
+relative error with QC samples,scale,ratio,1.2076,1080
+relative error with QC samples,scale,qc_drift,1.6757,1080
+relative error with QC samples,scale,qc_spline,1.6707,1080
+relative error with QC samples,scale,qc_rfsc,1.5187,1080
+relative error with QC samples,scale,serrf,1.2421,1080
+relative error with QC samples,scale,waveica,1.031,1080
+relative error with QC samples,sparse,none,1.0,1080
+relative error with QC samples,sparse,ratio,1.7198,1080
+relative error with QC samples,sparse,qc_drift,3.7596,1080
+relative error with QC samples,sparse,qc_spline,3.7433,1080
+relative error with QC samples,sparse,qc_rfsc,3.1242,1080
+relative error with QC samples,sparse,serrf,1.8973,1080
+relative error with QC samples,sparse,waveica,1.5045,1080
+RSD of hidden materials (%),ff4,none,10.8309,1
+RSD of hidden materials (%),ff4,qc_drift,6.3061,1
+RSD of hidden materials (%),ff4,qc_rfsc,7.1495,1
+RSD of hidden materials (%),ff4,qc_spline,6.0701,1
+RSD of hidden materials (%),ff4,ratio,5.5875,1
+RSD of hidden materials (%),ff4,serrf,10.8309,1
+RSD of hidden materials (%),ff4,waveica,5.0803,1
+RSD of hidden materials (%),threebatch,none,47.3945,1
+RSD of hidden materials (%),threebatch,qc_drift,28.2996,1
+RSD of hidden materials (%),threebatch,qc_rfsc,29.2621,1
+RSD of hidden materials (%),threebatch,qc_spline,28.6708,1
+RSD of hidden materials (%),threebatch,ratio,29.1433,1
+RSD of hidden materials (%),threebatch,serrf,26.7773,1
+RSD of hidden materials (%),threebatch,waveica,21.7825,1

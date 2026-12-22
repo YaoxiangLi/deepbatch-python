@@ -37,7 +37,7 @@ plots.plot_embedding(d.matrix, d.obs.batch, result.matrix)            # UMAP, t-
 plots.plot_control_chart(d.matrix, d.obs, after=result.matrix)        # needs run order and shared QC samples
 ```
 
-By default, `correct` leaves the data unchanged when the batch shifts are too small to estimate reliably. It stops when batch and biology are fully confounded and no shared reference samples exist. `list_methods()` also shows planned methods, marked as such. An R package with the same methods and matching results is developed alongside this one.
+By default, `correct` uses ComBat, the established method with the lowest error in our [benchmark](examples/correction_benchmark.py). It warns when the batch shifts are too small to estimate reliably, and stops when batch and biology are fully confounded and no shared reference samples exist. `list_methods()` also shows planned methods, marked as such. An R package with the same methods and matching results is developed alongside this one.
 
 ## Run a benchmark
 

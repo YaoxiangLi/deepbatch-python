@@ -140,12 +140,35 @@ class ApiTests(unittest.TestCase):
                   for m in ("limma", "shrink")}
         self.assertLess(change["shrink"], 0.35 * change["limma"])
 
-    def test_auto_skips_correction_without_a_batch_effect(self):
-        def pick(effect, seed):
+    def test_auto_uses_combat_and_warns_without_a_batch_effect(self):
+        def run(effect, seed):
             d = db.simulate({"effect": effect, "batches": 3, "features": 100}, seed=seed).observed
-            return db.correct(d.matrix, d.obs, protected="group").method
-        self.assertGreaterEqual(np.mean([pick("null", i) == "none" for i in range(20)]), 0.9)
-        self.assertEqual({pick("dense", i) for i in range(5)}, {"limma"})
+            r = db.correct(d.matrix, d.obs, protected="group")
+            pd.testing.assert_frame_equal(r.matrix, db.correct(d.matrix, d.obs, method=r.method, protected="group").matrix)
+            return r.method, any("may add more noise" in w for w in r.warnings)
+        null, dense = [run("null", i) for i in range(20)], [run("dense", i) for i in range(5)]
+        self.assertEqual({m for m, _ in null + dense}, {"combat"})
+        self.assertGreaterEqual(np.mean([w for _, w in null]), 0.9)
+        self.assertFalse(any(w for _, w in dense))
+
+    def test_auto_falls_back_when_combat_cannot_run(self):
+        keep = (self.obs.batch != self.obs.batch.iloc[0]) | (np.arange(len(self.obs)) == 0)
+        single = db.correct(self.x[keep], self.obs[keep], protected="group")
+        self.assertEqual(single.method, "limma")
+        self.assertIn("two samples", single.reason)
+        self.assertEqual(db.correct(self.x.iloc[:, :1], self.obs, protected="group").method, "limma")
+
+    def test_undeclared_materials_hide_a_batch_effect_and_are_flagged(self):
+        r = np.random.default_rng(3)
+        kind = np.tile(np.arange(4), 12)
+        batch = np.repeat(["a", "b", "c"], 16)
+        x = r.normal(0, 3, (4, 80))[kind] + r.normal(0, 0.5, (3, 80)).repeat(16, axis=0) + r.normal(0, 0.2, (48, 80))
+        x = pd.DataFrame(x, index=[f"s{i}" for i in range(48)])
+        obs = pd.DataFrame({"batch": batch, "material": kind.astype(str)}, index=x.index)
+        hidden, declared = db.correct(x, obs), db.correct(x, obs, protected="material")
+        self.assertTrue(any("protect those columns too" in w for w in hidden.warnings))
+        self.assertFalse(any("protect those columns too" in w for w in declared.warnings))
+        self.assertEqual({hidden.method, declared.method}, {"combat"})
 
     def test_quantile_equalises_distributions(self):
         y = np.sort(db.correct(self.x, self.obs, method="quantile").matrix.to_numpy(), axis=1)

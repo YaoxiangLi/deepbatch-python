@@ -3,6 +3,9 @@ import json
 from pathlib import Path
 import sys
 
+import numpy as np
+import pandas as pd
+
 import deepbatch as db
 
 out = Path(sys.argv[1])
@@ -22,6 +25,8 @@ db.detection.change_points(x, obs.run).to_csv(out / "jumps.csv")
 det.features["feature_f"].to_csv(out / "feature_f.csv")
 for m in ("limma", "combat", "ratio", "shrink", "center_mean", "center_median", "zscore", "quantile"):
     db.correct(x, obs, method=m, protected="group").matrix.to_csv(out / f"correct_{m}.csv")
+half = pd.Series([i % 2 == 0 for i in range(len(x))], index=x.index)
+db.compare._fit_apply("combat", x[half], obs[half], x[~half], obs[~half], ["group"]).to_csv(out / "split_combat.csv")
 wide = db.simulate({"batches": 3, "effect": "scale", "strength": 2.0, "features": 40, "confounding": 0.4},
                    seed=8).observed
 wide.matrix.round(6).to_csv(out / "wide_x.csv")
@@ -46,8 +51,6 @@ db.correct(x, obs, method="ruvg", controls=list(x.columns[:10])).matrix.to_csv(o
     ["0", "100.1", "Unknown", "10", "20", "0", "15", "2"], ["1", "200.2", "PC 34:1", "11", "21", "31", "15", "2"]]) + "\n")
 
 # Preset inputs and results.
-import numpy as np
-import pandas as pd
 r = np.random.default_rng(4)
 n, p = 40, 60
 rows, cols = [f"s{i}" for i in range(n)], [f"f{i}" for i in range(p)]
