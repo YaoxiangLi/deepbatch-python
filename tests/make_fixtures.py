@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 import deepbatch as db
+from test_combat import COVARIATES, OVERLAP, repeated
 
 out = Path(sys.argv[1])
 d = db.simulate({"batches": 3, "confounding": 0.4, "features": 25, "subjects_per_batch": 16}, seed=8).observed
@@ -123,3 +124,15 @@ for number, (table, protected, kinds) in enumerate(studies):
             rules=[[i, why, evidence or "", suggest._caution(kind, known[i], s)] for i, why, evidence in rules],
             hints=list(suggest._hints(table, kind, s, "reference", "order"))), ensure_ascii=False))
 (out / "advice.json").write_text("[\n" + ",\n".join(lines) + "\n]\n", encoding="utf-8")
+
+# The ComBat family, on the data for which the Python tests quote the results of the original tools.
+x, _, obs = repeated()
+x.to_csv(out / "combat_x.csv")
+obs.to_csv(out / "combat_obs.csv")
+reference, mean, nonparametric = dict(reference_batch="y"), dict(mean_only=True), dict(parametric=False)
+settings = dict(default={}, reference=reference, mean=mean, nonparametric=nonparametric,
+                all={**reference, **mean, **nonparametric})
+for method, protected, runs in (("combat", COVARIATES, settings), ("longcombat", COVARIATES, dict(default={})),
+                                ("recombat", OVERLAP, {**settings, "penalty": dict(penalty=.5)})):
+    pd.concat({k: db.correct(x, obs, method=method, protected=protected, **v).matrix for k, v in runs.items()},
+              names=["setting", "sample"]).round(8).to_csv(out / f"settings_{method}.csv")

@@ -590,7 +590,7 @@
    "package": "sva"
   },
   "licence": "Artistic-2.0",
-  "note": "With protected covariates this equals neuroCombat; checked to 3e-8.",
+  "note": "Can adjust to a reference batch, correct shifts only, or use nonparametric priors. With protected covariates this equals neuroCombat; checked to 3e-8.",
   "cite": "Johnson et al. 2007, Biostatistics",
   "doi": "10.1093/biostatistics/kxj037",
   "use_when": "Suits most bulk data with known batches, also small ones, because it uses all features together to align level and spread.",
@@ -941,19 +941,45 @@
    "batch"
   ],
   "python": {
-   "status": "absent",
-   "package": "reComBat"
+   "status": "native",
+   "package": null
   },
   "r": {
-   "status": "absent",
+   "status": "native",
    "package": null
   },
   "licence": "BSD-3-Clause",
-  "note": "",
+  "note": "Ridge penalty for many or overlapping covariates. Runs when batch and covariates are confounded, but the split between them then rests on the penalty. Centres the features first, unlike the original code.",
   "cite": "Adamer et al. 2022, Bioinformatics Advances",
   "doi": "10.1093/bioadv/vbac071",
   "use_when": "Suits large collections of public data whose many batches and covariates make ordinary ComBat impossible to fit.",
   "avoid_when": "Assumes that all sources of variation are recorded, and cannot truly separate batch from biology when the two overlap completely."
+ },
+ {
+  "id": "longcombat",
+  "title": "Longitudinal ComBat",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch",
+   "subject"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "MIT / Artistic-2.0",
+  "note": "For repeated samples of the same subjects. Protect the time of sampling too, or batch may take part of its effect.",
+  "cite": "Beer et al. 2020, NeuroImage",
+  "doi": "10.1016/j.neuroimage.2020.117129",
+  "use_when": "Suits studies that measured the same subjects several times, because it does not take the similarity of repeats for noise.",
+  "avoid_when": "Needs subjects with more than one sample, and assumes that each subject differs from the others by a constant level."
  },
  {
   "id": "qc_rfsc",

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 # Each of these modules adds its methods to the table, in this order.
-from . import _general, _wrapped, _qc, _factors, _shrinkage  # noqa: F401
+from . import _general, _combat, _wrapped, _qc, _factors, _shrinkage  # noqa: F401
 from ._shrinkage import worth_correcting
 from ._table import CORRECT_METHODS, Study
 from .design import CONFOUNDED, check_design
@@ -63,7 +63,9 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     batch from biology, and stops when neither is possible. It warns when the
     batch shifts look too small to be worth removing.
     options: settings of the chosen method, such as controls for 'ruvg' or jobs
-    for 'serrf'. `list_methods` shows them with their defaults.
+    for 'serrf'. `list_methods` shows them with their defaults. Those of 'combat'
+    and 'recombat' are explained in `fit_correction`. 'longcombat' needs subject,
+    the name of the column that tells which samples come from the same subject.
     Corrected values are for exploration, clustering and prediction. For
     differential testing, model batch directly on the original data.
     """

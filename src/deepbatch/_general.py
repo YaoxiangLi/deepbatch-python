@@ -52,15 +52,18 @@ def _run_limma(s):
     return fit_batch(s.data, s.batch, s.cov).correct(s.data, s.batch).to_numpy()
 
 
-def _fitted(s, name, protected=(), **columns):
+def _fitted(s, name, protected=(), settings=None, **columns):
     """Fit on all samples and apply to the same samples."""
     meta = s.obs[list(protected)].assign(batch=s.batch, **columns)
-    return fit_correction(s.data, meta, name, protected=protected).transform(s.data, meta).to_numpy()
+    fit = fit_correction(s.data, meta, name, protected=protected, **(settings or {}))
+    return fit.transform(s.data, meta).to_numpy()
 
 
 @CORRECT_METHODS.add("combat", "Empirical Bayes location and scale (ComBat)")
-def _run_combat(s):
-    return _fitted(s, "combat", s.protected)
+def _run_combat(s, reference_batch=None, mean_only=False, parametric=True):
+    """The settings are explained in fit_correction."""
+    return _fitted(s, "combat", s.protected, dict(reference_batch=reference_batch, mean_only=mean_only,
+                                                  parametric=parametric))
 
 
 @CORRECT_METHODS.add("ratio", "Offsets from a shared reference material in every batch")

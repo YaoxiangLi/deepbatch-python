@@ -25,6 +25,8 @@
 - `serrf`: random-forest QC correction after SERRF. `qc_spline` and `sva`: native versions checked against pmp and sva.
 - `waveica`, `eigenms` and `qc_rfsc`: native versions checked against WaveICA, ProteoMM and statTarget.
 - `neuroharmonize`: ComBat with smooth effects of covariates such as age. `combat` gives the same result as neuroCombat.
+- `combat` can adjust to a reference batch, correct shifts only and use nonparametric priors. New: `recombat` for
+  covariates that overlap with each other or with batch, and `longcombat` for repeated samples of the same subjects.
 - `cytonorm` for cytometry and `batch_balanced_neighbors` (BBKNN) for single cells.
 - `integrate(method="scvi")`, `read_10x_h5`, and `merge_peaks` for scATAC runs with different peaks.
 - `auto` now uses ComBat, which had the lowest error of the established methods in a benchmark whose rules were

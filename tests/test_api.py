@@ -43,6 +43,8 @@ class ApiTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "restarts"):
                     db.correct(self.x, obs, method=m)
                 obs = obs.assign(order=obs.sort_values(["batch", "order"]).assign(i=range(len(obs))).i)
+            if m == "longcombat":
+                obs = obs.assign(subject=np.arange(len(obs)) // 2)
             out = db.correct(self.x, obs, method=m, protected="group")
             self.assertTrue(out.matrix.columns.equals(self.x.columns))
             self.assertLess(((out.matrix - clean) ** 2).to_numpy().mean(), base, m)
