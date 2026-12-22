@@ -8,6 +8,9 @@
 - `shrink`: experimental correction that leaves data without a batch effect nearly unchanged.
 - `compare_methods`: scores corrections on samples not used to estimate them.
 - `report`: self-contained HTML report. Plot functions are in `deepbatch.plots`.
+- 15 more plots: UMAP, t-SNE and PCoA maps, scree, heatmap, dendrogram, missing values, mean and variance, MA,
+  QQ, forest, single features, control chart, drift, RSD, replicate agreement, and batch removal against biology.
+  The report uses those that fit the data.
 - `list_methods`: searchable method list shared with the R package, including planned methods.
 - Readers for plain tables, MaxQuant, DIA-NN, MS-DIAL, featureCounts, AnnData and MuData.
 - `prepare`: presets for RNA-seq, ATAC-seq, scRNA-seq, scATAC-seq, proteomics, metabolomics,

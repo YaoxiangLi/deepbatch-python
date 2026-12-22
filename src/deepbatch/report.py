@@ -1,5 +1,6 @@
 """Self-contained HTML report: design, detection, correction, comparison and methods text."""
 from html import escape
+from importlib.util import find_spec
 from importlib.metadata import PackageNotFoundError, version
 import io
 from pathlib import Path
@@ -48,10 +49,11 @@ def _table(frame):
 
 
 def report(data, obs, path, *, batch="batch", protected=(), method="auto", reference="reference", order="order",
-           title="Batch effect report", permutations=999, seed=0, steps=()):
+           title="Batch effect report", permutations=999, seed=0, steps=(), raw=None):
     """Detect, correct, compare and write one HTML file. Returns the CorrectionResult.
 
     steps: preparation notes to print, such as Prepared.steps.
+    raw: optional measured values before imputation, for a map of missing values.
     """
     protected = [protected] if isinstance(protected, str) else list(protected)
     obs = obs.loc[data.index]
@@ -91,22 +93,51 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
     few = [p for p in protected if obs[p].nunique() <= 20]
     add("What explains the variation", "Each factor is taken alone, so shares can overlap.",
         lambda: plots.plot_variance(data, obs, batch, few, after))
+    if raw is not None and raw.loc[data.index].isna().to_numpy().any():
+        add("Missing values", "Features that are missing mostly in one batch can look like a batch effect after "
+            "imputation.", lambda: plots.plot_missing(raw.loc[data.index], obs, batch))
     add("Sample distributions", "Bars show the middle half of each sample's values; thin lines cover 10% to 90%.",
         lambda: plots.plot_rle(data, b, after))
     add("Value distributions", "Curves that differ between batches suggest shifts in level or spread.",
         lambda: plots.plot_density(data, b, after))
     add("Sample correlation", "Blocks along the diagonal show samples resembling their own batch.",
         lambda: plots.plot_correlation(data, b, after))
+    if len(data) <= 120:
+        add("Sample clustering", "Branches made of one batch show samples resembling their own batch.",
+            lambda: plots.plot_dendrogram(data, b, after, title=batch))
+    if len(data) >= 200 and find_spec("umap"):
+        add("Map of the samples", "Groups that hold a single batch before correction should mix after it.",
+            lambda: plots.plot_embedding(data, b, after, title=batch, seed=seed))
+    add("Mean and spread", "Curves that differ between batches mean that batch also changes the spread.",
+        lambda: plots.plot_mean_variance(data, b, after))
     if "feature_f" in found.features.columns.get_level_values(0):
         add("Features affected", "A peak near zero means that many features differ between batches.",
             lambda: plots.plot_pvalues(found.features["feature_f"]))
-    if order in obs and pd.api.types.is_numeric_dtype(obs[order]) and result is not None:
+    add("Most affected features", "Samples are grouped by batch. Colours that change at the white lines before "
+        "correction, and no longer do after it, show a reduced batch effect.",
+        lambda: plots.plot_heatmap(data, obs, batch, few, after, features=30))
+    add("Closest look", "The features most affected by batch, before and after correction.",
+        lambda: plots.plot_features(data, obs, batch, after=after, protected=protected,
+                                    by=few[0] if few and obs[few[0]].nunique() <= 8 else None))
+    timed = order in obs and pd.api.types.is_numeric_dtype(obs[order])
+    refs = int(obs[reference].astype(bool).sum()) if reference in obs else 0
+    if timed and refs >= 5:
+        add("Control chart", "Shared reference samples should stay near the centre line. Steps between batches or "
+            "slopes within them are technical.",
+            lambda: plots.plot_control_chart(data, obs, after=after, order=order, batch=batch, reference=reference))
+    if timed and refs >= 4:
+        add("Run order", "The feature most affected by batch, in the order samples were run.",
+            lambda: plots.plot_drift(data, obs, after=after, order=order, batch=batch, reference=reference))
+    elif order in obs and pd.api.types.is_numeric_dtype(obs[order]) and result is not None:
         top = found.features["feature_f"].partial_r2.idxmax()
         add("Run order", "The feature most affected by batch, in the order samples were run.",
             lambda: plots.plot_run_order(data, obs, top, order=order, batch=batch, reference=reference))
     if scores is not None:
         add("Method comparison", "Each method was estimated on half of the samples and scored on the other half. "
             "Small differences between methods are not meaningful.", lambda: plots.plot_scorecard(scores))
+        if scores.biology_kept.notna().any():
+            add("Batch removal against biology", "A good method removes batch without losing biology.",
+                lambda: plots.plot_tradeoff(scores))
 
     p = value.get(("adaptive", "omnibus_p"), np.nan)
     verdict = "Not tested" if not np.isfinite(p) else "Detected" if p < 0.05 else "Not detected"

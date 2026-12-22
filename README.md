@@ -30,6 +30,13 @@ runs = [db.read_10x_h5(f) for f in ("run1.h5", "run2.h5")]            # scATAC r
 shared = db.merge_peaks(runs, names=["run1", "run2"])
 ```
 
+```python
+from deepbatch import plots                                           # each function returns a matplotlib Figure
+plots.plot_heatmap(d.matrix, d.obs, "batch", "group", result.matrix).savefig("heatmap.pdf")
+plots.plot_embedding(d.matrix, d.obs.batch, result.matrix)            # UMAP, t-SNE, PCoA; needs deepbatch[maps]
+plots.plot_control_chart(d.matrix, d.obs, after=result.matrix)        # needs run order and shared QC samples
+```
+
 By default, `correct` leaves the data unchanged when the batch shifts are too small to estimate reliably. It stops when batch and biology are fully confounded and no shared reference samples exist. `list_methods()` also shows planned methods, marked as such. An R package with the same methods and matching results is developed alongside this one.
 
 ## Run a benchmark
