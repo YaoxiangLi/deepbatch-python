@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from .detection import pca_scores
-from .model import _matrix, fit_batch
+from .model import _flags, _matrix, fit_batch
 
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 MARKERS = ["o", "^", "s", "D", "v", "P", "X", "*"]
@@ -268,7 +268,7 @@ def plot_run_order(data, obs, feature, *, order="order", batch="batch", referenc
         obs.sort_values(order).index)
     y, meta = data.loc[seq, feature].to_numpy(), obs.loc[seq]
     pos = np.arange(len(seq))
-    ref = meta[reference].astype(bool).to_numpy() if reference in meta else np.zeros(len(seq), bool)
+    ref = _flags(meta, reference).to_numpy() if reference in meta else np.zeros(len(seq), bool)
     ax.scatter(pos[~ref], y[~ref], s=14, color=AXIS, linewidth=0, label="Study samples")
     if ref.any():
         ax.scatter(pos[ref], y[ref], s=30, color=COLORS[1], marker="D", edgecolor="white", linewidth=0.6,
@@ -361,7 +361,7 @@ def _batches(ax, labels):
 def _reference(obs, reference, least):
     if reference not in obs:
         raise ValueError(f"This plot needs a Boolean '{reference}' column marking shared reference samples.")
-    ref = obs[reference].astype(bool).to_numpy()
+    ref = _flags(obs, reference).to_numpy()
     if ref.sum() < least:
         raise ValueError(f"This plot needs at least {least} reference samples.")
     return ref

@@ -85,7 +85,7 @@ class DriftAndFactorTests(unittest.TestCase):
             db.correct(x, obs.assign(reference=t % 20 == 0), method="qc_spline")
 
     def test_curve_forest_with_one_tree_and_known_split(self):
-        from deepbatch.methods import _curve_forest
+        from deepbatch._qc import _curve_forest
         place = np.array([0, 2, 4, 10, 12, 14])
         y = np.array([0, 0, 0, 1, 1, 1.0])
         curve, _ = _curve_forest(place, y, 16, np.ones((1, 6), int))

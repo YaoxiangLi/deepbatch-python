@@ -3,9 +3,9 @@ import numpy as np
 import pandas as pd
 
 from .correction import fit_correction
-from .methods import _shrink
+from ._shrinkage import _shrink
 from .design import check_design
-from .model import _labels, fit_batch
+from .model import _flags, _labels, fit_batch
 
 COMPARABLE = ("none", "limma", "shrink", "combat", "ratio")
 
@@ -44,7 +44,7 @@ def compare_methods(data, obs, *, batch="batch", protected=(), reference="refere
     meta = obs.loc[data.index, protected].copy()
     meta["batch"] = _labels(obs[batch], data.index)
     if reference in obs:
-        meta["reference"] = obs[reference].astype(bool)
+        meta["reference"] = _flags(obs, reference)
     if check_design(meta.batch, meta[protected] if protected else None).status == "confounded":
         raise ValueError("Methods cannot be compared when batch and biology are fully confounded.")
     keys = [meta.batch, *[meta[p] for p in protected if meta[p].nunique() <= 10]]

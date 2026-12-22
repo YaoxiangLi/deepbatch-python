@@ -25,7 +25,8 @@ from .design import DesignCheck, check_design, cramers_v
 from .detection import (Detection, batch_classifier, change_points, hidden_factors, replicate_icc,
                         signal_to_noise, detect, dispersion_test, energy_test, feature_rank_tests, feature_scale_tests,
                         knn_batch_rejection, lisi, pca_scores, permutation_tests)
-from .methods import CorrectionResult, correct, shrunken_offsets
+from .methods import CorrectionResult, correct
+from ._shrinkage import shrunken_offsets
 from .compare import compare_methods
 from .registry import list_methods
 from .report import report

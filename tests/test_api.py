@@ -116,7 +116,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(set(table.status), {"ineligible"})
 
     def test_shrinkage_aligns_spread_only_where_it_differs(self):
-        from deepbatch.methods import _shrink, shrunken_offsets
+        from deepbatch._shrinkage import _shrink, shrunken_offsets
         s = db.simulate({"batches": 2, "effect": "null", "features": 200}, seed=4).observed
         cov, b = s.obs[["group"]], s.obs.batch
         shift, _ = shrunken_offsets(s.matrix, b, cov)
@@ -169,6 +169,32 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(any("protect those columns too" in w for w in hidden.warnings))
         self.assertFalse(any("protect those columns too" in w for w in declared.warnings))
         self.assertEqual({hidden.method, declared.method}, {"combat"})
+
+    def test_options_reach_the_method_and_unknown_ones_are_refused(self):
+        controls = list(self.x.columns[:9])
+        one, three = (db.correct(self.x, self.obs, method="ruvg", controls=controls, k=k).matrix for k in (1, 3))
+        self.assertFalse(np.allclose(one, three))
+        with self.assertRaisesRegex(TypeError, "no option control. Its options: controls, k"):
+            db.correct(self.x, self.obs, method="ruvg", control=["f1"])
+        with self.assertRaisesRegex(TypeError, "Its options: none"):
+            db.correct(self.x, self.obs, method="limma", k=2)
+        self.assertIn("trees=200", db.list_methods().set_index("id").options["serrf"])
+
+    def test_own_function_as_method(self):
+        def mine(data, batch, protected):
+            return data - data.groupby(batch).transform("mean")
+        r = db.correct(self.x, self.obs, method=mine, protected="group")
+        pd.testing.assert_frame_equal(r.matrix, mine(self.x, self.obs.batch, None))
+        self.assertEqual(r.method, "mine")
+        with self.assertRaisesRegex(ValueError, "same samples and features"):
+            db.correct(self.x, self.obs, method=lambda data, batch, protected: data.to_numpy()[1:])
+
+    def test_reference_flags_given_as_text(self):
+        text = self.obs.assign(reference=np.where(self.obs.reference, "TRUE", "False"))
+        pd.testing.assert_frame_equal(db.correct(self.x, text, method="ratio").matrix,
+                                      db.correct(self.x, self.obs, method="ratio").matrix)
+        with self.assertRaisesRegex(ValueError, "must hold True or False"):
+            db.correct(self.x, self.obs.assign(reference="QC"), method="ratio")
 
     def test_quantile_equalises_distributions(self):
         y = np.sort(db.correct(self.x, self.obs, method="quantile").matrix.to_numpy(), axis=1)

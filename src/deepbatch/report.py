@@ -12,6 +12,7 @@ from . import plots
 from .compare import compare_methods
 from .detection import detect
 from .methods import CORRECT_METHODS, correct
+from .model import _flags
 
 CSS = """:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f9f9f9;color:#191919;
 font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:980px;margin:auto;padding:32px 16px 64px}
@@ -49,11 +50,12 @@ def _table(frame):
 
 
 def report(data, obs, path, *, batch="batch", protected=(), method="auto", reference="reference", order="order",
-           title="Batch effect report", permutations=999, seed=0, steps=(), raw=None):
+           title="Batch effect report", permutations=999, seed=0, steps=(), raw=None, **options):
     """Detect, correct, compare and write one HTML file. Returns the CorrectionResult.
 
     steps: preparation notes to print, such as Prepared.steps.
     raw: optional measured values before imputation, for a map of missing values.
+    options: settings of the correction method, as in `correct`.
     """
     protected = [protected] if isinstance(protected, str) else list(protected)
     obs = obs.loc[data.index]
@@ -62,7 +64,8 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
     messages = list(found.design.messages)
     result, scores = None, None
     try:
-        result = correct(data, obs, method=method, batch=batch, protected=protected, reference=reference, order=order)
+        result = correct(data, obs, method=method, batch=batch, protected=protected, reference=reference, order=order,
+                         **options)
         messages += [m for m in result.warnings if m not in messages]
     except ValueError as exc:
         messages.append(f"No correction was applied. {exc}")
@@ -120,7 +123,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
         lambda: plots.plot_features(data, obs, batch, after=after, protected=protected,
                                     by=few[0] if few and obs[few[0]].nunique() <= 8 else None))
     timed = order in obs and pd.api.types.is_numeric_dtype(obs[order])
-    refs = int(obs[reference].astype(bool).sum()) if reference in obs else 0
+    refs = int(_flags(obs, reference).sum()) if reference in obs else 0
     if timed and refs >= 5:
         add("Control chart", "Shared reference samples should stay near the centre line. Steps between batches or "
             "slopes within them are technical.",
@@ -139,6 +142,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
             add("Batch removal against biology", "A good method removes batch without losing biology.",
                 lambda: plots.plot_tradeoff(scores))
 
+    about = CORRECT_METHODS.get(result.method, "User-supplied function") if result else ""
     p = value.get(("adaptive", "omnibus_p"), np.nan)
     verdict = "Not tested" if not np.isfinite(p) else "Detected" if p < 0.05 else "Not detected"
     share = value.get(("variance", "adjusted_batch_share_remaining"), np.nan)
@@ -148,7 +152,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
               "after accounting for biology" if protected else "of the total"),
              ("Features affected", f"{hit:.0%}" if np.isfinite(hit) else "n/a", "BH q below 0.05"),
              ("Study design", found.design.status.capitalize(), f"{b.nunique()} batches, {len(b)} samples"),
-             ("Correction", result.method if result else "None", CORRECT_METHODS[result.method] if result else "")]
+             ("Correction", result.method if result else "None", about)]
     try:
         ver = version("deepbatch")
     except PackageNotFoundError:
@@ -157,7 +161,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
                f"and {b.nunique()} batches" + (f", protecting {', '.join(protected)}" if protected else "") +
                f". The adaptive test used {permutations} permutations within strata of the protected covariates "
                f"(seed {seed}). " + (f"Data were corrected with '{result.method}' "
-                                     f"({CORRECT_METHODS[result.method]}). {result.reason}" if result else
+                                     f"({about}). {result.reason}" if result else
                                      "No correction was applied."))
     parts = [f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport "
              f"content='width=device-width,initial-scale=1'><title>{escape(title)}</title><style>{CSS}</style></head>"

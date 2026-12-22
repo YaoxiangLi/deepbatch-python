@@ -364,7 +364,7 @@ def hidden_factors(data, batch, protected=None, *, permutations=20, seed=0):
     batch_r2 is the average share of these patterns that the known batches
     explain; a low value points to unrecorded batches or other hidden sources.
     """
-    from .methods import _hidden_count
+    from ._factors import _hidden_count
     x = _matrix(data)
     codes, levels = pd.factorize(_labels(batch, data.index))
     model = np.ones((len(x), 1))

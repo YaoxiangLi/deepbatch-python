@@ -35,6 +35,15 @@ def _labels(series, index):
     return _align(series, index)
 
 
+def _flags(obs, name):
+    """A True/False column, which may also hold 1/0 or the words as text."""
+    known = {"true": True, "false": False, "1": True, "0": False, "1.0": True, "0.0": False}
+    out = obs[name].astype(str).str.lower().map(known)
+    if out.isna().any():
+        raise ValueError(f"Column '{name}' must hold True or False for every sample.")
+    return out.astype(bool)
+
+
 @dataclass
 class BatchFit:
     features: pd.DataFrame

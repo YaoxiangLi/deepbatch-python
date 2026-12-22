@@ -26,6 +26,9 @@
 - `integrate(method="scvi")`, `read_10x_h5`, and `merge_peaks` for scATAC runs with different peaks.
 - `auto` now uses ComBat, which had the lowest error of the established methods in a benchmark whose rules were
   fixed beforehand. It warns when batch shifts are no larger than their own error.
+- `correct` and `report` take the settings of each method, shown by `list_methods`, and accept your own function as
+  the method.
+- Reference columns may hold True/False, 1/0 or the words as text; anything else is refused.
 - Variable genes are chosen within batches.
 - The `singlecell` extra now installs integration tools; scIB metrics moved to `scib`.
 - Licence: Artistic-2.0.
