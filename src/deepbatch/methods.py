@@ -1,5 +1,7 @@
 """Batch-correction methods behind a single `correct` call."""
+import contextlib
 from dataclasses import dataclass, field
+import io
 
 import numpy as np
 import pandas as pd
@@ -377,6 +379,26 @@ def _local_fdr(p):
     return out
 
 
+def _neuroharmonize(x, batch, cov):
+    """ComBat with a smooth curve for every numeric covariate, by neuroHarmonize."""
+    curved = [] if cov is None else [c for c in cov if pd.api.types.is_numeric_dtype(cov[c]) and
+                                     not pd.api.types.is_bool_dtype(cov[c]) and cov[c].nunique() > 10]
+    if not curved:
+        raise ValueError("'neuroharmonize' needs a protected numeric covariate with more than ten values, such as "
+                         "age. Without one, use 'combat', which gives the same result.")
+    try:
+        from neuroHarmonize import harmonizationLearn
+    except ImportError as exc:
+        raise ImportError("'neuroharmonize' needs the neuroHarmonize package: pip install 'deepbatch[imaging]'. It "
+                          "asks for NumPy below 2, so a separate environment is safest.") from exc
+    table = pd.get_dummies(cov.reset_index(drop=True), drop_first=True, dtype=float)
+    smooth = [f"c{i}" for i, c in enumerate(table) if c in curved]
+    table.columns = [f"c{i}" for i in range(table.shape[1])]
+    table.insert(0, "SITE", batch.astype(str).to_numpy())
+    with contextlib.redirect_stdout(io.StringIO()):
+        return np.asarray(harmonizationLearn(x.copy(), table, smooth_terms=smooth)[1])
+
+
 def _hidden_count(resid, model, permutations, rng):
     """Number of residual factors stronger than in permuted data (Buja and Eyuboglu)."""
     hat = model @ np.linalg.pinv(model)
@@ -520,6 +542,7 @@ CORRECT_METHODS = {
     "none": "No correction",
     "limma": "Linear-model batch offsets with protected covariates (limma removeBatchEffect)",
     "combat": "Empirical Bayes location and scale (ComBat)",
+    "neuroharmonize": "ComBat with smooth effects of numeric covariates such as age (neuroHarmonize)",
     "ratio": "Offsets from a shared reference material in every batch",
     "center_mean": "Per-batch mean centring",
     "center_median": "Per-batch median centring",
@@ -615,6 +638,8 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
         name = "reference" if method == "ratio" else method
         y = fit_correction(data, meta, name, protected=protected if method == "combat" else ()).transform(
             data, meta).to_numpy()
+    elif method == "neuroharmonize":
+        y = _neuroharmonize(x, b, cov)
     elif method == "serrf":
         if {reference, order} - set(obs):
             raise ValueError(f"'serrf' needs the columns '{reference}' and '{order}'.")

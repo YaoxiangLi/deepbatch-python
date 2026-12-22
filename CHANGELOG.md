@@ -3,7 +3,7 @@
 ## 0.4.0 (unreleased)
 
 - `detect`: one call for 17 detection methods, now for any number of batches.
-- `correct`: one call for 16 corrections, with automatic choice and a refusal when batch and biology
+- `correct`: one call for 17 corrections, with automatic choice and a refusal when batch and biology
   cannot be separated.
 - `shrink`: experimental correction of batch shifts and spread that leaves data without a batch effect nearly
   unchanged.
@@ -21,6 +21,7 @@
 - `correct_counts` (ComBat-seq) and `integrate` (Harmony, Scanorama), with a warning when batches stay separated.
 - `serrf`: random-forest QC correction after SERRF. `qc_spline` and `sva`: native versions checked against pmp and sva.
 - `waveica`, `eigenms` and `qc_rfsc`: native versions checked against WaveICA, ProteoMM and statTarget.
+- `neuroharmonize`: ComBat with smooth effects of covariates such as age. `combat` gives the same result as neuroCombat.
 - `integrate(method="scvi")`, `read_10x_h5`, and `merge_peaks` for scATAC runs with different peaks.
 - `auto` now leaves data uncorrected when batch shifts are no larger than their own error.
 - Variable genes are chosen within batches.

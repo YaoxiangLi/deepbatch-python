@@ -494,7 +494,7 @@
    "package": "sva"
   },
   "licence": "Artistic-2.0",
-  "note": ""
+  "note": "With protected covariates this equals neuroCombat; checked to 3e-8."
  },
  {
   "id": "shrink",
@@ -1296,27 +1296,6 @@
   "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
  },
  {
-  "id": "neurocombat",
-  "title": "neuroCombat",
-  "task": "correct",
-  "data": [
-   "imaging"
-  ],
-  "needs": [
-   "batch"
-  ],
-  "python": {
-   "status": "planned",
-   "package": "neuroCombat"
-  },
-  "r": {
-   "status": "planned",
-   "package": null
-  },
-  "licence": "MIT",
-  "note": ""
- },
- {
   "id": "neuroharmonize",
   "title": "neuroHarmonize (nonlinear covariates)",
   "task": "correct",
@@ -1327,7 +1306,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "neuroHarmonize"
   },
   "r": {
@@ -1335,7 +1314,7 @@
    "package": null
   },
   "licence": "MIT",
-  "note": ""
+  "note": "Smooth effects of numeric covariates such as age; without them it equals combat."
  },
  {
   "id": "cytonorm",

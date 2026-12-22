@@ -36,7 +36,7 @@ class ApiTests(unittest.TestCase):
     def test_corrections_reduce_error_and_keep_shape(self):
         clean = self.sim.clean.matrix
         base = ((self.x - clean) ** 2).to_numpy().mean()
-        skip = {"ruvg", "quantile", "none", "serrf"}  # serrf is slow and has its own test
+        skip = {"ruvg", "quantile", "none", "serrf", "neuroharmonize"}  # The last two have their own tests.
         for m in set(CORRECT_METHODS) - skip:
             obs = self.obs
             if m in ("waveica", "qc_rfsc"):
@@ -53,6 +53,20 @@ class ApiTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fully confounded"):
             db.correct(self.x, obs.drop(columns="reference"), protected="group")
         self.assertEqual(db.correct(self.x, obs, protected="group").method, "ratio")
+
+    @unittest.skipUnless(importlib.util.find_spec("neuroHarmonize"), "neuroHarmonize not installed")
+    def test_smooth_covariates_are_kept(self):
+        s = db.simulate({"batches": 3, "features": 30}, seed=1).observed
+        r = np.random.default_rng(1)
+        obs = s.obs.assign(age=r.uniform(20, 80, len(s.obs)))
+        curve = ((obs.age - 50) / 15) ** 2
+        x = s.matrix.add(curve, axis=0)
+        y = db.correct(x, obs, method="neuroharmonize", protected=["group", "age"]).matrix
+        self.assertGreater(np.corrcoef(y.mean(axis=1), curve)[0, 1], 0.95)
+        self.assertLess(db.batch_classifier(y, obs.batch).balanced_accuracy,
+                        db.batch_classifier(x, obs.batch).balanced_accuracy)
+        with self.assertRaisesRegex(ValueError, "use 'combat'"):
+            db.correct(x, obs, method="neuroharmonize", protected="group")
 
     def test_run_order_jumps_classifier_and_replicates(self):
         r = np.random.default_rng(0)
@@ -115,7 +129,7 @@ class ApiTests(unittest.TestCase):
         t = db.list_methods()
         self.assertTrue(t.id.is_unique)
         native = set(t[(t.task == "correct") & (t.python == "native")].id)
-        self.assertEqual(native, set(CORRECT_METHODS))
+        self.assertEqual(native | {"neuroharmonize"}, set(CORRECT_METHODS))
         native = set(t[(t.task == "detect") & (t.python == "native")].id)
         self.assertEqual(native, set(DETECT_ALL) | {"qc_metrics"})
         self.assertNotIn("qc_drift", set(db.list_methods("correct", have=["batch"]).id))
