@@ -8,6 +8,7 @@ import pandas as pd
 
 import deepbatch as db
 from test_combat import COVARIATES, OVERLAP, repeated
+from test_microbiome import table as microbiome
 
 out = Path(sys.argv[1])
 d = db.simulate({"batches": 3, "confounding": 0.4, "features": 25, "subjects_per_batch": 16}, seed=8).observed
@@ -144,3 +145,11 @@ file = Path(__file__).parent / "data" / "cycombine.csv"
 cells = pd.read_csv(file, index_col=0)
 db.correct(cells.filter(regex="^m"), cells, method="cycombine", protected=["group", "age"],
            clusters="cluster").matrix.to_csv(out / "correct_cycombine.csv")
+
+# Microbiome methods, on the invented counts for which the Python tests quote ConQuR's results.
+x, obs, *_ = microbiome()
+pd.concat([obs, x], axis=1).to_csv(out / "microbiome.csv")
+for name, protected in (("conqur", ["group", "age"]), ("conqur_plain", [])):
+    db.correct_counts(x, obs, method="conqur", protected=protected, reference_batch="y").to_csv(out / f"counts_{name}.csv")
+db.correct(x.div(x.sum(axis=1), axis=0), obs, method="percentile", group="group", control="a",
+           spread_zeros=False).matrix.to_csv(out / "correct_percentile.csv")

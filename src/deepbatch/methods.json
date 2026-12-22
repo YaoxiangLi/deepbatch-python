@@ -1535,19 +1535,45 @@
    "batch"
   ],
   "python": {
-   "status": "absent",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "absent",
-   "package": null
+   "status": "native",
+   "package": "quantreg"
   },
-  "licence": "",
-  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy.",
+  "licence": "GPL-3",
+  "note": "For raw counts. Written from the publication. With the same random numbers and tie-breaking it gives exactly the counts of the ConQuR package. Here fixed numbers break ties, so every run gives the same result; this changes about 2% of the counts. R needs quantreg only with protected covariates.",
   "cite": "Ling et al. 2022, Nature Communications",
   "doi": "10.1038/s41467-022-33071-9",
   "use_when": "Suits microbiome read counts when the corrected data must again be counts with many zeros.",
-  "avoid_when": "Does less well for rare taxa and for many small batches, and cannot work when batch and biology overlap completely."
+  "avoid_when": "Changes counts clearly even when there is no batch effect, does less well for rare taxa and for many small batches, and cannot work when batch and biology overlap completely."
+ },
+ {
+  "id": "percentile",
+  "title": "Percentile normalisation",
+  "task": "correct",
+  "data": [
+   "microbiome"
+  ],
+  "needs": [
+   "batch",
+   "group"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "For case-control studies: every value becomes its percentile among the controls of its batch. Written from the publication and checked against the authors' script and PLSDAbatch.",
+  "cite": "Gibbons et al. 2018, PLOS Computational Biology",
+  "doi": "10.1371/journal.pcbi.1006102",
+  "use_when": "Suits case-control microbiome studies with many controls in every batch, above all to pool several published studies.",
+  "avoid_when": "Returns percentiles and not abundances, and needs about 30 controls in every batch."
  },
  {
   "id": "neuroharmonize",

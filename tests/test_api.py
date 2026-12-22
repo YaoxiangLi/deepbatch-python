@@ -7,6 +7,7 @@ from scipy.stats import levene
 
 import deepbatch as db
 from deepbatch.detection import DETECT_ALL
+from deepbatch.integration import COUNT_METHODS, INTEGRATION_METHODS
 from deepbatch.methods import CORRECT_METHODS
 
 HAS_MPL = importlib.util.find_spec("matplotlib") is not None
@@ -36,7 +37,8 @@ class ApiTests(unittest.TestCase):
     def test_corrections_reduce_error_and_keep_shape(self):
         clean = self.sim.clean.matrix
         base = ((self.x - clean) ** 2).to_numpy().mean()
-        skip = {"ruvg", "quantile", "none", "serrf", "neuroharmonize", "cytonorm", "cycombine"}  # The last four have their own tests.
+        skip = {"ruvg", "quantile", "none",  # Those below have their own tests.
+                "serrf", "neuroharmonize", "cytonorm", "cycombine", "percentile"}
         for m in set(CORRECT_METHODS) - skip:
             obs = self.obs
             if m in ("waveica", "qc_rfsc"):
@@ -205,8 +207,8 @@ class ApiTests(unittest.TestCase):
     def test_registry(self):
         t = db.list_methods()
         self.assertTrue(t.id.is_unique)
-        native = set(t[(t.task == "correct") & (t.python == "native")].id)
-        self.assertEqual(native | {"neuroharmonize", "cytonorm"}, set(CORRECT_METHODS))
+        runs = set(t[(t.task == "correct") & (t.python != "absent")].id)  # bbknn has its own function.
+        self.assertEqual(runs, {"bbknn", *CORRECT_METHODS, *COUNT_METHODS, *INTEGRATION_METHODS})
         native = set(t[(t.task == "detect") & (t.python == "native")].id)
         self.assertEqual(native, set(DETECT_ALL) | {"qc_metrics"})
         self.assertNotIn("qc_drift", set(db.list_methods("correct", have=["batch"]).id))

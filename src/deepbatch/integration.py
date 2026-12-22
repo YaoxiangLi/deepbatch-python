@@ -46,6 +46,12 @@ def correct_counts(counts, obs, *, method="combat_seq", batch="batch", protected
     """Batch-adjust raw counts and return integer counts.
 
     method: a key of COUNT_METHODS; options are its settings.
+    'conqur' is for microbiome counts with many zeros. It moves the whole
+    distribution of each taxon, zeros included, to that of one batch, so library
+    sizes change too and zeros can become counts. Its settings: reference_batch,
+    the batch that the others are moved to (by default the largest), and
+    quantiles, the number of levels fitted (fewer run faster). With protected
+    covariates it can take minutes.
     """
     if method not in COUNT_METHODS:
         raise ValueError(f"Unknown count method. Choose from: {', '.join(COUNT_METHODS)}.")
@@ -58,7 +64,10 @@ def correct_counts(counts, obs, *, method="combat_seq", batch="batch", protected
     design = check_design(b, obs[protected] if protected else None)
     if design.status == "confounded":
         raise ValueError("Batch and the protected covariates are fully confounded.")
-    out = COUNT_METHODS.call(method, Study(counts, obs, b, protected, design), options)
+    s = Study(counts, obs, b, protected, design)
+    out = COUNT_METHODS.call(method, s, options)
+    for note in s.notes:
+        warnings.warn(note, stacklevel=2)
     return pd.DataFrame(out, index=counts.index, columns=counts.columns).round().astype(int)
 
 

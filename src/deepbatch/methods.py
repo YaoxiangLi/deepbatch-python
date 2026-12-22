@@ -5,7 +5,8 @@ import numpy as np
 import pandas as pd
 
 # Each of these modules adds its methods to the table, in this order.
-from . import _general, _combat, _wrapped, _qc, _factors, _shrinkage, _cytometry  # noqa: F401
+from . import (_general, _combat, _wrapped, _qc, _factors, _shrinkage, _cytometry,  # noqa: F401
+               _microbiome)  # noqa: F401
 from ._shrinkage import worth_correcting
 from ._table import CORRECT_METHODS, Study
 from .design import CONFOUNDED, check_design
