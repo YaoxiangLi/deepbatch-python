@@ -755,15 +755,15 @@
   ],
   "needs": [],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "planned",
-   "package": "ProteoMM"
+   "status": "native",
+   "package": null
   },
   "licence": "MIT",
-  "note": ""
+  "note": "Needs protected covariates. Checked against ProteoMM."
  },
  {
   "id": "recombat",
@@ -787,8 +787,8 @@
   "note": ""
  },
  {
-  "id": "statTarget",
-  "title": "QC-RFSC and QC-RLSC",
+  "id": "qc_rfsc",
+  "title": "QC-RFSC (statTarget)",
   "task": "correct",
   "data": [
    "metabolomics",
@@ -800,15 +800,15 @@
    "order"
   ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "planned",
-   "package": "statTarget"
+   "status": "native",
+   "package": "ranger"
   },
   "licence": "LGPL (>= 3)",
-  "note": ""
+  "note": "Random forest of QC intensity on run position; ignores batch labels. For the LOESS variant (QC-RLSC) use qc_drift."
  },
  {
   "id": "qc_spline",
@@ -895,11 +895,11 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "proBatch"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "LOESS on all samples of a batch, then median centring; ignores protected covariates."
  },
  {
   "id": "serrf",
@@ -936,15 +936,15 @@
    "order"
   ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "licence": "",
-  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
+  "note": "Ported from the WaveICA R package (MIT). Needs run order."
  },
  {
   "id": "harmony",

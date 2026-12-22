@@ -169,6 +169,195 @@ def _qc_spline(x, codes, ref, order):
     return out
 
 
+def _curve_forest(place, y, n, counts, *, node_size=5):
+    """Regression forest with one predictor: whole-number positions 0 to n - 1.
+
+    `place` holds the sorted training positions and `counts` (trees x training
+    points) how often each point was drawn. Nodes with more than `node_size`
+    draws are split. Returns the prediction at every position and the out-of-bag
+    prediction at the training positions.
+    """
+    trees, m = counts.shape
+    tree, point = np.nonzero(counts)
+    w = counts[tree, point].astype(float)
+    centre = y.mean()
+    wy = w * (y[point] - centre)
+    size = len(w)
+    first = np.concatenate(([True], tree[1:] != tree[:-1]))
+    cw, cy = np.cumsum(w), np.cumsum(wy)
+    while True:
+        start = np.flatnonzero(first)
+        length = np.diff(np.append(start, size))
+        node = np.repeat(np.arange(len(start)), length)
+        w0, y0 = cw[start] - w[start], cy[start] - wy[start]
+        end = start + length - 1
+        total, summed = cw[end] - w0, cy[end] - y0
+        left, left_sum = cw - w0[node], cy - y0[node]
+        right, right_sum = total[node] - left, summed[node] - left_sum
+        last = np.zeros(size, bool)
+        last[end] = True
+        with np.errstate(divide="ignore", invalid="ignore"):
+            gain = left_sum ** 2 / left + right_sum ** 2 / right - (summed ** 2 / total)[node]
+        gain[last | (total[node] <= node_size)] = -1
+        best = np.maximum.reduceat(gain, start)
+        ok = best > 1e-12
+        if not ok.any():
+            break
+        at = np.flatnonzero((gain == best[node]) & ok[node])
+        at = at[np.unique(node[at], return_index=True)[1]]
+        first[at + 1] = True
+    value = summed / total
+    # A leaf starts just after the midpoint between two neighbouring draws.
+    opens = np.zeros(len(start), int)
+    inner = np.flatnonzero(np.append(False, tree[start[1:]] == tree[start[1:] - 1]))
+    opens[inner] = (place[point[start[inner]]] + place[point[start[inner] - 1]]) // 2 + 1
+    jump = value.copy()
+    jump[inner] -= value[inner - 1]
+    curve = np.cumsum(np.bincount(opens, jump, n)) / trees
+    steps = np.zeros((trees, m + 1))
+    np.add.at(steps, (tree[start], np.searchsorted(place, opens)), jump)
+    unseen = counts == 0
+    own = (np.cumsum(steps[:, :m], 1) * unseen).sum(0) / np.maximum(unseen.sum(0), 1)
+    return curve + centre, own + centre
+
+
+def _whole_run(order, method):
+    if not pd.api.types.is_numeric_dtype(order) or order.isna().any() or order.duplicated().any():
+        raise ValueError(f"'{method}' follows the whole run, so it needs a complete numeric run order without repeats. "
+                         "If the order restarts in every batch, number the samples through all batches first.")
+
+
+def _qc_rfsc(x, ref, order, *, trees=500, seed=0):
+    """QC-RFSC: a random forest of QC intensity on run position, over the whole run."""
+    if ref.sum() < 5:
+        raise ValueError("'qc_rfsc' needs at least five QC samples.")
+    n = len(x)
+    rows = np.argsort(order, kind="stable")
+    place = np.flatnonzero(ref[rows])
+    counts = np.random.default_rng(seed).multinomial(len(place), np.full(len(place), 1 / len(place)), trees)
+    out = np.empty_like(x)
+    for j in range(x.shape[1]):
+        raw = 2 ** x[rows, j]
+        drift, own = _curve_forest(place, raw[place] / raw[place].mean(), n, counts)
+        # Out-of-bag predictions keep the precision of the QC samples honest.
+        drift[place] = own
+        out[rows, j] = x[rows, j] - np.log2(drift)
+    return out
+
+
+def _eigenms(x, model, *, permutations=100, seed=0):
+    """EigenMS: remove significant eigen-trends of the residuals after the protected covariates."""
+    n = len(x)
+    resid = x - model @ (np.linalg.pinv(model) @ x)
+
+    def share(m):
+        s = np.linalg.svd(m - m.mean(0), compute_uv=False) ** 2
+        return s / s.sum()
+
+    rng = np.random.default_rng(seed)
+    seen = share(resid)
+    higher = sum((share(rng.permuted(resid, axis=0)) > seen).astype(float) for _ in range(permutations))
+    k = int((np.maximum.accumulate(higher / permutations) <= 0.05).sum())
+    if k == 0:
+        return x.copy(), 0
+    if k >= n - model.shape[1]:
+        raise ValueError("'eigenms' found too many trends for this number of samples.")
+    trends = np.linalg.svd(resid, full_matrices=False)[0][:, :k]
+    return x - trends @ (trends.T @ resid), k
+
+
+def _joint_rotation(stack, *, tolerance=1e-6, sweeps=1000):
+    """Orthogonal W making every W @ M @ W.T as diagonal as possible (Jacobi rotations)."""
+    m = stack.copy()
+    k = m.shape[1]
+    w = np.eye(k)
+    for _ in range(sweeps):
+        moved = False
+        for i in range(k - 1):
+            for j in range(i + 1, k):
+                a, b = m[:, i, i] - m[:, j, j], m[:, i, j] + m[:, j, i]
+                on, off = a @ a - b @ b, 2 * (a @ b)
+                angle = 0.5 * np.arctan2(off, on + np.hypot(on, off))
+                c, s = np.cos(angle), np.sin(angle)
+                if abs(s) <= tolerance:
+                    continue
+                moved = True
+                turn = np.array([[c, s], [-s, c]])
+                m[:, [i, j], :] = np.einsum("ab,mbc->mac", turn, m[:, [i, j], :])
+                m[:, :, [i, j]] = np.einsum("mcb,ab->mca", m[:, :, [i, j]], turn)
+                w[[i, j]] = turn @ w[[i, j]]
+        if not moved:
+            return w
+    raise ValueError("WaveICA did not converge.")
+
+
+def _independent(x, k):
+    """Split a features-by-samples matrix into independent components, x ~ a @ b.T."""
+    centred = x - x.mean(0)
+    centred = centred - centred.mean(1, keepdims=True)
+    u, d, vt = np.linalg.svd(centred, full_matrices=False)
+    k = min(k, int((d > d[0] * 1e-10).sum())) if d[0] > 0 else 0
+    if k < 2:
+        return None
+    u, d, v = u[:, :k], d[:k], vt[:k].T
+    # Fourth-order cumulants across features.
+    p, q = np.tril_indices(k)
+    r = np.cov(u.T)
+    fourth = np.einsum("tm,ta,tb->mab", u[:, p] * u[:, q], u, u, optimize=True) / len(u)
+    cross = r[:, p].T[:, :, None] * r[q][:, None, :]
+    stack = fourth - r[p, q][:, None, None] * r - cross - cross.transpose(0, 2, 1)
+    stack *= np.where(p == q, 1, np.sqrt(2))[:, None, None]
+    w = _joint_rotation(stack)
+    a, b = u @ w.T, (v * d) @ w.T
+    return a + w @ ((v.T @ x.mean(0)) / d), b + w @ (u.T @ x.mean(1))
+
+
+def _waveica(x, codes, order, groups=(), *, components=20, cutoff=0.05):
+    """WaveICA: drop batch-related independent components at every wavelet scale.
+
+    Ported from the WaveICA R package (MIT, copyright 2021 Kui Deng). Feature
+    means are kept as they were. Components also linked to a protected group stay.
+    """
+    from scipy.stats import f as f_dist
+    n = len(x)
+    if n < 8:
+        raise ValueError("'waveica' needs at least eight samples.")
+    place = np.argsort(order, kind="stable")
+
+    def linked(b, label):
+        label = np.unique(label[place], return_inverse=True)[1]
+        size = np.bincount(label)
+        means = np.stack([np.bincount(label, col) / size for col in b.T], 1)
+        inside = ((b - means[label]) ** 2).sum(0)
+        total = ((b - b.mean(0)) ** 2).sum(0)
+        df = len(size) - 1, n - len(size)
+        return f_dist.sf((total - inside) / df[0] / (inside / df[1]), *df) < cutoff
+
+    def clean(part):
+        split = _independent(part.T, components)
+        if split is None:
+            return part
+        a, b = split
+        drop = linked(b, codes)
+        for g in groups:
+            drop &= ~linked(b, g)
+        return part - b[:, drop] @ a[:, drop].T
+
+    smooth, details = x[place], []
+    levels = int(np.log2(n))
+    for j in range(levels):
+        back = np.roll(smooth, 2 ** j, axis=0)
+        details.append(clean((smooth - back) / 2))
+        smooth = (smooth + back) / 2
+    smooth = clean(smooth)
+    for j in reversed(range(levels)):
+        d = details[j]
+        smooth = (d - np.roll(d, -2 ** j, axis=0) + smooth + np.roll(smooth, -2 ** j, axis=0)) / 2
+    out = np.empty_like(x)
+    out[place] = smooth - smooth.mean(0) + x.mean(0)
+    return out
+
+
 def _local_fdr(p):
     """Local false discovery rate of p-values on the probit scale."""
     from scipy.stats import gaussian_kde, norm
@@ -283,7 +472,10 @@ CORRECT_METHODS = {
     "quantile": "Quantile normalisation across samples",
     "qc_drift": "QC-based local-linear run-order drift correction",
     "qc_spline": "QC-based smoothing-spline run-order correction",
+    "qc_rfsc": "QC random forest on run position (QC-RFSC, statTarget)",
     "serrf": "QC-based random-forest correction after SERRF",
+    "waveica": "Remove batch-related independent components at each wavelet scale (WaveICA)",
+    "eigenms": "Remove residual eigen-trends (EigenMS)",
     "sva": "Remove estimated hidden factors (surrogate variable analysis)",
     "ruvg": "Remove factors estimated from control features",
     "shrink": "Experimental: linear-model offsets shrunk towards zero",
@@ -379,6 +571,26 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
             raise ValueError(f"'qc_spline' needs the columns '{reference}' and '{order}'.")
         y = _qc_spline(x, codes, obs[reference].astype(bool).to_numpy(), obs[order].to_numpy(float))
         notes.append("The curves were fitted to the QC samples, so QC precision looks better than it is.")
+    elif method == "qc_rfsc":
+        if {reference, order} - set(obs):
+            raise ValueError(f"'qc_rfsc' needs the columns '{reference}' and '{order}'.")
+        _whole_run(obs[order], method)
+        y = _qc_rfsc(x, obs[reference].astype(bool).to_numpy(), obs[order].to_numpy(float))
+        notes.append("QC-RFSC learns one curve over the whole run and does not use the batch labels.")
+    elif method == "waveica":
+        if order not in obs:
+            raise ValueError(f"'waveica' needs a numeric run-order column named '{order}'.")
+        _whole_run(obs[order], method)
+        y = _waveica(x, codes, obs[order].to_numpy(float), [pd.factorize(cov[c])[0] for c in protected])
+        if not protected:
+            notes.append("Without protected covariates, 'waveica' may remove biology that is unevenly spread over batches.")
+    elif method == "eigenms":
+        if cov is None:
+            raise ValueError("'eigenms' needs protected covariates, so that biology is not mistaken for a trend.")
+        y, found = _eigenms(x, np.column_stack((np.ones(len(x)), _encode(cov))))
+        notes.append(f"Removed {found} trend{'s' * (found != 1)}. Tests between groups on these values will look too "
+                     "significant, because the trends were estimated from the same data." if found else
+                     "No significant trends were found, so the data are unchanged.")
     elif method == "sva":
         if cov is None:
             raise ValueError("'sva' needs protected covariates, so that biology is not mistaken for a hidden factor.")

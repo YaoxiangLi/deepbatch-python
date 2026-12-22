@@ -37,7 +37,12 @@ class ApiTests(unittest.TestCase):
         base = ((self.x - clean) ** 2).to_numpy().mean()
         skip = {"ruvg", "quantile", "none", "serrf"}  # serrf is slow and has its own test
         for m in set(CORRECT_METHODS) - skip:
-            out = db.correct(self.x, self.obs, method=m, protected="group")
+            obs = self.obs
+            if m in ("waveica", "qc_rfsc"):
+                with self.assertRaisesRegex(ValueError, "restarts"):
+                    db.correct(self.x, obs, method=m)
+                obs = obs.assign(order=obs.sort_values(["batch", "order"]).assign(i=range(len(obs))).i)
+            out = db.correct(self.x, obs, method=m, protected="group")
             self.assertTrue(out.matrix.columns.equals(self.x.columns))
             self.assertLess(((out.matrix - clean) ** 2).to_numpy().mean(), base, m)
 

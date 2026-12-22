@@ -69,4 +69,8 @@ z.columns = [f"f{i}" for i in range(p)]
 z.to_csv(out / "sva_x.csv")
 hid.to_csv(out / "sva_obs.csv")
 db.correct(z, hid, method="sva", protected="group").matrix.to_csv(out / "correct_sva.csv")
+db.correct(z, hid, method="eigenms", protected="group").matrix.to_csv(out / "correct_eigenms.csv")
+run = obs.assign(order=obs.sort_values(["batch", "order"]).assign(i=range(len(obs))).i)
+run.to_csv(out / "obs_run.csv")
+db.correct(x, run, method="waveica", protected="group").matrix.to_csv(out / "correct_waveica.csv")
 db.correct(x, obs, method="qc_drift").matrix.to_csv(out / "correct_qc_drift.csv")

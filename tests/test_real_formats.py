@@ -84,6 +84,43 @@ class DriftAndFactorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "five or more"):
             db.correct(x, obs.assign(reference=t % 20 == 0), method="qc_spline")
 
+    def test_curve_forest_with_one_tree_and_known_split(self):
+        from deepbatch.methods import _curve_forest
+        place = np.array([0, 2, 4, 10, 12, 14])
+        y = np.array([0, 0, 0, 1, 1, 1.0])
+        curve, _ = _curve_forest(place, y, 16, np.ones((1, 6), int))
+        # The only split lies midway between positions 4 and 10.
+        np.testing.assert_allclose(curve, np.arange(16) > 7)
+
+    def test_rfsc_and_waveica_follow_drift(self):
+        r = np.random.default_rng(3)
+        n, p = 160, 40
+        t = np.arange(n)
+        obs = pd.DataFrame({"batch": np.repeat(["A", "B"], 80), "order": t, "reference": t % 5 == 0}, index=[f"s{i}" for i in t])
+        clean = r.normal(0, 0.2, (n, p))
+        x = pd.DataFrame(20 + clean + np.outer(np.sin(t / 14) + 1.5 * (t >= 80), r.uniform(0.8, 1.5, p)), index=obs.index).rename(columns=str)
+        err = lambda y: float(((y - y.mean() - clean + clean.mean(0)) ** 2).to_numpy().mean() ** 0.5)
+        mixed = r.permutation(n)
+        for m in ("qc_rfsc", "waveica"):
+            y = db.correct(x, obs, method=m).matrix
+            self.assertLess(err(y), 0.6 * err(x), m)
+            # The order of the rows must not matter.
+            again = db.correct(x.iloc[mixed], obs.iloc[mixed], method=m).matrix.loc[x.index]
+            np.testing.assert_allclose(again, y, atol=1e-6)
+        with self.assertRaisesRegex(ValueError, "run-order"):
+            db.correct(x, obs.drop(columns="order"), method="waveica")
+
+    def test_eigenms_recovers_clean_data(self):
+        r = np.random.default_rng(4)
+        n, p = 40, 300
+        obs = pd.DataFrame({"batch": np.arange(n) // 20, "group": np.arange(n) % 2}).astype(str)
+        clean = r.normal(0, 1, (n, p))
+        x = pd.DataFrame(clean + np.outer(r.normal(size=n), r.normal(0, 1.5, p))).rename(columns=str)
+        y = db.correct(x, obs, method="eigenms", protected="group").matrix
+        self.assertLess(((y - clean) ** 2).to_numpy().mean(), 0.2 * ((x - clean) ** 2).to_numpy().mean())
+        with self.assertRaisesRegex(ValueError, "protected"):
+            db.correct(x, obs, method="eigenms")
+
     def test_sva_removes_hidden_factor_only_when_present(self):
         r = np.random.default_rng(2)
         n, p = 40, 300
