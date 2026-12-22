@@ -155,6 +155,10 @@
   "text": "Lopez R, Regier J, Cole MB, Jordan MI, Yosef N (2018). Deep generative modeling for single-cell transcriptomics. Nature Methods 15(12), 1053-1058. https://doi.org/10.1038/s41592-018-0229-2",
   "bibtex": "@article{Lopez2018,\n  author = {Lopez, Romain and Regier, Jeffrey and Cole, Michael B. and Jordan, Michael I. and Yosef, Nir},\n  title = {{Deep generative modeling for single-cell transcriptomics}},\n  journal = {Nature Methods},\n  year = {2018},\n  volume = {15},\n  number = {12},\n  pages = {1053--1058},\n  doi = {10.1038/s41592-018-0229-2},\n  url = {https://doi.org/10.1038/s41592-018-0229-2}\n}"
  },
+ "10.15252/msb.20209620": {
+  "text": "Xu C, Lopez R, Mehlman E, Regier J, Jordan MI, Yosef N (2021). Probabilistic harmonization and annotation of single-cell transcriptomics data with deep generative models. Molecular Systems Biology 17(1), MSB20209620. https://doi.org/10.15252/msb.20209620",
+  "bibtex": "@article{Xu2021,\n  author = {Xu, Chenling and Lopez, Romain and Mehlman, Edouard and Regier, Jeffrey and Jordan, Michael I and Yosef, Nir},\n  title = {{Probabilistic harmonization and annotation of single-cell transcriptomics data with deep generative models}},\n  journal = {Molecular Systems Biology},\n  year = {2021},\n  volume = {17},\n  number = {1},\n  pages = {MSB20209620},\n  doi = {10.15252/msb.20209620},\n  url = {https://doi.org/10.15252/msb.20209620}\n}"
+ },
  "10.1038/s41592-019-0494-8": {
   "text": "Lotfollahi M, Wolf FA, Theis FJ (2019). scGen predicts single-cell perturbation responses. Nature Methods 16(8), 715-721. https://doi.org/10.1038/s41592-019-0494-8",
   "bibtex": "@article{Lotfollahi2019,\n  author = {Lotfollahi, Mohammad and Wolf, F. Alexander and Theis, Fabian J.},\n  title = {{scGen predicts single-cell perturbation responses}},\n  journal = {Nature Methods},\n  year = {2019},\n  volume = {16},\n  number = {8},\n  pages = {715--721},\n  doi = {10.1038/s41592-019-0494-8},\n  url = {https://doi.org/10.1038/s41592-019-0494-8}\n}"

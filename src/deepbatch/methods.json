@@ -1349,6 +1349,32 @@
   "avoid_when": "Needs raw counts and many cells, because it trains a neural network."
  },
  {
+  "id": "scanvi",
+  "title": "scANVI",
+  "task": "correct",
+  "data": [
+   "scrna"
+  ],
+  "needs": [
+   "batch",
+   "celltype"
+  ],
+  "python": {
+   "status": "wrapper",
+   "package": "scvi-tools"
+  },
+  "r": {
+   "status": "absent",
+   "package": null
+  },
+  "licence": "BSD-3-Clause",
+  "note": "scVI guided by known cell types; cells without a type are allowed. Trains a neural network on raw counts; returns an embedding, which cannot be used to check the cell types given.",
+  "cite": "Xu et al. 2021, Molecular Systems Biology",
+  "doi": "10.15252/msb.20209620",
+  "use_when": "Suits large or complex single-cell data in which many cells already have a trusted type.",
+  "avoid_when": "Needs raw counts and training time, and pulls cells towards the types given, so wrong types give a wrong result."
+ },
+ {
   "id": "scgen",
   "title": "scGen",
   "task": "correct",
@@ -1367,8 +1393,8 @@
    "status": "absent",
    "package": null
   },
-  "licence": "MIT",
-  "note": "",
+  "licence": "GPL-3",
+  "note": "Not available: the last release of scgen (2022) does not run with current scvi-tools. Use scanvi, which also makes use of known cell types.",
   "cite": "Lotfollahi et al. 2019, Nature Methods",
   "doi": "10.1038/s41592-019-0494-8",
   "use_when": "Suits single cells whose cell types are already labelled.",

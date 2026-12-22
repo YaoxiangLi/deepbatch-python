@@ -1,4 +1,8 @@
 """Count-level correction and single-cell integration through the original packages."""
+import contextlib
+import logging
+import math
+import random
 import warnings
 
 import numpy as np
@@ -93,32 +97,85 @@ def _run_scanorama(s):
     return z
 
 
-@INTEGRATION_METHODS.add("scvi", "scVI on raw counts")
-def _run_scvi(s, epochs=None):
+@contextlib.contextmanager
+def _training(scvi, seed):
+    """Fix the seed and hold back progress messages; put the caller's settings and random numbers back afterwards."""
+    from torch.random import fork_rng
+    logs = [logging.getLogger(name) for name in ("scvi", "lightning.pytorch", "lightning.fabric")]
+    levels, old, state, draws = [g.level for g in logs], scvi.settings.seed, np.random.get_state(), random.getstate()
+    with warnings.catch_warnings(), fork_rng(devices=[]):
+        warnings.filterwarnings("ignore", module=r"lightning|scvi\.dataloaders")
+        try:
+            for g in logs:
+                g.setLevel(logging.ERROR)
+            scvi.settings.seed = seed
+            yield
+        finally:
+            scvi.settings.seed = old
+            np.random.set_state(state)
+            random.setstate(draws)
+            for g, level in zip(logs, levels):
+                g.setLevel(level)
+
+
+def _train_scvi(s, epochs, kind=None, unlabeled=None, label_epochs=None):
+    """Latent embedding of scVI, or of scANVI when the cell types `kind` are given."""
     if (s.x < 0).any() or (s.x != np.floor(s.x)).any():
-        raise ValueError("scVI needs raw, nonnegative integer counts.")
+        raise ValueError("scVI and scANVI need raw, nonnegative integer counts.")
     scvi, anndata = _module("scvi", "scvi"), _module("anndata", "scvi")
-    old = scvi.settings.seed
-    scvi.settings.seed = s.seed
-    try:
-        a = anndata.AnnData(s.x.astype(np.float32), obs=pd.DataFrame({"batch": s.batch.to_numpy()},
-                                                                     index=s.data.index.astype(str)))
+    a = anndata.AnnData(s.x.astype(np.float32), obs=pd.DataFrame({"batch": s.batch.to_numpy()},
+                                                                 index=s.data.index.astype(str)))
+    # On the CPU a seed always gives the same result. scVI alone may also use a GPU.
+    how = dict(accelerator="auto" if kind is None else "cpu", enable_progress_bar=False, logger=False)
+    with _training(scvi, s.seed):
         scvi.model.SCVI.setup_anndata(a, batch_key="batch")
         model = scvi.model.SCVI(a, n_latent=min(s.components, 10))
-        model.train(max_epochs=epochs, enable_progress_bar=False, logger=False)
+        model.train(max_epochs=epochs, **how)
+        if kind is not None:
+            a.obs["cell_type"] = kind
+            model = scvi.model.SCANVI.from_scvi_model(model, unlabeled, labels_key="cell_type")
+            # scANVI trains on 90% of the labelled and of the other cells, and stops with an error when the last
+            # mini-batch of either the labelled or all training cells holds a single cell.
+            known = math.ceil(0.9 * (kind != unlabeled).sum())
+            both = known + math.ceil(0.9 * (kind == unlabeled).sum())
+            size = next(k for k in range(128, 1, -1) if known % k != 1 and both % k != 1)
+            model.train(max_epochs=label_epochs, train_size=0.9, batch_size=size, **how)
         return model.get_latent_representation()
-    finally:
-        scvi.settings.seed = old
+
+
+@INTEGRATION_METHODS.add("scvi", "scVI on raw counts")
+def _run_scvi(s, epochs=None):
+    return _train_scvi(s, epochs)
+
+
+@INTEGRATION_METHODS.add("scanvi", "scVI on raw counts, guided by known cell types (scANVI)")
+def _run_scanvi(s, cell_type=None, unlabeled="unknown", epochs=None, label_epochs=None):
+    if cell_type is None or cell_type not in s.obs:
+        raise ValueError("'scanvi' needs `cell_type`: the name of a column of obs that holds known cell types.")
+    kind, unlabeled = s.obs[cell_type], str(unlabeled)
+    kind = kind.astype(object).where(kind.notna(), unlabeled).astype(str)
+    kind = kind.where(kind.str.lower() != unlabeled.lower(), unlabeled).to_numpy(object)
+    known = kind != unlabeled
+    batches = s.batch[known].groupby(kind[known]).nunique()
+    if len(batches) < 2:
+        raise ValueError(f"'scanvi' needs at least two known cell types in '{cell_type}'. Without them, use 'scvi'.")
+    if known.all() and batches.max() < 2:
+        raise ValueError("No cell type occurs in more than one batch, so batch and cell type cannot be separated.")
+    return _train_scvi(s, epochs, kind, unlabeled, label_epochs)
 
 
 def integrate(data, obs, *, method="harmony", batch="batch", components=30, seed=0, **options):
     """Integrate cells across batches and return a corrected embedding.
 
     data: for Harmony an embedding such as Prepared.embedding; for Scanorama a
-    cells-by-genes log-expression matrix; for scVI raw counts. Use the result for
-    clustering and visualisation; it is not a corrected expression matrix.
+    cells-by-genes log-expression matrix; for scVI and scANVI raw counts. Use the
+    result for clustering and visualisation; it is not a corrected expression matrix.
     options: settings of the method, such as theta (mixing strength) for Harmony
     or epochs (training length) for scVI. None keeps the method's own default.
+    'scanvi' first trains scVI for `epochs`, then for `label_epochs` with the known
+    cell types in the obs column `cell_type`. Cells marked `unlabeled`, or with a
+    missing value there, are placed by their expression alone. The embedding is
+    trained to separate the given cell types, so it is no evidence that they are right.
     A warning is raised when batches still do not mix, which happens when every
     cluster holds one batch only. That can be a failed integration or a real
     absence of shared cells.
