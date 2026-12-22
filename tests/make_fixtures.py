@@ -85,3 +85,41 @@ run = obs.assign(order=obs.sort_values(["batch", "order"]).assign(i=range(len(ob
 run.to_csv(out / "obs_run.csv")
 db.correct(x, run, method="waveica", protected="group").matrix.to_csv(out / "correct_waveica.csv")
 db.correct(x, obs, method="qc_drift").matrix.to_csv(out / "correct_qc_drift.csv")
+
+# Advice for many kinds of study, as the rules give it before methods that one language lacks are left out.
+from deepbatch import suggest  # noqa: E402
+
+place = np.arange(36) % 12
+plain = pd.DataFrame({"batch": np.repeat(["A", "B", "C"], 12), "group": np.where(place % 2, "x", "y")})
+tied = plain.assign(group=np.repeat(["x", "y", "y"], 12))
+whole = plain.assign(order=np.arange(36))
+rich = whole.assign(reference=place < 9, age=place + 20.5, sample=[f"m{i // 2}" for i in range(36)])
+unknown = plain.assign(sample=[None, None] + [f"m{i}" for i in range(34)])
+met = [f"m{i}" if i < 2 else None if i < 4 else f"s{j}" for j, i in enumerate(place)]
+cells = pd.DataFrame({"batch": np.repeat(["A", "B"], 101), "group": ["x", "y"] * 101})
+bulk = [t for t in (*db.registry.DATA_TYPES, "generic") if t not in suggest.CELLS]
+studies = [(rich, ["group", "age"], bulk), (plain, ["group"], bulk), (plain, [], ["rnaseq", "microbiome"]),
+           (plain.assign(group=np.where(place < np.repeat([3, 6, 9], 12), "x", "y")), ["group"], ["methylation"]),
+           (rich, ["group"], ["metabolomics", "proteomics", "rnaseq"]), (unknown, ["group"], ["rnaseq"]),
+           (rich.assign(age=place % 10), ["group", "age"], ["imaging"]),
+           (whole.assign(reference=place < 3), ["group"], ["metabolomics", "proteomics"]),
+           (plain.assign(reference=place < 4, order=place), ["group"], ["metabolomics", "proteomics"]),
+           (tied.assign(reference=place < 8, order=place), ["group"], ["metabolomics", "rnaseq"]),
+           (tied.assign(sample=met), ["group"], ["proteomics"]), (plain.assign(order="a"), ["group"], ["proteomics"]),
+           *[(whole.iloc[[*range(a), *range(12, 12 + b), *range(24, 24 + c)]], ["group"], ["methylation", "metabolomics"])
+             for a, b, c in ((5, 1, 6), (2, 4, 0), (4, 4, 0), (5, 7, 0))],
+           *[(cells.assign(reference=np.arange(202) % 101 < k), ["group"], suggest.CELLS) for k in (99, 100)],
+           (cells.assign(group=cells.batch), ["group"], suggest.CELLS), (cells, [], ["scrna", "cytometry"])]
+known = {m["id"]: m for m in db.registry._shipped("methods.json")}
+lines = []
+for number, (table, protected, kinds) in enumerate(studies):
+    controls = ["f1"] if number in (0, 5) else None
+    s = suggest._facts(table, "batch", protected, "reference", "order", "sample", controls)
+    columns = {c: [None if pd.isna(v) else v for v in table[c].tolist()] for c in table}
+    for kind in kinds:
+        rules = (suggest._cell_rules if kind in suggest.CELLS else suggest._bulk_rules)(kind, s)
+        lines.append(json.dumps(dict(
+            data=kind, obs=columns, protected=protected, controls=bool(controls),
+            rules=[[i, why, evidence or "", suggest._caution(kind, known[i], s)] for i, why, evidence in rules],
+            hints=list(suggest._hints(table, kind, s, "reference", "order"))), ensure_ascii=False))
+(out / "advice.json").write_text("[\n" + ",\n".join(lines) + "\n]\n", encoding="utf-8")

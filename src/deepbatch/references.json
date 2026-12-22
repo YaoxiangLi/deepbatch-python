@@ -1,0 +1,198 @@
+{
+ "10.1038/s41592-018-0254-1": {
+  "text": "Büttner M, Miao Z, Wolf FA, Teichmann SA, Theis FJ (2019). A test metric for assessing single-cell RNA-seq batch correction. Nature Methods 16(1), 43-49. https://doi.org/10.1038/s41592-018-0254-1",
+  "bibtex": "@article{Buttner2019,\n  author = {Büttner, Maren and Miao, Zhichao and Wolf, F. Alexander and Teichmann, Sarah A. and Theis, Fabian J.},\n  title = {{A test metric for assessing single-cell RNA-seq batch correction}},\n  journal = {Nature Methods},\n  year = {2019},\n  volume = {16},\n  number = {1},\n  pages = {43--49},\n  doi = {10.1038/s41592-018-0254-1},\n  url = {https://doi.org/10.1038/s41592-018-0254-1}\n}"
+ },
+ "10.1111/j.1541-0420.2005.00440.x": {
+  "text": "Anderson MJ (2006). Distance-Based Tests for Homogeneity of Multivariate Dispersions. Biometrics 62(1), 245-253. https://doi.org/10.1111/j.1541-0420.2005.00440.x",
+  "bibtex": "@article{Anderson2006,\n  author = {Anderson, Marti J.},\n  title = {{Distance-Based Tests for Homogeneity of Multivariate Dispersions}},\n  journal = {Biometrics},\n  year = {2006},\n  volume = {62},\n  number = {1},\n  pages = {245--253},\n  doi = {10.1111/j.1541-0420.2005.00440.x},\n  url = {https://doi.org/10.1111/j.1541-0420.2005.00440.x}\n}"
+ },
+ "10.1016/0377-0427(87)90125-7": {
+  "text": "Rousseeuw PJ (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics 20, 53-65. https://doi.org/10.1016/0377-0427(87)90125-7",
+  "bibtex": "@article{Rousseeuw1987,\n  author = {Rousseeuw, Peter J.},\n  title = {{Silhouettes: A graphical aid to the interpretation and validation of cluster analysis}},\n  journal = {Journal of Computational and Applied Mathematics},\n  year = {1987},\n  volume = {20},\n  pages = {53--65},\n  doi = {10.1016/0377-0427(87)90125-7},\n  url = {https://doi.org/10.1016/0377-0427(87)90125-7}\n}"
+ },
+ "10.1080/01621459.1974.10482955": {
+  "text": "Brown MB, Forsythe AB (1974). Robust Tests for the Equality of Variances. Journal of the American Statistical Association 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955",
+  "bibtex": "@article{Brown1974,\n  author = {Brown, Morton B. and Forsythe, Alan B.},\n  title = {{Robust Tests for the Equality of Variances}},\n  journal = {Journal of the American Statistical Association},\n  year = {1974},\n  volume = {69},\n  number = {346},\n  pages = {364--367},\n  doi = {10.1080/01621459.1974.10482955},\n  url = {https://doi.org/10.1080/01621459.1974.10482955}\n}"
+ },
+ "10.1093/bioinformatics/btt480": {
+  "text": "Reese SE, Archer KJ, Therneau TM, et al. (2013). A new statistic for identifying batch effects in high-throughput genomic data that uses guided principal component analysis. Bioinformatics 29(22), 2877-2883. https://doi.org/10.1093/bioinformatics/btt480",
+  "bibtex": "@article{Reese2013,\n  author = {Reese, Sarah E. and Archer, Kellie J. and Therneau, Terry M. and Atkinson, Elizabeth J. and Vachon, Celine M. and de Andrade, Mariza and Kocher, Jean-Pierre A. and Eckel-Passow, Jeanette E.},\n  title = {{A new statistic for identifying batch effects in high-throughput genomic data that uses guided principal component analysis}},\n  journal = {Bioinformatics},\n  year = {2013},\n  volume = {29},\n  number = {22},\n  pages = {2877--2883},\n  doi = {10.1093/bioinformatics/btt480},\n  url = {https://doi.org/10.1093/bioinformatics/btt480}\n}"
+ },
+ "10.1080/01621459.1952.10483441": {
+  "text": "Kruskal WH, Wallis WA (1952). Use of Ranks in One-Criterion Variance Analysis. Journal of the American Statistical Association 47(260), 583-621. https://doi.org/10.1080/01621459.1952.10483441",
+  "bibtex": "@article{Kruskal1952,\n  author = {Kruskal, William H. and Wallis, W. Allen},\n  title = {{Use of Ranks in One-Criterion Variance Analysis}},\n  journal = {Journal of the American Statistical Association},\n  year = {1952},\n  volume = {47},\n  number = {260},\n  pages = {583--621},\n  doi = {10.1080/01621459.1952.10483441},\n  url = {https://doi.org/10.1080/01621459.1952.10483441}\n}"
+ },
+ "10.1214/09-AOAS245": {
+  "text": "Rizzo ML, Székely GJ (2010). DISCO analysis: A nonparametric extension of analysis of variance. The Annals of Applied Statistics 4(2), 1034-1055. https://doi.org/10.1214/09-AOAS245",
+  "bibtex": "@article{Rizzo2010,\n  author = {Rizzo, Maria L. and Székely, Gábor J.},\n  title = {{DISCO analysis: A nonparametric extension of analysis of variance}},\n  journal = {The Annals of Applied Statistics},\n  year = {2010},\n  volume = {4},\n  number = {2},\n  pages = {1034--1055},\n  doi = {10.1214/09-AOAS245},\n  url = {https://doi.org/10.1214/09-AOAS245}\n}"
+ },
+ "10.1038/s41592-019-0619-0": {
+  "text": "Korsunsky I, Millard N, Fan J, et al. (2019). Fast, sensitive and accurate integration of single-cell data with Harmony. Nature Methods 16(12), 1289-1296. https://doi.org/10.1038/s41592-019-0619-0",
+  "bibtex": "@article{Korsunsky2019,\n  author = {Korsunsky, Ilya and Millard, Nghia and Fan, Jean and Slowikowski, Kamil and Zhang, Fan and Wei, Kevin and Baglaenko, Yuriy and Brenner, Michael and Loh, Po-ru and Raychaudhuri, Soumya},\n  title = {{Fast, sensitive and accurate integration of single-cell data with Harmony}},\n  journal = {Nature Methods},\n  year = {2019},\n  volume = {16},\n  number = {12},\n  pages = {1289--1296},\n  doi = {10.1038/s41592-019-0619-0},\n  url = {https://doi.org/10.1038/s41592-019-0619-0}\n}"
+ },
+ "10.1002/9780470685983.ch12": {
+  "text": "Li J, Bushel PR, Chu TM, Wolfinger RD (2009). Principal Variance Components Analysis: Estimating Batch Effects in Microarray Gene Expression Data. In: Batch Effects and Noise in Microarray Experiments, 141-154. Wiley. https://doi.org/10.1002/9780470685983.ch12",
+  "bibtex": "@incollection{Li2009,\n  author = {Li, Jianying and Bushel, Pierre R and Chu, Tzu-Ming and Wolfinger, Russell D},\n  title = {{Principal Variance Components Analysis: Estimating Batch Effects in Microarray Gene Expression Data}},\n  booktitle = {Batch Effects and Noise in Microarray Experiments},\n  publisher = {Wiley},\n  year = {2009},\n  pages = {141--154},\n  doi = {10.1002/9780470685983.ch12},\n  url = {https://doi.org/10.1002/9780470685983.ch12}\n}"
+ },
+ "10.1186/s12859-016-1323-z": {
+  "text": "Hoffman GE, Schadt EE (2016). variancePartition: interpreting drivers of variation in complex gene expression studies. BMC Bioinformatics 17(1), 483. https://doi.org/10.1186/s12859-016-1323-z",
+  "bibtex": "@article{Hoffman2016,\n  author = {Hoffman, Gabriel E. and Schadt, Eric E.},\n  title = {{variancePartition: interpreting drivers of variation in complex gene expression studies}},\n  journal = {BMC Bioinformatics},\n  year = {2016},\n  volume = {17},\n  number = {1},\n  pages = {483},\n  doi = {10.1186/s12859-016-1323-z},\n  url = {https://doi.org/10.1186/s12859-016-1323-z}\n}"
+ },
+ "10.1038/s41592-021-01336-8": {
+  "text": "Luecken MD, Büttner M, Chaichoompu K, et al. (2022). Benchmarking atlas-level data integration in single-cell genomics. Nature Methods 19(1), 41-50. https://doi.org/10.1038/s41592-021-01336-8",
+  "bibtex": "@article{Luecken2022,\n  author = {Luecken, Malte D. and Büttner, M. and Chaichoompu, K. and Danese, A. and Interlandi, M. and Mueller, M. F. and Strobl, D. C. and Zappia, L. and Dugas, M. and Colomé-Tatché, M. and Theis, Fabian J.},\n  title = {{Benchmarking atlas-level data integration in single-cell genomics}},\n  journal = {Nature Methods},\n  year = {2022},\n  volume = {19},\n  number = {1},\n  pages = {41--50},\n  doi = {10.1038/s41592-021-01336-8},\n  url = {https://doi.org/10.1038/s41592-021-01336-8}\n}"
+ },
+ "10.1007/s11306-018-1367-3": {
+  "text": "Broadhurst D, Goodacre R, Reinke SN, et al. (2018). Guidelines and considerations for the use of system suitability and quality control samples in mass spectrometry assays applied in untargeted clinical metabolomic studies. Metabolomics 14(6), 72. https://doi.org/10.1007/s11306-018-1367-3",
+  "bibtex": "@article{Broadhurst2018,\n  author = {Broadhurst, David and Goodacre, Royston and Reinke, Stacey N. and Kuligowski, Julia and Wilson, Ian D. and Lewis, Matthew R. and Dunn, Warwick B.},\n  title = {{Guidelines and considerations for the use of system suitability and quality control samples in mass spectrometry assays applied in untargeted clinical metabolomic studies}},\n  journal = {Metabolomics},\n  year = {2018},\n  volume = {14},\n  number = {6},\n  pages = {72},\n  doi = {10.1007/s11306-018-1367-3},\n  url = {https://doi.org/10.1007/s11306-018-1367-3}\n}"
+ },
+ "10.1371/journal.pgen.0030161": {
+  "text": "Leek JT, Storey JD (2007). Capturing Heterogeneity in Gene Expression Studies by Surrogate Variable Analysis. PLoS Genetics 3(9), e161. https://doi.org/10.1371/journal.pgen.0030161",
+  "bibtex": "@article{Leek2007,\n  author = {Leek, Jeffrey T and Storey, John D},\n  title = {{Capturing Heterogeneity in Gene Expression Studies by Surrogate Variable Analysis}},\n  journal = {PLoS Genetics},\n  year = {2007},\n  volume = {3},\n  number = {9},\n  pages = {e161},\n  doi = {10.1371/journal.pgen.0030161},\n  url = {https://doi.org/10.1371/journal.pgen.0030161}\n}"
+ },
+ "10.1037/0033-2909.86.2.420": {
+  "text": "Shrout PE, Fleiss JL (1979). Intraclass correlations: Uses in assessing rater reliability. Psychological Bulletin 86(2), 420-428. https://doi.org/10.1037/0033-2909.86.2.420",
+  "bibtex": "@article{Shrout1979,\n  author = {Shrout, Patrick E. and Fleiss, Joseph L.},\n  title = {{Intraclass correlations: Uses in assessing rater reliability}},\n  journal = {Psychological Bulletin},\n  year = {1979},\n  volume = {86},\n  number = {2},\n  pages = {420--428},\n  doi = {10.1037/0033-2909.86.2.420},\n  url = {https://doi.org/10.1037/0033-2909.86.2.420}\n}"
+ },
+ "10.1038/s41587-023-01867-9": {
+  "text": "Yu Y, Hou W, Liu Y, et al. (2024). Quartet RNA reference materials improve the quality of transcriptomic data through ratio-based profiling. Nature Biotechnology 42(7), 1118-1132. https://doi.org/10.1038/s41587-023-01867-9",
+  "bibtex": "@article{Yu2024,\n  author = {Yu, Ying and Hou, Wanwan and Liu, Yaqing and Wang, Haiyan and Dong, Lianhua and Mai, Yuanbang and Chen, Qingwang and Li, Zhihui and Sun, Shanyue and Yang, Jingcheng and Cao, Zehui and Zhang, Peipei and Zi, Yi and Liu, Ruimei and Gao, Jian and Zhang, Naixin and Li, Jingjing and Ren, Luyao and Jiang, He and Shang, Jun and Zhu, Sibo and Wang, Xiaolin and Qing, Tao and Bao, Ding and Li, Bingying and Li, Bin and Suo, Chen and Pi, Yan and Wang, Xia and Dai, Fangping and Scherer, Andreas and Mattila, Pirkko and Han, Jinxiong and Zhang, Lijun and Jiang, Hui and Thierry-Mieg, Danielle and Thierry-Mieg, Jean and Xiao, Wenming and Hong, Huixiao and Tong, Weida and Wang, Jing and Li, Jinming and Fang, Xiang and Jin, Li and Xu, Joshua and Qian, Feng and Zhang, Rui and Shi, Leming and Zheng, Yuanting},\n  title = {{Quartet RNA reference materials improve the quality of transcriptomic data through ratio-based profiling}},\n  journal = {Nature Biotechnology},\n  year = {2024},\n  volume = {42},\n  number = {7},\n  pages = {1118--1132},\n  doi = {10.1038/s41587-023-01867-9},\n  url = {https://doi.org/10.1038/s41587-023-01867-9}\n}"
+ },
+ "10.1093/nar/gkv007": {
+  "text": "Ritchie ME, Phipson B, Wu D, et al. (2015). limma powers differential expression analyses for RNA-sequencing and microarray studies. Nucleic Acids Research 43(7), e47. https://doi.org/10.1093/nar/gkv007",
+  "bibtex": "@article{Ritchie2015,\n  author = {Ritchie, Matthew E. and Phipson, Belinda and Wu, Di and Hu, Yifang and Law, Charity W. and Shi, Wei and Smyth, Gordon K.},\n  title = {{limma powers differential expression analyses for RNA-sequencing and microarray studies}},\n  journal = {Nucleic Acids Research},\n  year = {2015},\n  volume = {43},\n  number = {7},\n  pages = {e47},\n  doi = {10.1093/nar/gkv007},\n  url = {https://doi.org/10.1093/nar/gkv007}\n}"
+ },
+ "10.1093/biostatistics/kxj037": {
+  "text": "Johnson WE, Li C, Rabinovic A (2007). Adjusting batch effects in microarray expression data using empirical Bayes methods. Biostatistics 8(1), 118-127. https://doi.org/10.1093/biostatistics/kxj037",
+  "bibtex": "@article{Johnson2007,\n  author = {Johnson, W. Evan and Li, Cheng and Rabinovic, Ariel},\n  title = {{Adjusting batch effects in microarray expression data using empirical Bayes methods}},\n  journal = {Biostatistics},\n  year = {2007},\n  volume = {8},\n  number = {1},\n  pages = {118--127},\n  doi = {10.1093/biostatistics/kxj037},\n  url = {https://doi.org/10.1093/biostatistics/kxj037}\n}"
+ },
+ "10.1186/s13059-023-03047-z": {
+  "text": "Yu Y, Zhang N, Mai Y, et al. (2023). Correcting batch effects in large-scale multiomics studies using a reference-material-based ratio method. Genome Biology 24(1), 201. https://doi.org/10.1186/s13059-023-03047-z",
+  "bibtex": "@article{Yu2023,\n  author = {Yu, Ying and Zhang, Naixin and Mai, Yuanbang and Ren, Luyao and Chen, Qiaochu and Cao, Zehui and Chen, Qingwang and Liu, Yaqing and Hou, Wanwan and Yang, Jingcheng and Hong, Huixiao and Xu, Joshua and Tong, Weida and Dong, Lianhua and Shi, Leming and Fang, Xiang and Zheng, Yuanting},\n  title = {{Correcting batch effects in large-scale multiomics studies using a reference-material-based ratio method}},\n  journal = {Genome Biology},\n  year = {2023},\n  volume = {24},\n  number = {1},\n  pages = {201},\n  doi = {10.1186/s13059-023-03047-z},\n  url = {https://doi.org/10.1186/s13059-023-03047-z}\n}"
+ },
+ "10.1093/bioinformatics/19.2.185": {
+  "text": "Bolstad BM, Irizarry RA, Åstrand M, Speed TP (2003). A comparison of normalization methods for high density oligonucleotide array data based on variance and bias. Bioinformatics 19(2), 185-193. https://doi.org/10.1093/bioinformatics/19.2.185",
+  "bibtex": "@article{Bolstad2003,\n  author = {Bolstad, B. M. and Irizarry, R. A and Åstrand, M. and Speed, T. P.},\n  title = {{A comparison of normalization methods for high density oligonucleotide array data based on variance and bias}},\n  journal = {Bioinformatics},\n  year = {2003},\n  volume = {19},\n  number = {2},\n  pages = {185--193},\n  doi = {10.1093/bioinformatics/19.2.185},\n  url = {https://doi.org/10.1093/bioinformatics/19.2.185}\n}"
+ },
+ "10.1038/nprot.2011.335": {
+  "text": "Dunn WB, Broadhurst D, Begley P, et al. (2011). Procedures for large-scale metabolic profiling of serum and plasma using gas chromatography and liquid chromatography coupled to mass spectrometry. Nature Protocols 6(7), 1060-1083. https://doi.org/10.1038/nprot.2011.335",
+  "bibtex": "@article{Dunn2011,\n  author = {Dunn, Warwick B and Broadhurst, David and Begley, Paul and Zelena, Eva and Francis-McIntyre, Sue and Anderson, Nadine and Brown, Marie and Knowles, Joshua D and Halsall, Antony and Haselden, John N and Nicholls, Andrew W and Wilson, Ian D and Kell, Douglas B and Goodacre, Royston and {The Human Serum Metabolome (HUSERMET) Consortium}},\n  title = {{Procedures for large-scale metabolic profiling of serum and plasma using gas chromatography and liquid chromatography coupled to mass spectrometry}},\n  journal = {Nature Protocols},\n  year = {2011},\n  volume = {6},\n  number = {7},\n  pages = {1060--1083},\n  doi = {10.1038/nprot.2011.335},\n  url = {https://doi.org/10.1038/nprot.2011.335}\n}"
+ },
+ "10.1038/nbt.2931": {
+  "text": "Risso D, Ngai J, Speed TP, Dudoit S (2014). Normalization of RNA-seq data using factor analysis of control genes or samples. Nature Biotechnology 32(9), 896-902. https://doi.org/10.1038/nbt.2931",
+  "bibtex": "@article{Risso2014,\n  author = {Risso, Davide and Ngai, John and Speed, Terence P and Dudoit, Sandrine},\n  title = {{Normalization of RNA-seq data using factor analysis of control genes or samples}},\n  journal = {Nature Biotechnology},\n  year = {2014},\n  volume = {32},\n  number = {9},\n  pages = {896--902},\n  doi = {10.1038/nbt.2931},\n  url = {https://doi.org/10.1038/nbt.2931}\n}"
+ },
+ "10.1093/nargab/lqaa078": {
+  "text": "Zhang Y, Parmigiani G, Johnson WE (2020). ComBat-seq: batch effect adjustment for RNA-seq count data. NAR Genomics and Bioinformatics 2(3), lqaa078. https://doi.org/10.1093/nargab/lqaa078",
+  "bibtex": "@article{Zhang2020,\n  author = {Zhang, Yuqing and Parmigiani, Giovanni and Johnson, W Evan},\n  title = {{ComBat-seq: batch effect adjustment for RNA-seq count data}},\n  journal = {NAR Genomics and Bioinformatics},\n  year = {2020},\n  volume = {2},\n  number = {3},\n  pages = {lqaa078},\n  doi = {10.1093/nargab/lqaa078},\n  url = {https://doi.org/10.1093/nargab/lqaa078}\n}"
+ },
+ "10.1186/s12859-016-1212-5": {
+  "text": "Oytam Y, Sobhanmanesh F, Duesing K, Bowden JC, Osmond-McLeod M, Ross J (2016). Risk-conscious correction of batch effects: maximising information extraction from high-throughput genomic datasets. BMC Bioinformatics 17(1), 332. https://doi.org/10.1186/s12859-016-1212-5",
+  "bibtex": "@article{Oytam2016,\n  author = {Oytam, Yalchin and Sobhanmanesh, Fariborz and Duesing, Konsta and Bowden, Joshua C. and Osmond-McLeod, Megan and Ross, Jason},\n  title = {{Risk-conscious correction of batch effects: maximising information extraction from high-throughput genomic datasets}},\n  journal = {BMC Bioinformatics},\n  year = {2016},\n  volume = {17},\n  number = {1},\n  pages = {332},\n  doi = {10.1186/s12859-016-1212-5},\n  url = {https://doi.org/10.1186/s12859-016-1212-5}\n}"
+ },
+ "10.1093/bioinformatics/btp426": {
+  "text": "Karpievitch YV, Taverner T, Adkins JN, et al. (2009). Normalization of peak intensities in bottom-up MS-based proteomics using singular value decomposition. Bioinformatics 25(19), 2573-2580. https://doi.org/10.1093/bioinformatics/btp426",
+  "bibtex": "@article{Karpievitch2009,\n  author = {Karpievitch, Yuliya V. and Taverner, Thomas and Adkins, Joshua N. and Callister, Stephen J. and Anderson, Gordon A. and Smith, Richard D. and Dabney, Alan R.},\n  title = {{Normalization of peak intensities in bottom-up MS-based proteomics using singular value decomposition}},\n  journal = {Bioinformatics},\n  year = {2009},\n  volume = {25},\n  number = {19},\n  pages = {2573--2580},\n  doi = {10.1093/bioinformatics/btp426},\n  url = {https://doi.org/10.1093/bioinformatics/btp426}\n}"
+ },
+ "10.1093/bioadv/vbac071": {
+  "text": "Adamer MF, Brüningk SC, Tejada-Arranz A, Estermann F, Basler M, Borgwardt K (2022). reComBat: batch-effect removal in large-scale multi-source gene-expression data integration. Bioinformatics Advances 2(1), vbac071. https://doi.org/10.1093/bioadv/vbac071",
+  "bibtex": "@article{Adamer2022,\n  author = {Adamer, Michael F and Brüningk, Sarah C and Tejada-Arranz, Alejandro and Estermann, Fabienne and Basler, Marek and Borgwardt, Karsten},\n  title = {{reComBat: batch-effect removal in large-scale multi-source gene-expression data integration}},\n  journal = {Bioinformatics Advances},\n  year = {2022},\n  volume = {2},\n  number = {1},\n  pages = {vbac071},\n  doi = {10.1093/bioadv/vbac071},\n  url = {https://doi.org/10.1093/bioadv/vbac071}\n}"
+ },
+ "10.1016/j.aca.2018.08.002": {
+  "text": "Luan H, Ji F, Chen Y, Cai Z (2018). statTarget: A streamlined tool for signal drift correction and interpretations of quantitative mass spectrometry-based omics data. Analytica Chimica Acta 1036, 66-72. https://doi.org/10.1016/j.aca.2018.08.002",
+  "bibtex": "@article{Luan2018,\n  author = {Luan, Hemi and Ji, Fenfen and Chen, Yu and Cai, Zongwei},\n  title = {{statTarget: A streamlined tool for signal drift correction and interpretations of quantitative mass spectrometry-based omics data}},\n  journal = {Analytica Chimica Acta},\n  year = {2018},\n  volume = {1036},\n  pages = {66--72},\n  doi = {10.1016/j.aca.2018.08.002},\n  url = {https://doi.org/10.1016/j.aca.2018.08.002}\n}"
+ },
+ "10.1007/s00216-013-6856-7": {
+  "text": "Kirwan JA, Broadhurst DI, Davidson RL, Viant MR (2013). Characterising and correcting batch variation in an automated direct infusion mass spectrometry (DIMS) metabolomics workflow. Analytical and Bioanalytical Chemistry 405(15), 5147-5157. https://doi.org/10.1007/s00216-013-6856-7",
+  "bibtex": "@article{Kirwan2013,\n  author = {Kirwan, J. A. and Broadhurst, D. I. and Davidson, R. L. and Viant, M. R.},\n  title = {{Characterising and correcting batch variation in an automated direct infusion mass spectrometry (DIMS) metabolomics workflow}},\n  journal = {Analytical and Bioanalytical Chemistry},\n  year = {2013},\n  volume = {405},\n  number = {15},\n  pages = {5147--5157},\n  doi = {10.1007/s00216-013-6856-7},\n  url = {https://doi.org/10.1007/s00216-013-6856-7}\n}"
+ },
+ "10.1093/bib/bbab535": {
+  "text": "Han S, Huang J, Foppiano F, et al. (2022). TIGER: technical variation elimination for metabolomics data using ensemble learning architecture. Briefings in Bioinformatics 23(2), bbab535. https://doi.org/10.1093/bib/bbab535",
+  "bibtex": "@article{Han2022,\n  author = {Han, Siyu and Huang, Jialing and Foppiano, Francesco and Prehn, Cornelia and Adamski, Jerzy and Suhre, Karsten and Li, Ying and Matullo, Giuseppe and Schliess, Freimut and Gieger, Christian and Peters, Annette and Wang-Sattler, Rui},\n  title = {{TIGER: technical variation elimination for metabolomics data using ensemble learning architecture}},\n  journal = {Briefings in Bioinformatics},\n  year = {2022},\n  volume = {23},\n  number = {2},\n  pages = {bbab535},\n  doi = {10.1093/bib/bbab535},\n  url = {https://doi.org/10.1093/bib/bbab535}\n}"
+ },
+ "10.1007/s11306-016-1124-4": {
+  "text": "Brunius C, Shi L, Landberg R (2016). Large-scale untargeted LC-MS metabolomics data correction using between-batch feature alignment and cluster-based within-batch signal intensity drift correction. Metabolomics 12(11), 173. https://doi.org/10.1007/s11306-016-1124-4",
+  "bibtex": "@article{Brunius2016,\n  author = {Brunius, Carl and Shi, Lin and Landberg, Rikard},\n  title = {{Large-scale untargeted LC-MS metabolomics data correction using between-batch feature alignment and cluster-based within-batch signal intensity drift correction}},\n  journal = {Metabolomics},\n  year = {2016},\n  volume = {12},\n  number = {11},\n  pages = {173},\n  doi = {10.1007/s11306-016-1124-4},\n  url = {https://doi.org/10.1007/s11306-016-1124-4}\n}"
+ },
+ "10.15252/msb.202110240": {
+  "text": "Čuklina J, Lee CH, Williams EG, et al. (2021). Diagnostics and correction of batch effects in large-scale proteomic studies: a tutorial. Molecular Systems Biology 17(8), e10240. https://doi.org/10.15252/msb.202110240",
+  "bibtex": "@article{Cuklina2021,\n  author = {Čuklina, Jelena and Lee, Chloe H and Williams, Evan G and Sajic, Tatjana and Collins, Ben C and Rodríguez Martínez, María and Sharma, Varun S and Wendt, Fabian and Goetze, Sandra and Keele, Gregory R and Wollscheid, Bernd and Aebersold, Ruedi and Pedrioli, Patrick G A},\n  title = {{Diagnostics and correction of batch effects in large-scale proteomic studies: a tutorial}},\n  journal = {Molecular Systems Biology},\n  year = {2021},\n  volume = {17},\n  number = {8},\n  pages = {e10240},\n  doi = {10.15252/msb.202110240},\n  url = {https://doi.org/10.15252/msb.202110240}\n}"
+ },
+ "10.1021/acs.analchem.8b05592": {
+  "text": "Fan S, Kind T, Cajka T, et al. (2019). Systematic Error Removal Using Random Forest for Normalizing Large-Scale Untargeted Lipidomics Data. Analytical Chemistry 91(5), 3590-3596. https://doi.org/10.1021/acs.analchem.8b05592",
+  "bibtex": "@article{Fan2019,\n  author = {Fan, Sili and Kind, Tobias and Cajka, Tomas and Hazen, Stanley L. and Tang, W. H. Wilson and Kaddurah-Daouk, Rima and Irvin, Marguerite R. and Arnett, Donna K. and Barupal, Dinesh K. and Fiehn, Oliver},\n  title = {{Systematic Error Removal Using Random Forest for Normalizing Large-Scale Untargeted Lipidomics Data}},\n  journal = {Analytical Chemistry},\n  year = {2019},\n  volume = {91},\n  number = {5},\n  pages = {3590--3596},\n  doi = {10.1021/acs.analchem.8b05592},\n  url = {https://doi.org/10.1021/acs.analchem.8b05592}\n}"
+ },
+ "10.1016/j.aca.2019.02.010": {
+  "text": "Deng K, Zhang F, Tan Q, et al. (2019). WaveICA: A novel algorithm to remove batch effects for large-scale untargeted metabolomics data based on wavelet analysis. Analytica Chimica Acta 1061, 60-69. https://doi.org/10.1016/j.aca.2019.02.010",
+  "bibtex": "@article{Deng2019,\n  author = {Deng, Kui and Zhang, Fan and Tan, Qilong and Huang, Yue and Song, Wei and Rong, Zhiwei and Zhu, Zheng-Jiang and Li, Kang and Li, Zhenzi},\n  title = {{WaveICA: A novel algorithm to remove batch effects for large-scale untargeted metabolomics data based on wavelet analysis}},\n  journal = {Analytica Chimica Acta},\n  year = {2019},\n  volume = {1061},\n  pages = {60--69},\n  doi = {10.1016/j.aca.2019.02.010},\n  url = {https://doi.org/10.1016/j.aca.2019.02.010}\n}"
+ },
+ "10.1038/nbt.4091": {
+  "text": "Haghverdi L, Lun ATL, Morgan MD, Marioni JC (2018). Batch effects in single-cell RNA-sequencing data are corrected by matching mutual nearest neighbors. Nature Biotechnology 36(5), 421-427. https://doi.org/10.1038/nbt.4091",
+  "bibtex": "@article{Haghverdi2018,\n  author = {Haghverdi, Laleh and Lun, Aaron T L and Morgan, Michael D and Marioni, John C},\n  title = {{Batch effects in single-cell RNA-sequencing data are corrected by matching mutual nearest neighbors}},\n  journal = {Nature Biotechnology},\n  year = {2018},\n  volume = {36},\n  number = {5},\n  pages = {421--427},\n  doi = {10.1038/nbt.4091},\n  url = {https://doi.org/10.1038/nbt.4091}\n}"
+ },
+ "10.1016/j.cell.2019.05.031": {
+  "text": "Stuart T, Butler A, Hoffman P, et al. (2019). Comprehensive Integration of Single-Cell Data. Cell 177(7), 1888-1902.e21. https://doi.org/10.1016/j.cell.2019.05.031",
+  "bibtex": "@article{Stuart2019,\n  author = {Stuart, Tim and Butler, Andrew and Hoffman, Paul and Hafemeister, Christoph and Papalexi, Efthymia and Mauck, III, William M. and Hao, Yuhan and Stoeckius, Marlon and Smibert, Peter and Satija, Rahul},\n  title = {{Comprehensive Integration of Single-Cell Data}},\n  journal = {Cell},\n  year = {2019},\n  volume = {177},\n  number = {7},\n  pages = {1888--1902.e21},\n  doi = {10.1016/j.cell.2019.05.031},\n  url = {https://doi.org/10.1016/j.cell.2019.05.031}\n}"
+ },
+ "10.1016/j.cell.2019.05.006": {
+  "text": "Welch JD, Kozareva V, Ferreira A, Vanderburg C, Martin C, Macosko EZ (2019). Single-Cell Multi-omic Integration Compares and Contrasts Features of Brain Cell Identity. Cell 177(7), 1873-1887.e17. https://doi.org/10.1016/j.cell.2019.05.006",
+  "bibtex": "@article{Welch2019,\n  author = {Welch, Joshua D. and Kozareva, Velina and Ferreira, Ashley and Vanderburg, Charles and Martin, Carly and Macosko, Evan Z.},\n  title = {{Single-Cell Multi-omic Integration Compares and Contrasts Features of Brain Cell Identity}},\n  journal = {Cell},\n  year = {2019},\n  volume = {177},\n  number = {7},\n  pages = {1873--1887.e17},\n  doi = {10.1016/j.cell.2019.05.006},\n  url = {https://doi.org/10.1016/j.cell.2019.05.006}\n}"
+ },
+ "10.1093/bioinformatics/btz625": {
+  "text": "Polański K, Young MD, Miao Z, Meyer KB, Teichmann SA, Park JE (2020). BBKNN: fast batch alignment of single cell transcriptomes. Bioinformatics 36(3), 964-965. https://doi.org/10.1093/bioinformatics/btz625",
+  "bibtex": "@article{Polanski2020,\n  author = {Polański, Krzysztof and Young, Matthew D and Miao, Zhichao and Meyer, Kerstin B and Teichmann, Sarah A and Park, Jong-Eun},\n  title = {{BBKNN: fast batch alignment of single cell transcriptomes}},\n  journal = {Bioinformatics},\n  year = {2020},\n  volume = {36},\n  number = {3},\n  pages = {964--965},\n  doi = {10.1093/bioinformatics/btz625},\n  url = {https://doi.org/10.1093/bioinformatics/btz625}\n}"
+ },
+ "10.1038/s41587-019-0113-3": {
+  "text": "Hie B, Bryson B, Berger B (2019). Efficient integration of heterogeneous single-cell transcriptomes using Scanorama. Nature Biotechnology 37(6), 685-691. https://doi.org/10.1038/s41587-019-0113-3",
+  "bibtex": "@article{Hie2019,\n  author = {Hie, Brian and Bryson, Bryan and Berger, Bonnie},\n  title = {{Efficient integration of heterogeneous single-cell transcriptomes using Scanorama}},\n  journal = {Nature Biotechnology},\n  year = {2019},\n  volume = {37},\n  number = {6},\n  pages = {685--691},\n  doi = {10.1038/s41587-019-0113-3},\n  url = {https://doi.org/10.1038/s41587-019-0113-3}\n}"
+ },
+ "10.1038/s41592-018-0229-2": {
+  "text": "Lopez R, Regier J, Cole MB, Jordan MI, Yosef N (2018). Deep generative modeling for single-cell transcriptomics. Nature Methods 15(12), 1053-1058. https://doi.org/10.1038/s41592-018-0229-2",
+  "bibtex": "@article{Lopez2018,\n  author = {Lopez, Romain and Regier, Jeffrey and Cole, Michael B. and Jordan, Michael I. and Yosef, Nir},\n  title = {{Deep generative modeling for single-cell transcriptomics}},\n  journal = {Nature Methods},\n  year = {2018},\n  volume = {15},\n  number = {12},\n  pages = {1053--1058},\n  doi = {10.1038/s41592-018-0229-2},\n  url = {https://doi.org/10.1038/s41592-018-0229-2}\n}"
+ },
+ "10.1038/s41592-019-0494-8": {
+  "text": "Lotfollahi M, Wolf FA, Theis FJ (2019). scGen predicts single-cell perturbation responses. Nature Methods 16(8), 715-721. https://doi.org/10.1038/s41592-019-0494-8",
+  "bibtex": "@article{Lotfollahi2019,\n  author = {Lotfollahi, Mohammad and Wolf, F. Alexander and Theis, Fabian J.},\n  title = {{scGen predicts single-cell perturbation responses}},\n  journal = {Nature Methods},\n  year = {2019},\n  volume = {16},\n  number = {8},\n  pages = {715--721},\n  doi = {10.1038/s41592-019-0494-8},\n  url = {https://doi.org/10.1038/s41592-019-0494-8}\n}"
+ },
+ "10.1073/pnas.1820006116": {
+  "text": "Lin Y, Ghazanfar S, Wang KYX, et al. (2019). scMerge leverages factor analysis, stable expression, and pseudoreplication to merge multiple single-cell RNA-seq datasets. Proceedings of the National Academy of Sciences 116(20), 9775-9784. https://doi.org/10.1073/pnas.1820006116",
+  "bibtex": "@article{Lin2019,\n  author = {Lin, Yingxin and Ghazanfar, Shila and Wang, Kevin Y. X. and Gagnon-Bartsch, Johann A. and Lo, Kitty K. and Su, Xianbin and Han, Ze-Guang and Ormerod, John T. and Speed, Terence P. and Yang, Pengyi and Yang, Jean Yee Hwa},\n  title = {{scMerge leverages factor analysis, stable expression, and pseudoreplication to merge multiple single-cell RNA-seq datasets}},\n  journal = {Proceedings of the National Academy of Sciences},\n  year = {2019},\n  volume = {116},\n  number = {20},\n  pages = {9775--9784},\n  doi = {10.1073/pnas.1820006116},\n  url = {https://doi.org/10.1073/pnas.1820006116}\n}"
+ },
+ "10.1038/s41592-021-01282-5": {
+  "text": "Stuart T, Srivastava A, Madad S, Lareau CA, Satija R (2021). Single-cell chromatin state analysis with Signac. Nature Methods 18(11), 1333-1341. https://doi.org/10.1038/s41592-021-01282-5",
+  "bibtex": "@article{Stuart2021,\n  author = {Stuart, Tim and Srivastava, Avi and Madad, Shaista and Lareau, Caleb A. and Satija, Rahul},\n  title = {{Single-cell chromatin state analysis with Signac}},\n  journal = {Nature Methods},\n  year = {2021},\n  volume = {18},\n  number = {11},\n  pages = {1333--1341},\n  doi = {10.1038/s41592-021-01282-5},\n  url = {https://doi.org/10.1038/s41592-021-01282-5}\n}"
+ },
+ "10.1038/s41467-023-35947-w": {
+  "text": "Liu W, Liao X, Luo Z, et al. (2023). Probabilistic embedding, clustering, and alignment for integrating spatial transcriptomics data with PRECAST. Nature Communications 14(1), 296. https://doi.org/10.1038/s41467-023-35947-w",
+  "bibtex": "@article{Liu2023,\n  author = {Liu, Wei and Liao, Xu and Luo, Ziye and Yang, Yi and Lau, Mai Chan and Jiao, Yuling and Shi, Xingjie and Zhai, Weiwei and Ji, Hongkai and Yeong, Joe and Liu, Jin},\n  title = {{Probabilistic embedding, clustering, and alignment for integrating spatial transcriptomics data with PRECAST}},\n  journal = {Nature Communications},\n  year = {2023},\n  volume = {14},\n  number = {1},\n  pages = {296},\n  doi = {10.1038/s41467-023-35947-w},\n  url = {https://doi.org/10.1038/s41467-023-35947-w}\n}"
+ },
+ "10.1371/journal.pone.0159921": {
+  "text": "Akulenko R, Merl M, Helms V (2016). BEclear: Batch Effect Detection and Adjustment in DNA Methylation Data. PLOS ONE 11(8), e0159921. https://doi.org/10.1371/journal.pone.0159921",
+  "bibtex": "@article{Akulenko2016,\n  author = {Akulenko, Ruslan and Merl, Markus and Helms, Volkhard},\n  title = {{BEclear: Batch Effect Detection and Adjustment in DNA Methylation Data}},\n  journal = {PLOS ONE},\n  year = {2016},\n  volume = {11},\n  number = {8},\n  pages = {e0159921},\n  doi = {10.1371/journal.pone.0159921},\n  url = {https://doi.org/10.1371/journal.pone.0159921}\n}"
+ },
+ "10.1186/s13059-022-02753-4": {
+  "text": "Ma S, Shungin D, Mallick H, et al. (2022). Population structure discovery in meta-analyzed microbial communities and inflammatory bowel disease using MMUPHin. Genome Biology 23(1), 208. https://doi.org/10.1186/s13059-022-02753-4",
+  "bibtex": "@article{Ma2022,\n  author = {Ma, Siyuan and Shungin, Dmitry and Mallick, Himel and Schirmer, Melanie and Nguyen, Long H. and Kolde, Raivo and Franzosa, Eric and Vlamakis, Hera and Xavier, Ramnik and Huttenhower, Curtis},\n  title = {{Population structure discovery in meta-analyzed microbial communities and inflammatory bowel disease using MMUPHin}},\n  journal = {Genome Biology},\n  year = {2022},\n  volume = {23},\n  number = {1},\n  pages = {208},\n  doi = {10.1186/s13059-022-02753-4},\n  url = {https://doi.org/10.1186/s13059-022-02753-4}\n}"
+ },
+ "10.1093/bib/bbac622": {
+  "text": "Wang Y, Lê Cao KA (2023). PLSDA-batch: a multivariate framework to correct for batch effects in microbiome data. Briefings in Bioinformatics 24(2), bbac622. https://doi.org/10.1093/bib/bbac622",
+  "bibtex": "@article{Wang2023,\n  author = {Wang, Yiwen and Lê Cao, Kim-Anh},\n  title = {{PLSDA-batch: a multivariate framework to correct for batch effects in microbiome data}},\n  journal = {Briefings in Bioinformatics},\n  year = {2023},\n  volume = {24},\n  number = {2},\n  pages = {bbac622},\n  doi = {10.1093/bib/bbac622},\n  url = {https://doi.org/10.1093/bib/bbac622}\n}"
+ },
+ "10.1038/s41467-022-33071-9": {
+  "text": "Ling W, Lu J, Zhao N, et al. (2022). Batch effects removal for microbiome data via conditional quantile regression. Nature Communications 13(1), 5418. https://doi.org/10.1038/s41467-022-33071-9",
+  "bibtex": "@article{Ling2022,\n  author = {Ling, Wodan and Lu, Jiuyao and Zhao, Ni and Lulla, Anju and Plantinga, Anna M. and Fu, Weijia and Zhang, Angela and Liu, Hongjiao and Song, Hoseung and Li, Zhigang and Chen, Jun and Randolph, Timothy W. and Koay, Wei Li A. and White, James R. and Launer, Lenore J. and Fodor, Anthony A. and Meyer, Katie A. and Wu, Michael C.},\n  title = {{Batch effects removal for microbiome data via conditional quantile regression}},\n  journal = {Nature Communications},\n  year = {2022},\n  volume = {13},\n  number = {1},\n  pages = {5418},\n  doi = {10.1038/s41467-022-33071-9},\n  url = {https://doi.org/10.1038/s41467-022-33071-9}\n}"
+ },
+ "10.1016/j.neuroimage.2019.116450": {
+  "text": "Pomponio R, Erus G, Habes M, et al. (2020). Harmonization of large MRI datasets for the analysis of brain imaging patterns throughout the lifespan. NeuroImage 208, 116450. https://doi.org/10.1016/j.neuroimage.2019.116450",
+  "bibtex": "@article{Pomponio2020,\n  author = {Pomponio, Raymond and Erus, Guray and Habes, Mohamad and Doshi, Jimit and Srinivasan, Dhivya and Mamourian, Elizabeth and Bashyam, Vishnu and Nasrallah, Ilya M. and Satterthwaite, Theodore D. and Fan, Yong and Launer, Lenore J. and Masters, Colin L. and Maruff, Paul and Zhuo, Chuanjun and Völzke, Henry and Johnson, Sterling C. and Fripp, Jurgen and Koutsouleris, Nikolaos and Wolf, Daniel H. and Gur, Raquel and Gur, Ruben and Morris, John and Albert, Marilyn S. and Grabe, Hans J. and Resnick, Susan M. and Bryan, R. Nick and Wolk, David A. and Shinohara, Russell T. and Shou, Haochang and Davatzikos, Christos},\n  title = {{Harmonization of large MRI datasets for the analysis of brain imaging patterns throughout the lifespan}},\n  journal = {NeuroImage},\n  year = {2020},\n  volume = {208},\n  pages = {116450},\n  doi = {10.1016/j.neuroimage.2019.116450},\n  url = {https://doi.org/10.1016/j.neuroimage.2019.116450}\n}"
+ },
+ "10.1002/cyto.a.23904": {
+  "text": "Van Gassen S, Gaudilliere B, Angst MS, Saeys Y, Aghaeepour N (2020). CytoNorm: A Normalization Algorithm for Cytometry Data. Cytometry Part A 97(3), 268-278. https://doi.org/10.1002/cyto.a.23904",
+  "bibtex": "@article{VanGassen2020,\n  author = {Van Gassen, Sofie and Gaudilliere, Brice and Angst, Martin S. and Saeys, Yvan and Aghaeepour, Nima},\n  title = {{CytoNorm: A Normalization Algorithm for Cytometry Data}},\n  journal = {Cytometry Part A},\n  year = {2020},\n  volume = {97},\n  number = {3},\n  pages = {268--278},\n  doi = {10.1002/cyto.a.23904},\n  url = {https://doi.org/10.1002/cyto.a.23904}\n}"
+ },
+ "10.1038/s41467-022-29383-5": {
+  "text": "Pedersen CB, Dam SH, Barnkob MB, et al. (2022). cyCombine allows for robust integration of single-cell cytometry datasets within and across technologies. Nature Communications 13(1), 1698. https://doi.org/10.1038/s41467-022-29383-5",
+  "bibtex": "@article{Pedersen2022,\n  author = {Pedersen, Christina Bligaard and Dam, Søren Helweg and Barnkob, Mike Bogetofte and Leipold, Michael D. and Purroy, Noelia and Rassenti, Laura Z. and Kipps, Thomas J. and Nguyen, Jennifer and Lederer, James Arthur and Gohil, Satyen Harish and Wu, Catherine J. and Olsen, Lars Rønn},\n  title = {{cyCombine allows for robust integration of single-cell cytometry datasets within and across technologies}},\n  journal = {Nature Communications},\n  year = {2022},\n  volume = {13},\n  number = {1},\n  pages = {1698},\n  doi = {10.1038/s41467-022-29383-5},\n  url = {https://doi.org/10.1038/s41467-022-29383-5}\n}"
+ }
+}

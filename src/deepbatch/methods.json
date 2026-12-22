@@ -16,7 +16,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "The PERMANOVA part follows Anderson 2001, Austral Ecology, doi 10.1111/j.1442-9993.2001.01070.pp.x.",
+  "cite": "deepbatch",
+  "doi": "",
+  "use_when": "Suits most studies as the first test, because it finds both shifts spread over many features and strong shifts in a few.",
+  "avoid_when": "Assumes independent samples and categorical covariates, and cannot run when no biological group was measured in two batches."
  },
  {
   "id": "variance",
@@ -35,7 +39,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Standard practice",
+  "doi": "",
+  "use_when": "Suits a quick answer to how much of the variation follows batch once the protected covariates are accounted for.",
+  "avoid_when": "Sees only shifts in level, and features that vary more count for more."
  },
  {
   "id": "pcr",
@@ -54,7 +62,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Büttner et al. 2019, Nature Methods",
+  "doi": "10.1038/s41592-018-0254-1",
+  "use_when": "Suits data in which the main patterns matter most, because it measures how much of the leading principal components batch explains.",
+  "avoid_when": "Misses batch effects outside the leading components, which here hold 90% of the variation."
  },
  {
   "id": "dispersion",
@@ -73,7 +85,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Slightly liberal (about 7% at a nominal 5%) when batch-by-group cells are very small."
+  "note": "Slightly liberal (about 7% at a nominal 5%) when batch-by-group cells are very small.",
+  "cite": "Anderson 2006, Biometrics",
+  "doi": "10.1111/j.1541-0420.2005.00440.x",
+  "use_when": "Suits the question whether some batches are more spread out than others.",
+  "avoid_when": "Does not see shifts in level, and rejects slightly too often when few samples share a batch and a group."
  },
  {
   "id": "silhouette",
@@ -92,7 +108,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Rousseeuw 1987, Journal of Computational and Applied Mathematics",
+  "doi": "10.1016/0377-0427(87)90125-7",
+  "use_when": "Suits a quick score of how tightly samples of one batch sit together.",
+  "avoid_when": "Gives no p-value and ignores the protected covariates, so uneven groups can look like a batch effect."
  },
  {
   "id": "feature_f",
@@ -111,7 +131,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Standard practice",
+  "doi": "",
+  "use_when": "Suits finding which features shift between batches once the protected covariates are accounted for.",
+  "avoid_when": "Assumes independent samples and roughly normal values with the same spread in every batch."
  },
  {
   "id": "feature_scale",
@@ -130,7 +154,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Brown and Forsythe 1974, Journal of the American Statistical Association",
+  "doi": "10.1080/01621459.1974.10482955",
+  "use_when": "Suits finding features whose spread differs between batches.",
+  "avoid_when": "Needs three samples in every batch and ignores the protected covariates."
  },
  {
   "id": "gpca",
@@ -149,7 +177,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Reese et al. 2013, Bioinformatics",
+  "doi": "10.1093/bioinformatics/btt480",
+  "use_when": "Suits testing for a batch effect that is not the largest source of variation, which ordinary PCA can miss.",
+  "avoid_when": "Ignores the protected covariates, so uneven groups can look like a batch effect."
  },
  {
   "id": "kruskal",
@@ -168,7 +200,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Kruskal and Wallis 1952, Journal of the American Statistical Association",
+  "doi": "10.1080/01621459.1952.10483441",
+  "use_when": "Suits tests of single features when values are far from normal or hold outliers, because it uses ranks.",
+  "avoid_when": "Ignores the protected covariates and finds little when batches hold very few samples."
  },
  {
   "id": "energy",
@@ -187,7 +223,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Rizzo and Székely 2010, The Annals of Applied Statistics",
+  "doi": "10.1214/09-AOAS245",
+  "use_when": "Suits finding any difference in distribution between batches, not only in the mean.",
+  "avoid_when": "Ignores the protected covariates and does not say which features differ."
  },
  {
   "id": "lisi",
@@ -206,7 +246,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Korsunsky et al. 2019, Nature Methods",
+  "doi": "10.1038/s41592-019-0619-0",
+  "use_when": "Suits larger sets such as single cells, to see how many batches meet around each cell.",
+  "avoid_when": "Gives no p-value, and low values are also expected when batches hold different cell types or groups."
  },
  {
   "id": "knn_rejection",
@@ -225,7 +269,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Descriptive: neighbourhoods overlap. Not identical to the kBET package."
+  "note": "Descriptive: neighbourhoods overlap. Not identical to the kBET package.",
+  "cite": "Büttner et al. 2019, Nature Methods",
+  "doi": "10.1038/s41592-018-0254-1",
+  "use_when": "Suits larger sets such as single cells, to see how often the mix of batches around a cell departs from the overall mix.",
+  "avoid_when": "Describes and does not test, because neighbourhoods overlap, and it also rises when batches hold different cell types."
  },
  {
   "id": "pvca",
@@ -242,11 +290,15 @@
    "package": "R pvca"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": "pvca"
   },
   "licence": "LGPL (>= 2.0)",
-  "note": ""
+  "note": "",
+  "cite": "Li et al. 2009, Batch Effects and Noise in Microarray Experiments",
+  "doi": "10.1002/9780470685983.ch12",
+  "use_when": "Suits dividing the main variation between batch and other categorical factors.",
+  "avoid_when": "Needs a second categorical factor, and first applies its own variance-stabilising step to the values."
  },
  {
   "id": "variancePartition",
@@ -261,11 +313,15 @@
    "package": "R variancePartition"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": "variancePartition"
   },
   "licence": "GPL-2",
-  "note": ""
+  "note": "",
+  "cite": "Hoffman and Schadt 2016, BMC Bioinformatics",
+  "doi": "10.1186/s12859-016-1323-z",
+  "use_when": "Suits studies with several biological and technical factors, to see what share of each feature's variation each one explains.",
+  "avoid_when": "Gives shares of variation and no p-value."
  },
  {
   "id": "permdisp",
@@ -280,11 +336,15 @@
    "package": "R vegan"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": "vegan"
   },
   "licence": "GPL-2",
-  "note": ""
+  "note": "",
+  "cite": "Anderson 2006, Biometrics",
+  "doi": "10.1111/j.1541-0420.2005.00440.x",
+  "use_when": "Suits the question whether batches differ in spread, using the original vegan code.",
+  "avoid_when": "Takes no protected covariates, so a different mix of groups can look like unequal spread."
  },
  {
   "id": "scib",
@@ -302,11 +362,15 @@
    "package": "scib-metrics"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "BSD-3-Clause",
-  "note": ""
+  "note": "",
+  "cite": "Luecken et al. 2022, Nature Methods",
+  "doi": "10.1038/s41592-021-01336-8",
+  "use_when": "Suits comparing integrated cell embeddings on how well batches mix and cell types stay apart.",
+  "avoid_when": "Needs an embedding and cell-type labels that can be trusted."
  },
  {
   "id": "qc_metrics",
@@ -324,11 +388,15 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Broadhurst et al. 2018, Metabolomics",
+  "doi": "10.1007/s11306-018-1367-3",
+  "use_when": "Suits metabolomics and proteomics runs with repeated QC samples, to judge how precise each feature is.",
+  "avoid_when": "Needs intensities and not log values, and looks too good when the same QC samples were used for the correction."
  },
  {
   "id": "sva_factors",
@@ -349,7 +417,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Leek and Storey 2007, PLoS Genetics",
+  "doi": "10.1371/journal.pgen.0030161",
+  "use_when": "Suits looking for strong patterns that the known batches do not explain, such as unrecorded batches.",
+  "avoid_when": "Can count undeclared biology as a hidden factor."
  },
  {
   "id": "change_points",
@@ -370,7 +442,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "deepbatch",
+  "doi": "",
+  "use_when": "Suits long runs with unknown or doubtful batch borders, because it uses the run order and not the batch labels.",
+  "avoid_when": "Needs a run order without repeats, and gradual drift can also show up as jumps."
  },
  {
   "id": "classifier",
@@ -391,7 +467,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "deepbatch",
+  "doi": "",
+  "use_when": "Suits showing how recognisable batches are, because it predicts the batch of samples it has not seen.",
+  "avoid_when": "Ignores the protected covariates, so uneven groups also make batches predictable."
  },
  {
   "id": "icc",
@@ -412,7 +492,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Shrout and Fleiss 1979, Psychological Bulletin",
+  "doi": "10.1037/0033-2909.86.2.420",
+  "use_when": "Suits studies with repeated measurements of the same samples, to see which features are reproducible.",
+  "avoid_when": "Depends on how different the samples are, so values from different studies cannot be compared."
  },
  {
   "id": "snr",
@@ -433,7 +517,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Yu et al. 2024, Nature Biotechnology",
+  "doi": "10.1038/s41587-023-01867-9",
+  "use_when": "Suits studies with repeats of at least two different samples, to see whether real differences stand out from noise.",
+  "avoid_when": "Looks only at the first two principal components, so smaller differences between samples can be missed."
  },
  {
   "id": "none",
@@ -452,7 +540,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Standard practice",
+  "doi": "",
+  "use_when": "Suits data without a clear batch effect, and serves as the baseline for every comparison.",
+  "avoid_when": "Leaves any batch effect in the data."
  },
  {
   "id": "limma",
@@ -473,7 +565,11 @@
    "package": "limma"
   },
   "licence": "GPL (>= 2)",
-  "note": ""
+  "note": "",
+  "cite": "Ritchie et al. 2015, Nucleic Acids Research",
+  "doi": "10.1093/nar/gkv007",
+  "use_when": "Suits batches that differ by a shift in level, including batches with a single sample.",
+  "avoid_when": "Does not align differences in spread, and needs a design in which batch and biology can be separated."
  },
  {
   "id": "combat",
@@ -494,7 +590,11 @@
    "package": "sva"
   },
   "licence": "Artistic-2.0",
-  "note": "With protected covariates this equals neuroCombat; checked to 3e-8."
+  "note": "With protected covariates this equals neuroCombat; checked to 3e-8.",
+  "cite": "Johnson et al. 2007, Biostatistics",
+  "doi": "10.1093/biostatistics/kxj037",
+  "use_when": "Suits most bulk data with known batches, also small ones, because it uses all features together to align level and spread.",
+  "avoid_when": "Needs two samples in every batch, and in uneven designs tests between groups on the corrected values can look too significant."
  },
  {
   "id": "shrink",
@@ -515,7 +615,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Experimental. Corrects shifts only, not differences in spread."
+  "note": "Experimental. Leaves data without a batch effect nearly unchanged.",
+  "cite": "deepbatch",
+  "doi": "",
+  "use_when": "Suits data with a weak or doubtful batch effect, because it leaves such data nearly unchanged.",
+  "avoid_when": "Is experimental, and corrects too little when shifts are hard to tell from noise."
  },
  {
   "id": "ratio",
@@ -537,7 +641,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Yu et al. 2023, Genome Biology",
+  "doi": "10.1186/s13059-023-03047-z",
+  "use_when": "Suits studies with the same reference material in every batch, above all when batch and biology overlap completely.",
+  "avoid_when": "Assumes that the reference reacts to batch like the study samples, and adds noise when a batch holds only one or two reference samples."
  },
  {
   "id": "center_mean",
@@ -558,7 +666,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Removes biology when groups are unbalanced across batches."
+  "note": "Removes biology when groups are unbalanced across batches.",
+  "cite": "Standard practice",
+  "doi": "",
+  "use_when": "Suits balanced studies in which every batch holds the same mix of groups.",
+  "avoid_when": "Removes real biology when groups are uneven across batches."
  },
  {
   "id": "center_median",
@@ -579,7 +691,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Removes biology when groups are unbalanced across batches."
+  "note": "Removes biology when groups are unbalanced across batches.",
+  "cite": "Standard practice",
+  "doi": "",
+  "use_when": "Suits balanced studies with outliers, because the median reacts less to them than the mean.",
+  "avoid_when": "Removes real biology when groups are uneven across batches."
  },
  {
   "id": "zscore",
@@ -600,7 +716,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Removes biology when groups are unbalanced across batches."
+  "note": "Removes biology when groups are unbalanced across batches.",
+  "cite": "Standard practice",
+  "doi": "",
+  "use_when": "Suits balanced studies in which batches differ in both level and spread.",
+  "avoid_when": "Removes real biology when groups are uneven across batches, and needs two samples in every batch."
  },
  {
   "id": "quantile",
@@ -622,7 +742,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Bolstad et al. 2003, Bioinformatics",
+  "doi": "10.1093/bioinformatics/19.2.185",
+  "use_when": "Suits samples that should share the same overall distribution of values.",
+  "avoid_when": "Does not use the batch labels, so shifts in single features stay in the data."
  },
  {
   "id": "qc_drift",
@@ -646,7 +770,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Dunn et al. 2011, Nature Protocols",
+  "doi": "10.1038/nprot.2011.335",
+  "use_when": "Suits mass spectrometry runs with QC samples at four or more places in every batch, to remove drift within and between batches.",
+  "avoid_when": "Assumes that QC and study samples drift alike, and passes on the noise of the QC samples."
  },
  {
   "id": "ruvg",
@@ -667,7 +795,11 @@
    "package": null
   },
   "licence": "",
-  "note": ""
+  "note": "",
+  "cite": "Risso et al. 2014, Nature Biotechnology",
+  "doi": "10.1038/nbt.2931",
+  "use_when": "Suits data with features that are known not to differ between groups.",
+  "avoid_when": "Removes real biology when the control features respond to it."
  },
  {
   "id": "combat_seq",
@@ -689,7 +821,11 @@
    "package": "sva"
   },
   "licence": "Artistic-2.0 (R), GPL-3 (Python)",
-  "note": ""
+  "note": "",
+  "cite": "Zhang et al. 2020, NAR Genomics and Bioinformatics",
+  "doi": "10.1093/nargab/lqaa078",
+  "use_when": "Suits raw RNA-seq counts when the next tool needs whole-number counts.",
+  "avoid_when": "Assumes negative-binomial counts, and needs two samples in every batch and a design in which batch and biology can be separated."
  },
  {
   "id": "sva",
@@ -698,7 +834,9 @@
   "data": [
    "any"
   ],
-  "needs": [],
+  "needs": [
+   "protected"
+  ],
   "python": {
    "status": "native",
    "package": null
@@ -708,7 +846,11 @@
    "package": "sva"
   },
   "licence": "Artistic-2.0",
-  "note": "Removes estimated hidden factors; does not need batch labels."
+  "note": "Removes estimated hidden factors; does not use the batch labels.",
+  "cite": "Leek and Storey 2007, PLoS Genetics",
+  "doi": "10.1371/journal.pgen.0030161",
+  "use_when": "Suits studies with unrecorded sources of variation and a known biological group.",
+  "avoid_when": "Needs protected covariates, and removes real biology that was not declared."
  },
  {
   "id": "ruvseq",
@@ -721,7 +863,7 @@
    "controls"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -729,7 +871,11 @@
    "package": "RUVSeq"
   },
   "licence": "Artistic-2.0",
-  "note": ""
+  "note": "",
+  "cite": "Risso et al. 2014, Nature Biotechnology",
+  "doi": "10.1038/nbt.2931",
+  "use_when": "Suits RNA-seq counts with control genes, alone or together with replicate samples.",
+  "avoid_when": "Depends on control genes that do not respond to the biology and on the chosen number of factors."
  },
  {
   "id": "harman",
@@ -740,10 +886,11 @@
    "methylation"
   ],
   "needs": [
-   "batch"
+   "batch",
+   "protected"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -751,7 +898,11 @@
    "package": "Harman"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "",
+  "cite": "Oytam et al. 2016, BMC Bioinformatics",
+  "doi": "10.1186/s12859-016-1212-5",
+  "use_when": "Suits array data when keeping biology matters more than removing every trace of batch, because it keeps the risk of losing biology below a set limit.",
+  "avoid_when": "Needs a protected group and at least as many features as samples."
  },
  {
   "id": "eigenms",
@@ -761,7 +912,9 @@
    "proteomics",
    "metabolomics"
   ],
-  "needs": [],
+  "needs": [
+   "protected"
+  ],
   "python": {
    "status": "native",
    "package": null
@@ -771,7 +924,11 @@
    "package": null
   },
   "licence": "MIT",
-  "note": "Needs protected covariates. Checked against ProteoMM."
+  "note": "Needs protected covariates. Checked against ProteoMM.",
+  "cite": "Karpievitch et al. 2009, Bioinformatics",
+  "doi": "10.1093/bioinformatics/btp426",
+  "use_when": "Suits mass spectrometry data with unknown systematic trends and a known biological group.",
+  "avoid_when": "Needs protected covariates, and tests between groups on the corrected values look too significant."
  },
  {
   "id": "recombat",
@@ -784,15 +941,19 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": "reComBat"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "BSD-3-Clause",
-  "note": ""
+  "note": "",
+  "cite": "Adamer et al. 2022, Bioinformatics Advances",
+  "doi": "10.1093/bioadv/vbac071",
+  "use_when": "Suits large collections of public data whose many batches and covariates make ordinary ComBat impossible to fit.",
+  "avoid_when": "Assumes that all sources of variation are recorded, and cannot truly separate batch from biology when the two overlap completely."
  },
  {
   "id": "qc_rfsc",
@@ -816,7 +977,11 @@
    "package": "ranger"
   },
   "licence": "LGPL (>= 3)",
-  "note": "Random forest of QC intensity on run position; ignores batch labels. For the LOESS variant (QC-RLSC) use qc_drift."
+  "note": "Random forest of QC intensity on run position; ignores batch labels. For the LOESS variant (QC-RLSC) use qc_drift.",
+  "cite": "Luan et al. 2018, Analytica Chimica Acta",
+  "doi": "10.1016/j.aca.2018.08.002",
+  "use_when": "Suits one long run with QC samples throughout.",
+  "avoid_when": "Does not use the batch labels, so a step between batches is followed only as well as the nearest QC samples show it."
  },
  {
   "id": "qc_spline",
@@ -839,7 +1004,11 @@
    "package": "pmp"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "",
+  "cite": "Kirwan et al. 2013, Analytical and Bioanalytical Chemistry",
+  "doi": "10.1007/s00216-013-6856-7",
+  "use_when": "Suits runs with at least five QC samples in every batch and smooth drift.",
+  "avoid_when": "Assumes that QC and study samples drift alike, and can follow noise when QC samples are few."
  },
  {
   "id": "tiger",
@@ -854,7 +1023,7 @@
    "order"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -862,7 +1031,11 @@
    "package": "TIGERr"
   },
   "licence": "GPL (>= 3)",
-  "note": ""
+  "note": "",
+  "cite": "Han et al. 2022, Briefings in Bioinformatics",
+  "doi": "10.1093/bib/bbab535",
+  "use_when": "Suits metabolomics runs with at least five QC samples in every batch.",
+  "avoid_when": "Learns only from the QC samples, so it assumes that QC and study samples drift alike."
  },
  {
   "id": "batchcorr",
@@ -877,7 +1050,7 @@
    "order"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -885,7 +1058,11 @@
    "package": "batchCorr"
   },
   "licence": "GPL-2",
-  "note": ""
+  "note": "",
+  "cite": "Brunius et al. 2016, Metabolomics",
+  "doi": "10.1007/s11306-016-1124-4",
+  "use_when": "Suits untargeted LC-MS data in which groups of features drift in different ways.",
+  "avoid_when": "Needs five QC samples in every batch and enough features to form clusters."
  },
  {
   "id": "probatch",
@@ -899,7 +1076,7 @@
    "order"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -907,7 +1084,11 @@
    "package": "proBatch"
   },
   "licence": "GPL-3",
-  "note": "LOESS on all samples of a batch, then median centring; ignores protected covariates."
+  "note": "LOESS on all samples of a batch, then median centring; ignores protected covariates.",
+  "cite": "Čuklina et al. 2021, Molecular Systems Biology",
+  "doi": "10.15252/msb.202110240",
+  "use_when": "Suits large proteomics studies whose signal drifts along the run, because it learns the drift from all samples and needs no QC samples.",
+  "avoid_when": "Ignores the protected covariates, so groups must be spread evenly over the run."
  },
  {
   "id": "serrf",
@@ -923,14 +1104,18 @@
   ],
   "python": {
    "status": "native",
-   "package": null
+   "package": "scikit-learn"
   },
   "r": {
    "status": "native",
    "package": "ranger"
   },
   "licence": "",
-  "note": "Written from the publication and the behaviour of the original web tool. Under the original rules it gives a similar precision on the SERRF example data (median RSD 5.1% versus 5.4%). The version here aligns batches on QC samples instead of study samples."
+  "note": "Written from the publication and the behaviour of the original web tool. Under the original rules it gives a similar precision on the SERRF example data (median RSD 5.1% versus 5.4%). The version here aligns batches on QC samples instead of study samples.",
+  "cite": "Fan et al. 2019, Analytical Chemistry",
+  "doi": "10.1021/acs.analchem.8b05592",
+  "use_when": "Suits large untargeted metabolomics or lipidomics runs with at least eight QC samples in every batch.",
+  "avoid_when": "Learns from related features in the QC samples, so small panels give it too little to learn from."
  },
  {
   "id": "waveica",
@@ -952,7 +1137,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Ported from the WaveICA R package (MIT). Needs run order."
+  "note": "Ported from the WaveICA R package (MIT). Needs run order.",
+  "cite": "Deng et al. 2019, Analytica Chimica Acta",
+  "doi": "10.1016/j.aca.2019.02.010",
+  "use_when": "Suits metabolomics runs with a known run order, with or without QC samples.",
+  "avoid_when": "Removes patterns linked to batch, so biology that is uneven across batches is lost unless it is protected."
  },
  {
   "id": "harmony",
@@ -975,7 +1164,11 @@
    "package": "harmony"
   },
   "licence": "GPL-3",
-  "note": "Corrects an embedding, not the matrix. Can leave data unchanged when every cluster holds a single batch."
+  "note": "Corrects an embedding, not the matrix. Can leave data unchanged when every cluster holds a single batch.",
+  "cite": "Korsunsky et al. 2019, Nature Methods",
+  "doi": "10.1038/s41592-019-0619-0",
+  "use_when": "Suits single cells as a fast first choice when batches share cell types.",
+  "avoid_when": "Corrects an embedding and not expression values, and can leave batches apart when they share no cell types."
  },
  {
   "id": "mnn",
@@ -988,7 +1181,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": "mnnpy"
   },
   "r": {
@@ -996,7 +1189,11 @@
    "package": "batchelor"
   },
   "licence": "GPL-3 (R), BSD-3 (Python)",
-  "note": "Returns an embedding for clustering and visualisation."
+  "note": "Returns an embedding for clustering and visualisation.",
+  "cite": "Haghverdi et al. 2018, Nature Biotechnology",
+  "doi": "10.1038/nbt.4091",
+  "use_when": "Suits single cells when batches hold different mixes of cell types but share at least one.",
+  "avoid_when": "Assumes that the batch effect is smaller than the differences between cell types."
  },
  {
   "id": "seurat",
@@ -1010,7 +1207,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -1018,7 +1215,11 @@
    "package": "Seurat"
   },
   "licence": "MIT",
-  "note": "Returns an embedding for clustering and visualisation."
+  "note": "Returns an embedding for clustering and visualisation.",
+  "cite": "Stuart et al. 2019, Cell",
+  "doi": "10.1016/j.cell.2019.05.031",
+  "use_when": "Suits single cells when batches share cell types but differ strongly, for example between technologies.",
+  "avoid_when": "Favours removing batches over keeping fine differences between cells, and needs enough matching cells in every batch."
  },
  {
   "id": "liger",
@@ -1032,15 +1233,19 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": "pyliger"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": "rliger"
   },
   "licence": "GPL-3",
-  "note": "The R package needs the system library GMP to install."
+  "note": "The R package needs the system library GMP to install.",
+  "cite": "Welch et al. 2019, Cell",
+  "doi": "10.1016/j.cell.2019.05.006",
+  "use_when": "Suits single cells when both shared and batch-specific features matter, including scATAC data.",
+  "avoid_when": "Favours mixing batches over keeping fine differences between cells."
  },
  {
   "id": "bbknn",
@@ -1057,11 +1262,15 @@
    "package": "bbknn"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "MIT",
-  "note": "Returns a neighbour graph, not corrected values: batch_balanced_neighbors()."
+  "note": "Returns a neighbour graph, not corrected values: batch_balanced_neighbors().",
+  "cite": "Polański et al. 2020, Bioinformatics",
+  "doi": "10.1093/bioinformatics/btz625",
+  "use_when": "Suits very large sets of single cells when a neighbour graph for clustering or UMAP is enough.",
+  "avoid_when": "Gives no corrected values or embedding, and assumes that batches differ less than cell types do."
  },
  {
   "id": "scanorama",
@@ -1078,11 +1287,15 @@
    "package": "scanorama"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "MIT",
-  "note": "Returns an embedding for clustering and visualisation."
+  "note": "Returns an embedding for clustering and visualisation.",
+  "cite": "Hie et al. 2019, Nature Biotechnology",
+  "doi": "10.1038/s41587-019-0113-3",
+  "use_when": "Suits many batches of single cells that share only some of their cell types.",
+  "avoid_when": "Returns an embedding for clustering and maps, not values for testing genes."
  },
  {
   "id": "scvi",
@@ -1099,11 +1312,15 @@
    "package": "scvi-tools"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "BSD-3-Clause",
-  "note": "Trains a neural network on raw counts; returns an embedding."
+  "note": "Trains a neural network on raw counts; returns an embedding.",
+  "cite": "Lopez et al. 2018, Nature Methods",
+  "doi": "10.1038/s41592-018-0229-2",
+  "use_when": "Suits large single-cell RNA data with complex batch effects.",
+  "avoid_when": "Needs raw counts and many cells, because it trains a neural network."
  },
  {
   "id": "scgen",
@@ -1117,15 +1334,19 @@
    "celltype"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": "scgen"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "MIT",
-  "note": ""
+  "note": "",
+  "cite": "Lotfollahi et al. 2019, Nature Methods",
+  "doi": "10.1038/s41592-019-0494-8",
+  "use_when": "Suits single cells whose cell types are already labelled.",
+  "avoid_when": "Needs cell-type labels, and can remove differences that the labels do not describe."
  },
  {
   "id": "scmerge",
@@ -1138,15 +1359,19 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": "scMerge"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "",
+  "cite": "Lin et al. 2019, Proceedings of the National Academy of Sciences",
+  "doi": "10.1073/pnas.1820006116",
+  "use_when": "Suits single-cell RNA data with stably expressed genes and cell types shared between batches.",
+  "avoid_when": "Depends on genes that are truly stable."
  },
  {
   "id": "signac",
@@ -1159,7 +1384,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -1167,7 +1392,11 @@
    "package": "Signac"
   },
   "licence": "MIT",
-  "note": ""
+  "note": "",
+  "cite": "Stuart et al. 2021, Nature Methods",
+  "doi": "10.1038/s41592-021-01282-5",
+  "use_when": "Suits scATAC data with the same peaks in every batch.",
+  "avoid_when": "Needs raw peak counts and enough matching cells, and returns an embedding only."
  },
  {
   "id": "precast",
@@ -1180,15 +1409,19 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": "PRECAST"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "",
+  "cite": "Liu et al. 2023, Nature Communications",
+  "doi": "10.1038/s41467-023-35947-w",
+  "use_when": "Suits several spatial slides that share at least some cell types or tissue domains.",
+  "avoid_when": "Needs the position of every spot."
  },
  {
   "id": "beclear",
@@ -1201,7 +1434,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -1209,7 +1442,11 @@
    "package": "BEclear"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "",
+  "cite": "Akulenko et al. 2016, PLOS ONE",
+  "doi": "10.1371/journal.pone.0159921",
+  "use_when": "Suits methylation beta values when only some genes in some batches are affected, because it leaves all other values alone.",
+  "avoid_when": "Cannot protect covariates, so a batch that holds more of one group can lose real differences, and can miss effects in batches of fewer than five samples."
  },
  {
   "id": "mmuphin",
@@ -1222,7 +1459,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -1230,7 +1467,11 @@
    "package": "MMUPHin"
   },
   "licence": "MIT",
-  "note": ""
+  "note": "",
+  "cite": "Ma et al. 2022, Genome Biology",
+  "doi": "10.1186/s13059-022-02753-4",
+  "use_when": "Suits microbiome counts from several studies or batches, because it allows for many zeros.",
+  "avoid_when": "Assumes that abundances above zero are roughly normal on a log scale, and needs a design in which batch and biology can be separated."
  },
  {
   "id": "plsda_batch",
@@ -1243,7 +1484,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
@@ -1251,7 +1492,11 @@
    "package": "PLSDAbatch"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "",
+  "cite": "Wang and Lê Cao 2023, Briefings in Bioinformatics",
+  "doi": "10.1093/bib/bbac622",
+  "use_when": "Suits microbiome data on the centred log-ratio scale with a known treatment, including uneven designs.",
+  "avoid_when": "Protects categorical covariates only."
  },
  {
   "id": "conqur",
@@ -1264,15 +1509,19 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "",
-  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
+  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy.",
+  "cite": "Ling et al. 2022, Nature Communications",
+  "doi": "10.1038/s41467-022-33071-9",
+  "use_when": "Suits microbiome read counts when the corrected data must again be counts with many zeros.",
+  "avoid_when": "Does less well for rare taxa and for many small batches, and cannot work when batch and biology overlap completely."
  },
  {
   "id": "neuroharmonize",
@@ -1282,18 +1531,23 @@
    "imaging"
   ],
   "needs": [
-   "batch"
+   "batch",
+   "protected"
   ],
   "python": {
    "status": "wrapper",
    "package": "neuroHarmonize"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "MIT",
-  "note": "Smooth effects of numeric covariates such as age; without them it equals combat."
+  "note": "Smooth effects of numeric covariates such as age; without them it equals combat.",
+  "cite": "Pomponio et al. 2020, NeuroImage",
+  "doi": "10.1016/j.neuroimage.2019.116450",
+  "use_when": "Suits imaging measures from several scanners when a covariate such as age has a curved effect.",
+  "avoid_when": "Needs a protected numeric covariate with more than ten values."
  },
  {
   "id": "cytonorm",
@@ -1311,11 +1565,15 @@
    "package": "cytonormpy"
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "MIT (Python)",
-  "note": ""
+  "note": "",
+  "cite": "Van Gassen et al. 2020, Cytometry Part A",
+  "doi": "10.1002/cyto.a.23904",
+  "use_when": "Suits cytometry studies with the same control sample in every batch.",
+  "avoid_when": "Assumes that batches differ less than cell types do, and that the control cells cover the whole range of every marker."
  },
  {
   "id": "cycombine",
@@ -1328,14 +1586,18 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "absent",
    "package": null
   },
   "licence": "",
-  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
+  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy.",
+  "cite": "Pedersen et al. 2022, Nature Communications",
+  "doi": "10.1038/s41467-022-29383-5",
+  "use_when": "Suits cytometry data without a shared control sample, also across technologies.",
+  "avoid_when": "Needs conditions that overlap between batches, and cells cleaned of debris and doublets beforehand."
  }
 ]

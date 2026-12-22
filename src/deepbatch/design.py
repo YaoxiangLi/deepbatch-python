@@ -6,6 +6,10 @@ import pandas as pd
 
 from .model import _align, _labels
 
+CONFOUNDED = ("Batch and the protected covariates are fully confounded and there are no shared reference samples in "
+              "every batch. No method can separate them. Add bridging samples, or analyse each batch separately and "
+              "combine the results.")
+
 
 @dataclass
 class DesignCheck:

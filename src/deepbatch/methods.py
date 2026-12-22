@@ -8,7 +8,7 @@ import pandas as pd
 from . import _general, _wrapped, _qc, _factors, _shrinkage  # noqa: F401
 from ._shrinkage import worth_correcting
 from ._table import CORRECT_METHODS, Study
-from .design import check_design
+from .design import CONFOUNDED, check_design
 from .model import _flags, _labels
 
 
@@ -34,9 +34,7 @@ def _choose(s):
     if s.design.status == "confounded":
         if s.reference in s.obs and _flags(s.obs, s.reference).groupby(s.batch).sum().min() >= 2:
             return "ratio", "Batch and biology are confounded, but every batch has shared reference samples."
-        raise ValueError("Batch and the protected covariates are fully confounded and there are no shared "
-                         "reference samples in every batch. No method can separate them. Add bridging "
-                         "samples, or analyse each batch separately and combine the results.")
+        raise ValueError(CONFOUNDED)
     varied = np.logical_and.reduce([np.ptp(s.x[s.codes == i], axis=0) > 0 for i in np.unique(s.codes)])
     if s.design.batch_sizes.min() < 2 or varied.sum() < 2:
         return "limma", ("Batch can be separated from the protected covariates. ComBat, the usual choice, needs two "

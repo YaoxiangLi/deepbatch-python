@@ -28,14 +28,15 @@ from .detection import (Detection, batch_classifier, change_points, hidden_facto
 from .methods import CorrectionResult, correct
 from ._shrinkage import shrunken_offsets
 from .compare import compare_methods
-from .registry import list_methods
+from .registry import cite_methods, list_methods
+from .suggest import suggest_methods
 from .report import report
 
 __all__ += ["DesignCheck", "check_design", "cramers_v", "Detection", "detect", "dispersion_test", "energy_test",
             "batch_balanced_neighbors", "batch_classifier", "change_points", "hidden_factors", "replicate_icc", "signal_to_noise",
             "feature_rank_tests", "feature_scale_tests", "knn_batch_rejection", "lisi", "pca_scores",
             "permutation_tests", "CorrectionResult", "correct", "shrunken_offsets", "compare_methods",
-            "list_methods", "report"]
+            "list_methods", "cite_methods", "suggest_methods", "report"]
 
 from .readers import (Study, from_anndata, from_mudata, merge_peaks, read_10x_h5, read_diann, read_featurecounts, read_maxquant, read_msdial,
                       read_table)

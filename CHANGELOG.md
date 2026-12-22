@@ -14,7 +14,10 @@
 - 15 more plots: UMAP, t-SNE and PCoA maps, scree, heatmap, dendrogram, missing values, mean and variance, MA,
   QQ, forest, single features, control chart, drift, RSD, replicate agreement, and batch removal against biology.
   The report uses those that fit the data.
-- `list_methods`: searchable method list shared with the R package, including planned methods.
+- `list_methods`: searchable method list shared with the R package. It names the paper behind each method and says
+  when the method suits and when to avoid it. 'absent' marks methods that are not available in Python.
+- `suggest_methods` lists the corrections that suit a study and can run now, with the reason and the evidence for each.
+  `cite_methods` gives references as text or BibTeX, and reports cite the methods they used.
 - Readers for plain tables, MaxQuant, DIA-NN, MS-DIAL, featureCounts, AnnData and MuData.
 - `prepare`: presets for RNA-seq, ATAC-seq, scRNA-seq, scATAC-seq, proteomics, metabolomics,
   methylation, microarray and microbiome data, recording each step and every imputed value.

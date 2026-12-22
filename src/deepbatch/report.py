@@ -13,6 +13,7 @@ from .compare import compare_methods
 from .detection import detect
 from .methods import CORRECT_METHODS, correct
 from .model import _flags
+from .registry import _papers, _shipped
 
 CSS = """:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f9f9f9;color:#191919;
 font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:980px;margin:auto;padding:32px 16px 64px}
@@ -47,6 +48,13 @@ def _table(frame):
         f'<td{" class=n" if n else ""}>{escape(("" if pd.isna(v) else f"{v:.4g}") if n else str(v))}</td>'
         for v, n in zip(row, numeric)) + "</tr>" for row in frame.itertuples(index=False))
     return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+
+
+def _references(ids):
+    """The papers behind the given methods, as a list with links."""
+    items = [(escape(p["text"].removesuffix(f"https://doi.org/{doi}")), escape(f"https://doi.org/{doi}"))
+             for doi, p in _papers(ids).items()]
+    return "<ol>" + "".join(f'<li>{text}<a href="{url}">{url}</a></li>' for text, url in items) + "</ol>"
 
 
 def report(data, obs, path, *, batch="batch", protected=(), method="auto", reference="reference", order="order",
@@ -131,7 +139,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
     if timed and refs >= 4:
         add("Run order", "The feature most affected by batch, in the order samples were run.",
             lambda: plots.plot_drift(data, obs, after=after, order=order, batch=batch, reference=reference))
-    elif order in obs and pd.api.types.is_numeric_dtype(obs[order]) and result is not None:
+    elif timed and result is not None and "feature_f" in found.features:
         top = found.features["feature_f"].partial_r2.idxmax()
         add("Run order", "The feature most affected by batch, in the order samples were run.",
             lambda: plots.plot_run_order(data, obs, top, order=order, batch=batch, reference=reference))
@@ -142,7 +150,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
             add("Batch removal against biology", "A good method removes batch without losing biology.",
                 lambda: plots.plot_tradeoff(scores))
 
-    about = CORRECT_METHODS.get(result.method, "User-supplied function") if result else ""
+    about = "" if result is None else "User-supplied function" if callable(method) else CORRECT_METHODS[result.method]
     p = value.get(("adaptive", "omnibus_p"), np.nan)
     verdict = "Not tested" if not np.isfinite(p) else "Detected" if p < 0.05 else "Not detected"
     share = value.get(("variance", "adjusted_batch_share_remaining"), np.nan)
@@ -157,12 +165,25 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
         ver = version("deepbatch")
     except PackageNotFoundError:
         ver = "development"
-    methods = (f"Batch effects were assessed with deepbatch {ver} on {data.shape[0]} samples, {data.shape[1]} features "
-               f"and {b.nunique()} batches" + (f", protecting {', '.join(protected)}" if protected else "") +
-               f". The adaptive test used {permutations} permutations within strata of the protected covariates "
-               f"(seed {seed}). " + (f"Data were corrected with '{result.method}' "
-                                     f"({about}). {result.reason}" if result else
-                                     "No correction was applied."))
+    known = {m["id"]: m for m in _shipped("methods.json")}
+    cited = {i: m["cite"].split(",")[0] for i, m in known.items() if m["doi"]}
+
+    def named(ids):
+        return "; ".join(known[i]["title"] + (f" ({cited[i]})" if i in cited else "") for i in ids)
+
+    tested = list(found.table.method[found.table.status != "ineligible"].unique())
+    used = [] if result is None or callable(method) else [result.method]
+    compared = [] if scores is None else [i for i in known if i in scores.index[scores.batch_left.notna()]]
+    methods = [f"Batch effects were assessed with deepbatch {ver} on {data.shape[0]} samples, {data.shape[1]} features "
+               f"and {b.nunique()} batches" + (f", protecting {', '.join(protected)}." if protected else "."),
+               f"Detection methods: {named(tested)}."]
+    if {"adaptive", "dispersion"} & set(tested):
+        methods.append(f"The permutation tests used {permutations} permutations" +
+                       (" within strata of the protected covariates" if protected else "") + f" (seed {seed}).")
+    methods.append("No correction was applied." if result is None else f"Data were corrected with '{result.method}' "
+                   f"({'; '.join([about] + [cited[i] for i in used if i in cited])}). {result.reason}")
+    if compared:
+        methods.append(f"Corrections compared on samples not used to estimate them: {named(compared)}.")
     parts = [f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport "
              f"content='width=device-width,initial-scale=1'><title>{escape(title)}</title><style>{CSS}</style></head>"
              f"<body><main><h1>{escape(title)}</h1><p class=sub>{data.shape[0]} samples, {data.shape[1]} features</p>",
@@ -181,6 +202,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
                  _table(found.table.fillna({"metric": ""})) + "</details>")
     parts.append(f"<h2>Using the corrected data</h2><p>Corrected values suit plots, clustering and prediction. For "
                  f"differential testing, use the original data and include batch in the model.</p>"
-                 f"<h2>Methods text</h2><p>{escape(methods)}</p></main></body></html>")
+                 f"<h2>Methods text</h2><p>{escape(' '.join(methods))}</p>"
+                 f"<h2>References</h2>{_references([*tested, *used, *compared])}</main></body></html>")
     Path(path).write_text("".join(parts), encoding="utf-8")
     return result
