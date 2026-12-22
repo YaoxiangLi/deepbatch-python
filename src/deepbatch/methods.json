@@ -1408,18 +1408,19 @@
    "scrna"
   ],
   "needs": [
-   "batch"
+   "batch",
+   "controls"
   ],
   "python": {
    "status": "absent",
    "package": null
   },
   "r": {
-   "status": "absent",
+   "status": "wrapper",
    "package": "scMerge"
   },
   "licence": "GPL-3",
-  "note": "",
+  "note": "Runs scMerge2() on log-expression. Needs stable genes as controls, at least five per factor. Two cell types that never share a batch can be made alike.",
   "cite": "Lin et al. 2019, Proceedings of the National Academy of Sciences",
   "doi": "10.1073/pnas.1820006116",
   "use_when": "Suits single-cell RNA data with stably expressed genes and cell types shared between batches.",
