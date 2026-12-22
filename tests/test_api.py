@@ -72,12 +72,14 @@ class ApiTests(unittest.TestCase):
         from pathlib import Path
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "r.html"
-            db.report(self.x, self.obs, path, protected="group", title="<script>x</script>", permutations=49)
+            db.report(self.x, self.obs, path, protected="group", title="<script>x</script>", permutations=49,
+                      steps=["log2 <scale>"])
             text = path.read_text()
         self.assertNotIn("<script", text)
         self.assertNotIn("skipped", text)
         self.assertNotIn('src="http', text)
         self.assertIn("Methods text", text)
+        self.assertIn("log2 &lt;scale&gt;", text)
 
 
 if __name__ == "__main__":

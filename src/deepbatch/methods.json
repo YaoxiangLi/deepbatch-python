@@ -634,7 +634,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "licence": "",
@@ -673,11 +673,11 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "inmoose"
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "sva"
   },
   "licence": "Artistic-2.0 (R), GPL-3 (Python)",
@@ -696,11 +696,11 @@
    "package": "inmoose"
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "sva"
   },
   "licence": "Artistic-2.0",
-  "note": ""
+  "note": "Removes estimated hidden factors; does not need batch labels."
  },
  {
   "id": "ruvseq",
@@ -717,7 +717,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "RUVSeq"
   },
   "licence": "Artistic-2.0",
@@ -739,7 +739,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "Harman"
   },
   "licence": "GPL-3",
@@ -811,7 +811,7 @@
   "note": ""
  },
  {
-  "id": "pmp",
+  "id": "qc_spline",
   "title": "QC robust spline",
   "task": "correct",
   "data": [
@@ -827,7 +827,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "pmp"
   },
   "licence": "GPL-3",
@@ -850,7 +850,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "TIGERr"
   },
   "licence": "GPL (>= 3)",
@@ -959,15 +959,15 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "harmonypy"
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "harmony"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "Corrects an embedding, not the matrix. Can leave data unchanged when every cluster holds a single batch."
  },
  {
   "id": "mnn",
@@ -984,11 +984,11 @@
    "package": "mnnpy"
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "batchelor"
   },
   "licence": "GPL-3 (R), BSD-3 (Python)",
-  "note": ""
+  "note": "Returns an embedding for clustering and visualisation."
  },
  {
   "id": "seurat",
@@ -1066,7 +1066,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "scanorama"
   },
   "r": {
@@ -1074,7 +1074,7 @@
    "package": null
   },
   "licence": "MIT",
-  "note": ""
+  "note": "Returns an embedding for clustering and visualisation."
  },
  {
   "id": "scvi",

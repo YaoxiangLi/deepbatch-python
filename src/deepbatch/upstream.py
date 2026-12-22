@@ -78,7 +78,7 @@ def single_cell_evaluation(adata, *, batch_key, label_key, embeddings, **options
     try:
         from scib_metrics.benchmark import Benchmarker
     except ImportError as exc:
-        raise ImportError("Install deepbatch[singlecell] to run scib-metrics.") from exc
+        raise ImportError("Install deepbatch[scib] to run scib-metrics.") from exc
     if isinstance(embeddings, str) or not embeddings:
         raise ValueError("Supply a sequence of AnnData.obsm embedding keys.")
     bench = Benchmarker(adata, batch_key=batch_key, label_key=label_key,

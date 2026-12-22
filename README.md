@@ -12,6 +12,19 @@ db.report(d.matrix, d.obs, "report.html", protected="group")           # needs d
 print(db.list_methods("correct", data="proteomics", available=True))
 ```
 
+From raw data, choose the preset for your field first:
+
+```python
+s = db.read_maxquant("proteinGroups.txt").with_obs(metadata)          # also DIA-NN, MS-DIAL, CSV, AnnData
+p = db.prepare(s.matrix, s.obs, "proteomics")                         # log2, filtering, imputation
+result = db.correct(p.matrix, p.obs, protected="group")
+db.report(p.matrix, p.obs, "report.html", protected="group", steps=p.steps)
+
+cells = db.prepare(counts, obs, "scrna")                              # or "scatac"
+embedding = db.integrate(cells.embedding, cells.obs, method="harmony")  # needs deepbatch[singlecell]
+adjusted = db.correct_counts(counts, obs, protected="group")          # ComBat-seq; needs deepbatch[counts]
+```
+
 `correct` stops when batch and biology are fully confounded and no shared reference samples exist. `list_methods()` also shows planned methods, marked as such. An R package with the same methods and matching results is developed alongside this one.
 
 ## Run a benchmark
@@ -88,7 +101,7 @@ The model includes an intercept, protected covariates, and fixed batch effects. 
 | Are samples separated or QCs imprecise? | `silhouette(data, labels)`, `qc_metrics(references, study)` | Per-sample ordinary silhouette; feature-level QC RSD and D-ratio from classical sample SDs. QC RSD requires intensities on a ratio scale. Use comparable sample material for interpreting technical dispersion. |
 | Does an integrated single-cell embedding mix batches and preserve biology? | `single_cell_evaluation(adata, batch_key="batch", label_key="cell_type", embeddings=["integrated"])` | Runs the upstream scIB-metrics Benchmarker. Includes local batch mixing (iLISI, kBET), graph connectivity, PCR comparison, label silhouette, cLISI and clustering agreement (ARI/NMI). Results retain upstream score transformations; across-embedding min–max scaling is disabled. Pass a pre-integration embedding with `pre_integrated_embedding_obsm_key=` when available. |
 
-Use `python -m pip install ".[singlecell]"` for the AnnData interface. Its dependency set uses the UMAP version tested with the graph metrics. For the R interface, install R and the packages for the desired methods. In R, use `install.packages("vegan")` or `BiocManager::install(c("pvca", "variancePartition"))`. Supply `rscript=` when Rscript is outside PATH. Backend warnings are available in the returned DataFrame's `attrs["diagnostics"]`.
+Use `python -m pip install ".[scib]"` for the scIB-metrics interface. Its dependency set uses the UMAP version tested with the graph metrics. For the R interface, install R and the packages for the desired methods. In R, use `install.packages("vegan")` or `BiocManager::install(c("pvca", "variancePartition"))`. Supply `rscript=` when Rscript is outside PATH. Backend warnings are available in the returned DataFrame's `attrs["diagnostics"]`.
 
 Method references: [guided PCA](https://academic.oup.com/bioinformatics/article/29/22/2877/313226), [PERMANOVA](https://vegandevs.github.io/vegan/reference/adonis.html), [PERMDISP](https://vegandevs.github.io/vegan/reference/betadisper.html), [PVCA](https://bioconductor.org/packages/pvca), [variancePartition](https://bioconductor.org/packages/variancePartition), [scIB-metrics](https://scib-metrics.readthedocs.io/en/stable/api.html).
 

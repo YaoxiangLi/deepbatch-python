@@ -33,3 +33,11 @@ __all__ += ["DesignCheck", "check_design", "cramers_v", "Detection", "detect", "
             "feature_rank_tests", "feature_scale_tests", "knn_batch_rejection", "lisi", "pca_scores",
             "permutation_tests", "CorrectionResult", "correct", "shrunken_offsets", "compare_methods",
             "list_methods", "report"]
+
+from .readers import (Study, from_anndata, from_mudata, read_diann, read_featurecounts, read_maxquant, read_msdial,
+                      read_table)
+from .presets import PRESETS, Prepared, prepare
+from .integration import correct_counts, integrate
+
+__all__ += ["Study", "from_anndata", "from_mudata", "read_diann", "read_featurecounts", "read_maxquant",
+            "read_msdial", "read_table", "PRESETS", "Prepared", "prepare", "correct_counts", "integrate"]

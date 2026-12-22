@@ -20,3 +20,41 @@ det.features["feature_f"].to_csv(out / "feature_f.csv")
 for m in ("limma", "combat", "ratio", "shrink", "center_mean", "center_median", "zscore", "quantile"):
     db.correct(x, obs, method=m, protected="group").matrix.to_csv(out / f"correct_{m}.csv")
 db.correct(x, obs, method="ruvg", controls=list(x.columns[:10])).matrix.to_csv(out / "correct_ruvg.csv")
+
+# Reader examples: small invented files that follow each tool's export layout.
+(out / "maxquant.txt").write_text("\n".join("\t".join(r) for r in [
+    ["Protein IDs", "Majority protein IDs", "Gene names", "LFQ intensity A1", "LFQ intensity B1", "Reverse",
+     "Potential contaminant", "Only identified by site"],
+    ["P1;P2", "P1;P2", "GA", "1000", "0", "", "", ""], ["P3", "P3", "GB", "2000", "4000", "", "", ""],
+    ["REV__P4", "REV__P4", "", "5", "5", "+", "", ""], ["CON__P5", "CON__P5", "", "5", "5", "", "+", ""],
+    ["P6", "P6", "GC", "5", "5", "", "", "+"]]) + "\n")
+(out / "diann.tsv").write_text("\n".join("\t".join(r) for r in [
+    ["Protein.Group", "Protein.Names", "Genes", "First.Protein.Description", "C:\\data\\A1.raw", "/data/B1.mzML"],
+    ["P1", "N1", "GA", "first", "1000.5", ""], ["P3", "N3", "GB", "second", "2000", "4000"]]) + "\n")
+(out / "msdial.txt").write_text("\n".join("\t".join(r) for r in [
+    ["", "", "Class", "QC", "case", "control", "case", "NA"], ["", "", "File type", "QC", "Sample", "Sample", "Average", "Stdev"],
+    ["", "", "Injection order", "1", "2", "3", "NA", "NA"], ["", "", "Batch ID", "1", "1", "2", "NA", "NA"],
+    ["Alignment ID", "Average Mz", "Metabolite name", "Q1", "S1", "S2", "case", "case"],
+    ["0", "100.1", "Unknown", "10", "20", "0", "15", "2"], ["1", "200.2", "PC 34:1", "11", "21", "31", "15", "2"]]) + "\n")
+
+# Preset inputs and results.
+import numpy as np
+import pandas as pd
+r = np.random.default_rng(4)
+n, p = 40, 60
+rows, cols = [f"s{i}" for i in range(n)], [f"f{i}" for i in range(p)]
+meta = pd.DataFrame({"batch": np.repeat(["A", "B"], n // 2)}, index=rows)
+counts = pd.DataFrame(r.poisson(r.gamma(0.7, 8, p) * r.lognormal(0, 0.4, (n, 1))), index=rows, columns=cols)
+inten = pd.DataFrame(np.round(2 ** r.normal(15, 2, (n, p)), 3), index=rows, columns=cols)
+inten = inten.mask(r.random((n, p)) < np.linspace(0, 0.35, p), 0)
+beta = pd.DataFrame(np.round(r.beta(0.6, 0.6, (n, p)), 5), index=rows, columns=cols)
+meta.to_csv(out / "prep_obs.csv")
+for name, frame, kinds in (("counts", counts, ("rnaseq", "scrna", "scatac", "microbiome")),
+                           ("intensity", inten, ("proteomics", "metabolomics")), ("beta", beta, ("methylation",))):
+    frame.to_csv(out / f"prep_{name}.csv")
+    for kind in kinds:
+        q = db.prepare(frame, meta, kind, components=5)
+        q.matrix.to_csv(out / f"prep_out_{kind}.csv")
+        if q.embedding is not None:
+            q.embedding.to_csv(out / f"prep_emb_{kind}.csv")
+db.correct(x, obs, method="qc_drift").matrix.to_csv(out / "correct_qc_drift.csv")

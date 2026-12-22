@@ -1,0 +1,6 @@
+Protein IDs	Majority protein IDs	Gene names	LFQ intensity A1	LFQ intensity B1	Reverse	Potential contaminant	Only identified by site
+P1;P2	P1;P2	GA	1000	0			
+P3	P3	GB	2000	4000			
+REV__P4	REV__P4		5	5	+		
+CON__P5	CON__P5		5	5		+	
+P6	P6	GC	5	5			+

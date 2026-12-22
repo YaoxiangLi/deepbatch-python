@@ -9,4 +9,9 @@
 - `compare_methods`: scores corrections on samples not used to estimate them.
 - `report`: self-contained HTML report. Plot functions are in `deepbatch.plots`.
 - `list_methods`: searchable method list shared with the R package, including planned methods.
+- Readers for plain tables, MaxQuant, DIA-NN, MS-DIAL, featureCounts, AnnData and MuData.
+- `prepare`: presets for RNA-seq, ATAC-seq, scRNA-seq, scATAC-seq, proteomics, metabolomics,
+  methylation, microarray and microbiome data, recording each step and every imputed value.
+- `correct_counts` (ComBat-seq) and `integrate` (Harmony, Scanorama), with a warning when batches stay separated.
+- The `singlecell` extra now installs integration tools; scIB metrics moved to `scib`.
 - Licence: Artistic-2.0.

@@ -48,8 +48,11 @@ def _table(frame):
 
 
 def report(data, obs, path, *, batch="batch", protected=(), method="auto", reference="reference", order="order",
-           title="Batch effect report", permutations=999, seed=0):
-    """Detect, correct, compare and write one HTML file. Returns the CorrectionResult."""
+           title="Batch effect report", permutations=999, seed=0, steps=()):
+    """Detect, correct, compare and write one HTML file. Returns the CorrectionResult.
+
+    steps: preparation notes to print, such as Prepared.steps.
+    """
     protected = [protected] if isinstance(protected, str) else list(protected)
     obs = obs.loc[data.index]
     found = detect(data, obs, batch=batch, protected=protected, permutations=permutations, seed=seed)
@@ -131,6 +134,8 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
              "<div class=tiles>" + "".join(f"<div class=tile><span>{escape(a)}</span><b>{escape(v)}</b>"
                                            f"<span>{escape(c)}</span></div>" for a, v, c in tiles) + "</div>"]
     parts += [f"<div class=note>{escape(m)}</div>" for m in messages]
+    if len(steps):
+        parts.append("<h2>Data preparation</h2><ol>" + "".join(f"<li>{escape(s)}</li>" for s in steps) + "</ol>")
     for i, (heading, text, svg) in enumerate(figures):
         parts.append(f"<h2>{escape(heading)}</h2><p>{escape(text)}</p><div class=card role=img "
                      f"aria-label='{escape(heading, quote=True)}'>{_prefix(svg, i)}</div>")

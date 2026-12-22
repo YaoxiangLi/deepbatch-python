@@ -1,0 +1,7 @@
+		Class	QC	case	control	case	NA
+		File type	QC	Sample	Sample	Average	Stdev
+		Injection order	1	2	3	NA	NA
+		Batch ID	1	1	2	NA	NA
+Alignment ID	Average Mz	Metabolite name	Q1	S1	S2	case	case
+0	100.1	Unknown	10	20	0	15	2
+1	200.2	PC 34:1	11	21	31	15	2

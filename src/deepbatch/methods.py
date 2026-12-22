@@ -155,6 +155,10 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     reason = "Chosen by the user."
     if method == "auto":
         method, reason = _choose(design, obs, b, reference)
+        if reference in obs and order in obs and pd.api.types.is_numeric_dtype(obs[order]):
+            qc = obs[order].where(obs[reference].astype(bool)).groupby(b).nunique()
+            if qc.min() >= 4:
+                notes.append("Shared QC samples and run order are available, so 'qc_drift' may also remove drift within batches; compare the two.")
     if method in _IGNORES_BIOLOGY and design.status != "balanced":
         notes.append(f"'{method}' ignores the protected covariates and will remove real biology in this design.")
     if design.status == "confounded" and method in _IGNORES_BIOLOGY:
