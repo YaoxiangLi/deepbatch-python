@@ -53,6 +53,13 @@ class ApiTests(unittest.TestCase):
                   for m in ("limma", "shrink")}
         self.assertLess(change["shrink"], 0.35 * change["limma"])
 
+    def test_auto_skips_correction_without_a_batch_effect(self):
+        def pick(effect, seed):
+            d = db.simulate({"effect": effect, "batches": 3, "features": 100}, seed=seed).observed
+            return db.correct(d.matrix, d.obs, protected="group").method
+        self.assertGreaterEqual(np.mean([pick("null", i) == "none" for i in range(20)]), 0.9)
+        self.assertEqual({pick("dense", i) for i in range(5)}, {"limma"})
+
     def test_quantile_equalises_distributions(self):
         y = np.sort(db.correct(self.x, self.obs, method="quantile").matrix.to_numpy(), axis=1)
         np.testing.assert_allclose(y, np.tile(y[0], (len(y), 1)))

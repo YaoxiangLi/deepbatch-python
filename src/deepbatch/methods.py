@@ -75,6 +75,53 @@ def _ruvg(x, controls, k):
     return x - w @ np.linalg.lstsq(w, x - x.mean(0), rcond=None)[0]
 
 
+def _serrf(x, codes, ref, order, *, neighbors=10, trees=200, seed=0, jobs=1):
+    """Random-forest QC correction after the published SERRF description.
+
+    In each batch, the systematic error of a feature is predicted from the
+    features it correlates with most, plus run order. The forest is trained on
+    QC injections only. Predictors are standardised separately for QC and study
+    samples, because the two differ in biological composition.
+    """
+    try:
+        from joblib import Parallel, delayed
+        from sklearn.ensemble import RandomForestRegressor
+    except ImportError as exc:
+        raise ImportError("SERRF needs scikit-learn: pip install 'deepbatch[ms]'.") from exc
+    out = x.copy()
+    target = x[ref].mean(0)
+    neighbors = min(neighbors, x.shape[1] - 1)
+
+    def scale(m):
+        sd = m.std(0)
+        return (m - m.mean(0)) / np.where(sd > 0, sd, 1)
+
+    def fit(y, train, new):
+        forest = RandomForestRegressor(trees, min_samples_leaf=3, oob_score=True, random_state=seed, n_jobs=1)
+        forest.fit(train, y - y.mean())
+        # Out-of-bag predictions keep the precision of the QC samples honest.
+        return forest.oob_prediction_, forest.predict(new)
+
+    for i in np.unique(codes):
+        q, s = np.flatnonzero((codes == i) & ref), np.flatnonzero((codes == i) & ~ref)
+        if len(q) < 8:
+            raise ValueError("SERRF needs at least eight QC samples in every batch.")
+        if len(s) < 3:
+            raise ValueError("SERRF needs at least three study samples in every batch.")
+        zq, zs = scale(x[q]), scale(x[s])
+        # Neighbours must track the feature in both QC and study samples.
+        shared = np.minimum(np.abs(zq.T @ zq) / len(q), np.abs(zs.T @ zs) / len(s))
+        np.fill_diagonal(shared, -1)
+        when = (order - order[q].mean()) / max(order[q].std(), 1e-12)
+        top = np.argpartition(-shared, neighbors - 1, axis=1)[:, :neighbors]
+        found = Parallel(jobs)(delayed(fit)(x[q, j], np.column_stack((zq[:, top[j]], when[q])),
+                                            np.column_stack((zs[:, top[j]], when[s]))) for j in range(x.shape[1]))
+        for j, (own, new) in enumerate(found):
+            out[q, j] = x[q, j] - own - x[q, j].mean() + target[j]
+            out[s, j] = x[s, j] - new - x[q, j].mean() + target[j]
+    return out
+
+
 def shrunken_offsets(data, batch, protected=None):
     """Batch offsets shrunk towards zero, feature by feature (experimental).
 
@@ -97,6 +144,25 @@ def shrunken_offsets(data, batch, protected=None):
     return pd.DataFrame(offsets * factor, index=fit.offsets.index, columns=data.columns), factor
 
 
+def worth_correcting(data, batch, protected=None):
+    """Whether subtracting estimated batch offsets should reduce error.
+
+    Subtraction trades the true shift for the error of its estimate. The mean
+    squared true shift is estimated by offset^2 - error variance, so correcting
+    pays off only when offset^2 exceeds twice the error variance on average.
+    """
+    fit = fit_batch(data, batch, protected)
+    offsets = fit.offsets.to_numpy()
+    codes = fit.offsets.index.get_indexer(_labels(batch, data.index))
+    weights = np.bincount(codes) / len(codes)
+    k = len(offsets)
+    cov = np.zeros((k, k))
+    cov[1:, 1:] = fit._batch_cov
+    centre = np.eye(k) - np.outer(np.ones(k), weights)
+    error = np.diag(centre @ cov @ centre.T) * fit._noise.mean()
+    return bool(weights @ (offsets ** 2).mean(1) > 2 * (weights @ error))
+
+
 CORRECT_METHODS = {
     "none": "No correction",
     "limma": "Linear-model batch offsets with protected covariates (limma removeBatchEffect)",
@@ -107,6 +173,7 @@ CORRECT_METHODS = {
     "zscore": "Per-batch mean and variance alignment",
     "quantile": "Quantile normalisation across samples",
     "qc_drift": "QC-based local-linear run-order drift correction",
+    "serrf": "QC-based random-forest correction, reimplemented from the SERRF publication",
     "ruvg": "Remove factors estimated from control features",
     "shrink": "Experimental: linear-model offsets shrunk towards zero",
 }
@@ -128,12 +195,14 @@ def _choose(design, obs, b, reference):
 
 
 def correct(data, obs, *, method="auto", batch="batch", protected=(), reference="reference", order="order",
-            controls=None, k=2):
+            controls=None, k=2, jobs=1):
     """Correct a samples-by-features analysis-scale DataFrame.
 
     method: a key of CORRECT_METHODS, or 'auto'. Auto picks limma-style offsets
-    when batch is estimable and the shared-reference ratio when only references
+    when batch is estimable and its shifts are large enough to be worth
+    removing, 'none' when they are not, and the shared-reference ratio when only references
     can separate batch from biology, and stops when neither is possible.
+    jobs: parallel workers for 'serrf', the only slow method.
     Corrected values are for exploration, clustering and prediction. For
     differential testing, model batch directly on the original data.
     """
@@ -155,6 +224,11 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     reason = "Chosen by the user."
     if method == "auto":
         method, reason = _choose(design, obs, b, reference)
+        if method == "limma" and not worth_correcting(data, b, cov):
+            method = "none"
+            reason = ("The estimated batch shifts are no larger than their own error, so correcting would add more "
+                      "noise than it removes.")
+            notes.append(reason + " Keep batch in the model when testing; choose a method by name to correct anyway.")
         if reference in obs and order in obs and pd.api.types.is_numeric_dtype(obs[order]):
             qc = obs[order].where(obs[reference].astype(bool)).groupby(b).nunique()
             if qc.min() >= 4:
@@ -184,6 +258,11 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
         name = "reference" if method == "ratio" else method
         y = fit_correction(data, meta, name, protected=protected if method == "combat" else ()).transform(
             data, meta).to_numpy()
+    elif method == "serrf":
+        if {reference, order} - set(obs):
+            raise ValueError(f"'serrf' needs the columns '{reference}' and '{order}'.")
+        y = _serrf(x, codes, obs[reference].astype(bool).to_numpy(), obs[order].to_numpy(float), jobs=jobs)
+        notes.append("QC samples were corrected out of sample, so their precision is not overstated.")
     elif method == "center_mean":
         y = _center(x, codes, "mean")
     elif method == "center_median":

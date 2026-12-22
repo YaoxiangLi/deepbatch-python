@@ -57,4 +57,7 @@ for name, frame, kinds in (("counts", counts, ("rnaseq", "scrna", "scatac", "mic
         q.matrix.to_csv(out / f"prep_out_{kind}.csv")
         if q.embedding is not None:
             q.embedding.to_csv(out / f"prep_emb_{kind}.csv")
+q = db.prepare(counts, meta, "scrna", components=5, variable_features=30)
+q.embedding.to_csv(out / "prep_emb_variable.csv")
+(out / "prep_variable.txt").write_text("\n".join(q.matrix.columns) + "\n")
 db.correct(x, obs, method="qc_drift").matrix.to_csv(out / "correct_qc_drift.csv")

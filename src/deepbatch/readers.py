@@ -152,6 +152,62 @@ def read_featurecounts(path):
     return _study(raw[columns].set_axis(index), names, raw[info].set_axis(index), None)
 
 
+def read_10x_h5(path):
+    """Read a Cell Ranger filtered matrix (.h5) for genes or peaks; needs h5py."""
+    import h5py
+    from scipy.sparse import csc_matrix
+    with h5py.File(path) as f:
+        g = f["matrix"]
+        m = csc_matrix((g["data"][:], g["indices"][:], g["indptr"][:]), shape=tuple(g["shape"][:]))
+        cells = [v.decode() for v in g["barcodes"][:]]
+        info = pd.DataFrame({k: [v.decode() for v in g["features"][k][:]] for k in ("id", "name", "feature_type")
+                             if k in g["features"]})
+    info.index = _unique(info["id"])
+    kinds = set(info.get("feature_type", []))
+    kind = "scatac" if kinds == {"Peaks"} else "scrna" if kinds == {"Gene Expression"} else None
+    return Study(pd.DataFrame(m.T.toarray(), index=cells, columns=info.index), pd.DataFrame(index=cells), info, kind)
+
+
+def merge_peaks(studies, *, names=None):
+    """Put scATAC runs called with different peaks onto one shared set of regions.
+
+    Overlapping peaks are merged across runs and their counts summed. Regions
+    called in only one run are dropped, because their absence elsewhere is not
+    a measured zero. Peak ids must look like 'chr1:100-200'. Counting fragments
+    again on the merged regions is better when the fragment files are available.
+    """
+    names = [str(i + 1) for i in range(len(studies))] if names is None else [str(n) for n in names]
+    if len(studies) < 2 or len(set(names)) != len(studies):
+        raise ValueError("Supply at least two studies with distinct names.")
+    peaks = []
+    for i, s in enumerate(studies):
+        part = s.matrix.columns.to_series().str.extract(r"^(.+)[:_-](\d+)[-_](\d+)$")
+        if part.isna().to_numpy().any():
+            raise ValueError("Peak ids must look like 'chr1:100-200'.")
+        peaks.append(pd.DataFrame({"chrom": part[0].to_numpy(), "start": part[1].astype(int).to_numpy(),
+                                   "end": part[2].astype(int).to_numpy(), "study": i, "col": np.arange(len(part))}))
+    p = pd.concat(peaks).sort_values(["chrom", "start", "end"], ignore_index=True)
+    reach = p.groupby("chrom", sort=False)["end"].cummax().groupby(p["chrom"], sort=False).shift(fill_value=-1)
+    p["region"] = (p["start"] >= reach).cumsum() - 1
+    region = p.groupby("region").agg(chrom=("chrom", "first"), start=("start", "min"), end=("end", "max"),
+                                     runs=("study", "nunique"))
+    keep = np.flatnonzero(region["runs"] == len(studies))
+    if not len(keep):
+        raise ValueError("The runs share no overlapping peaks. Check that they use the same genome build.")
+    region = region.iloc[keep]
+    label = region["chrom"] + ":" + region["start"].astype(str) + "-" + region["end"].astype(str)
+    new = pd.Series(np.arange(len(keep)), index=keep)
+    blocks, obs = [], []
+    for i, s in enumerate(studies):
+        mine = p[(p["study"] == i) & p["region"].isin(keep)]
+        out = np.zeros((len(s.matrix), len(keep)))
+        np.add.at(out.T, new.loc[mine["region"]].to_numpy(), s.matrix.to_numpy()[:, mine["col"]].T)
+        index = names[i] + "_" + s.matrix.index.astype(str)
+        blocks.append(pd.DataFrame(out, index=index, columns=label.to_numpy()))
+        obs.append(s.obs.set_axis(index).assign(batch=names[i]))
+    return Study(pd.concat(blocks), pd.concat(obs), region.drop(columns="runs").set_axis(label.to_numpy()), "scatac")
+
+
 def from_anndata(adata, *, layer=None, data_type=None):
     """Convert an AnnData object. Sparse counts become dense, so subset large data first."""
     x = adata.X if layer is None else adata.layers[layer]

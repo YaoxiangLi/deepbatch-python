@@ -55,6 +55,29 @@ def _components(y, k):
     return u[:, :k] * s[:k] * sign
 
 
+def _variable(raw, groups, count):
+    """Mark features with high dispersion for their mean, judged inside each batch.
+
+    Ranking within batches keeps genes that merely differ between batches out
+    of the embedding.
+    """
+    p = raw.shape[1]
+    ranks = np.zeros(p)
+    for g in pd.unique(groups):
+        part = raw[groups == g]
+        if len(part) < 3:
+            continue
+        mean, var = part.mean(0), part.var(0, ddof=1)
+        disp = np.log(np.maximum(np.divide(var, mean, out=np.zeros(p), where=mean > 0), 1e-12))
+        bins = np.floor((pd.Series(mean).rank(method="first").to_numpy() - 1) * 20 / p)
+        dev = disp - pd.Series(disp).groupby(bins).transform("median").to_numpy()
+        mad = pd.Series(np.abs(dev)).groupby(bins).transform("median").to_numpy()
+        z = np.divide(dev, mad, out=np.zeros(p), where=mad > 0)
+        z[mean == 0] = -np.inf
+        ranks += pd.Series(-z.round(10)).rank(method="average").to_numpy()
+    return pd.Series(ranks).rank(method="first").to_numpy() <= count
+
+
 def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", normalize=None, min_cpm=1.0,
             variable_features=2000, components=30):
     """Turn raw measurements into a matrix ready for detect() and correct().
@@ -97,17 +120,13 @@ def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", no
             x = np.log1p(x.div(size, axis=0) * 1e4)
             steps.append("Natural log of counts per 10,000, plus one.")
             if x.shape[1] > variable_features:
-                raw = np.expm1(x)
-                mean, var = raw.mean(), raw.var()
-                # Dispersion relative to features of similar mean, so highly expressed genes do not dominate.
-                disp = np.log((var / mean).clip(lower=1e-12))
-                bins = pd.qcut(mean.rank(method="first"), 20, labels=False)
-                centre = disp.groupby(bins).transform("median")
-                mad = (disp - centre).abs().groupby(bins).transform("median").replace(0, np.nan)
-                top = ((disp - centre) / mad).fillna(0).nlargest(variable_features).index
-                x = _filter(x, x.columns.isin(top), steps, "Most variable features")
+                groups = obs["batch"].to_numpy() if "batch" in obs else np.zeros(len(x))
+                top = _variable(np.expm1(x.to_numpy()), groups, variable_features)
+                x = _filter(x, top, steps, "Most variable features" + (" within batches" if "batch" in obs else ""))
             y = x.to_numpy() - x.to_numpy().mean(0)
-            score = _components(y, components)
+            sd = y.std(0, ddof=1)
+            y = np.clip(y / np.where(sd > 0, sd, 1), -10, 10)
+            score = _components(y - y.mean(0), components)
             prefix = "PC"
         else:
             on = (values > 0).astype(float)

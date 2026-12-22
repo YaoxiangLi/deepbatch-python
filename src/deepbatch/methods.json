@@ -903,7 +903,7 @@
  },
  {
   "id": "serrf",
-  "title": "SERRF",
+  "title": "SERRF (reimplementation)",
   "task": "correct",
   "data": [
    "metabolomics"
@@ -914,7 +914,7 @@
    "order"
   ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
@@ -922,7 +922,7 @@
    "package": null
   },
   "licence": "",
-  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy."
+  "note": "Reimplemented from the publication; results differ slightly from the original web tool. Needs scikit-learn."
  },
  {
   "id": "waveica",
@@ -1006,11 +1006,11 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "Seurat"
   },
   "licence": "MIT",
-  "note": ""
+  "note": "Returns an embedding for clustering and visualisation."
  },
  {
   "id": "liger",
@@ -1032,7 +1032,7 @@
    "package": "rliger"
   },
   "licence": "GPL-3",
-  "note": ""
+  "note": "The R package needs the system library GMP to install."
  },
  {
   "id": "bbknn",
@@ -1078,17 +1078,16 @@
  },
  {
   "id": "scvi",
-  "title": "scVI / scANVI / PeakVI",
+  "title": "scVI",
   "task": "correct",
   "data": [
-   "scrna",
-   "scatac"
+   "scrna"
   ],
   "needs": [
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "scvi-tools"
   },
   "r": {
@@ -1096,7 +1095,7 @@
    "package": null
   },
   "licence": "BSD-3-Clause",
-  "note": ""
+  "note": "Trains a neural network on raw counts; returns an embedding."
  },
  {
   "id": "scgen",

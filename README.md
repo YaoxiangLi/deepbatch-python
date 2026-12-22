@@ -25,7 +25,12 @@ embedding = db.integrate(cells.embedding, cells.obs, method="harmony")  # needs 
 adjusted = db.correct_counts(counts, obs, protected="group")          # ComBat-seq; needs deepbatch[counts]
 ```
 
-`correct` stops when batch and biology are fully confounded and no shared reference samples exist. `list_methods()` also shows planned methods, marked as such. An R package with the same methods and matching results is developed alongside this one.
+```python
+runs = [db.read_10x_h5(f) for f in ("run1.h5", "run2.h5")]            # scATAC runs with different peaks
+shared = db.merge_peaks(runs, names=["run1", "run2"])
+```
+
+By default, `correct` leaves the data unchanged when the batch shifts are too small to estimate reliably. It stops when batch and biology are fully confounded and no shared reference samples exist. `list_methods()` also shows planned methods, marked as such. An R package with the same methods and matching results is developed alongside this one.
 
 ## Run a benchmark
 
