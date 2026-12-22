@@ -69,5 +69,34 @@ class SlowMethodTests(unittest.TestCase):
             db.integrate(x + 0.5, obs, method="scvi")
 
 
+class DriftAndFactorTests(unittest.TestCase):
+    def test_qc_spline_follows_drift(self):
+        r = np.random.default_rng(1)
+        n, p = 120, 20
+        t = np.arange(n)
+        obs = pd.DataFrame({"batch": np.repeat(["A", "B"], 60), "order": t, "reference": t % 5 == 0},
+                           index=[f"s{i}" for i in range(n)])
+        clean = r.normal(0, 0.1, (n, p))
+        x = pd.DataFrame(20 + clean + np.sin(t / 12)[:, None] * r.uniform(1, 2, p) + (t >= 60)[:, None],
+                         index=obs.index).rename(columns=str)
+        y = db.correct(x, obs, method="qc_spline").matrix
+        self.assertLess(((y - y.mean() - clean + clean.mean(0)) ** 2).to_numpy().mean() ** 0.5, 0.12)
+        with self.assertRaisesRegex(ValueError, "five or more"):
+            db.correct(x, obs.assign(reference=t % 20 == 0), method="qc_spline")
+
+    def test_sva_removes_hidden_factor_only_when_present(self):
+        r = np.random.default_rng(2)
+        n, p = 40, 300
+        obs = pd.DataFrame({"batch": np.arange(n) % 4 // 2, "group": np.arange(n) % 2}).astype(str)
+        noise = r.normal(0, 1, (n, p))
+        hidden = np.outer(r.normal(size=n), r.normal(0, 1.5, p))
+        y = db.correct(pd.DataFrame(noise + hidden).rename(columns=str), obs, method="sva", protected="group").matrix
+        self.assertLess(((y - noise) ** 2).to_numpy().mean(), 0.1 * (hidden ** 2).mean())
+        same = pd.DataFrame(noise).rename(columns=str)
+        self.assertTrue(db.correct(same, obs, method="sva", protected="group").matrix.equals(same))
+        with self.assertRaisesRegex(ValueError, "protected"):
+            db.correct(same, obs, method="sva")
+
+
 if __name__ == "__main__":
     unittest.main()

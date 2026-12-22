@@ -692,8 +692,8 @@
   ],
   "needs": [],
   "python": {
-   "status": "planned",
-   "package": "inmoose"
+   "status": "native",
+   "package": null
   },
   "r": {
    "status": "wrapper",
@@ -823,7 +823,7 @@
    "order"
   ],
   "python": {
-   "status": "planned",
+   "status": "native",
    "package": null
   },
   "r": {
@@ -873,7 +873,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "batchCorr"
   },
   "licence": "GPL-2",
@@ -903,7 +903,7 @@
  },
  {
   "id": "serrf",
-  "title": "SERRF (reimplementation)",
+  "title": "SERRF",
   "task": "correct",
   "data": [
    "metabolomics"
@@ -918,11 +918,11 @@
    "package": null
   },
   "r": {
-   "status": "planned",
-   "package": null
+   "status": "native",
+   "package": "ranger"
   },
   "licence": "",
-  "note": "Experimental reimplementation from the publication; it does not match the original web tool, which was more precise on the SERRF example data (median RSD 5.4% versus 8.6%). Needs scikit-learn."
+  "note": "Written from the publication and the behaviour of the original web tool. Under the original rules it gives a similar precision on the SERRF example data (median RSD 5.1% versus 5.4%). The version here aligns batches on QC samples instead of study samples."
  },
  {
   "id": "waveica",

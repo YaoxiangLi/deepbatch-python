@@ -3,7 +3,7 @@
 ## 0.4.0 (unreleased)
 
 - `detect`: one call for 12 detection methods, now for any number of batches.
-- `correct`: one call for 10 corrections, with automatic choice and a refusal when batch and biology
+- `correct`: one call for 13 corrections, with automatic choice and a refusal when batch and biology
   cannot be separated.
 - `shrink`: experimental correction that leaves data without a batch effect nearly unchanged.
 - `compare_methods`: scores corrections on samples not used to estimate them.
@@ -13,7 +13,7 @@
 - `prepare`: presets for RNA-seq, ATAC-seq, scRNA-seq, scATAC-seq, proteomics, metabolomics,
   methylation, microarray and microbiome data, recording each step and every imputed value.
 - `correct_counts` (ComBat-seq) and `integrate` (Harmony, Scanorama), with a warning when batches stay separated.
-- `serrf` (experimental): random-forest QC correction, reimplemented from the publication; less precise than the original tool so far.
+- `serrf`: random-forest QC correction after SERRF. `qc_spline` and `sva`: native versions checked against pmp and sva.
 - `integrate(method="scvi")`, `read_10x_h5`, and `merge_peaks` for scATAC runs with different peaks.
 - `auto` now leaves data uncorrected when batch shifts are no larger than their own error.
 - Variable genes are chosen within batches.

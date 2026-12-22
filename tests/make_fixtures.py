@@ -60,4 +60,13 @@ for name, frame, kinds in (("counts", counts, ("rnaseq", "scrna", "scatac", "mic
 q = db.prepare(counts, meta, "scrna", components=5, variable_features=30)
 q.embedding.to_csv(out / "prep_emb_variable.csv")
 (out / "prep_variable.txt").write_text("\n".join(q.matrix.columns) + "\n")
+r = np.random.default_rng(6)
+n, p = 40, 300
+hid = pd.DataFrame({"batch": np.arange(n) % 4 // 2, "group": np.arange(n) % 2}, index=[f"s{i}" for i in range(n)]).astype(str)
+z = r.normal(0, 1, (n, p)) + np.outer(np.arange(n) % 2, r.normal(0, 1.5, p) * (r.random(p) < 0.2))
+z = pd.DataFrame(z + np.outer(r.normal(size=n), r.normal(0, 1.5, p) * (r.random(p) < 0.5)), index=hid.index).round(5)
+z.columns = [f"f{i}" for i in range(p)]
+z.to_csv(out / "sva_x.csv")
+hid.to_csv(out / "sva_obs.csv")
+db.correct(z, hid, method="sva", protected="group").matrix.to_csv(out / "correct_sva.csv")
 db.correct(x, obs, method="qc_drift").matrix.to_csv(out / "correct_qc_drift.csv")

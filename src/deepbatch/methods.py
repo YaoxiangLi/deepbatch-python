@@ -122,6 +122,115 @@ def _serrf(x, codes, ref, order, *, neighbors=10, trees=200, seed=0, jobs=1):
     return out
 
 
+def _qc_spline(x, codes, ref, order):
+    """Cubic smoothing spline through the QC samples of each batch.
+
+    The smoothness of every feature is chosen by leave-one-out error. Beyond the
+    first and last QC sample the curve is held flat, because extending it can add
+    more error than it removes.
+    """
+    from scipy.interpolate import CubicSpline
+    out = x.copy()
+    level = np.median(x, 0)
+    for i in np.unique(codes):
+        q, rows = np.flatnonzero((codes == i) & ref), np.flatnonzero(codes == i)
+        t, inverse, count = np.unique(order[q], return_inverse=True, return_counts=True)
+        n = len(t)
+        if n < 5:
+            raise ValueError("'qc_spline' needs QC samples at five or more run orders in every batch.")
+        span = t[-1] - t[0]
+        u, new = (t - t[0]) / span, (order[rows] - t[0]) / span
+        y = np.zeros((n, x.shape[1]))
+        np.add.at(y, inverse, x[q])
+        y /= count[:, None]
+        # Roughness penalty of a natural cubic spline with knots at u.
+        h = np.diff(u)
+        d = np.zeros((n, n - 2))
+        r = np.zeros((n - 2, n - 2))
+        j = np.arange(n - 2)
+        d[j, j], d[j + 1, j], d[j + 2, j] = 1 / h[:-1], -1 / h[:-1] - 1 / h[1:], 1 / h[1:]
+        r[j, j] = (h[:-1] + h[1:]) / 3
+        r[j[1:], j[:-1]] = r[j[:-1], j[1:]] = h[1:-1] / 6
+        rough, basis = np.linalg.eigh(d @ np.linalg.solve(r, d.T))
+        rough = np.maximum(rough, 0)
+        coef = basis.T @ y
+        best, fitted = np.full(x.shape[1], np.inf), y.copy()
+        for penalty in np.logspace(-9, 3, 73):
+            keep = 1 / (1 + penalty * rough)
+            leverage = (basis ** 2 * keep).sum(1)
+            if leverage.max() > 0.999:
+                continue
+            f = basis @ (keep[:, None] * coef)
+            error = (((y - f) / (1 - leverage)[:, None]) ** 2).mean(0)
+            better = error < best
+            best[better], fitted[:, better] = error[better], f[:, better]
+        curve = CubicSpline(u, fitted, bc_type="natural")
+        out[rows] = x[rows] - curve(np.clip(new, 0, 1)) + level
+    return out
+
+
+def _local_fdr(p):
+    """Local false discovery rate of p-values on the probit scale."""
+    from scipy.stats import gaussian_kde, norm
+    pi0 = min(1, (p >= 0.8).mean() / 0.2)
+    z = norm.ppf(np.clip(p, 1e-8, 1 - 1e-8))
+    sd = z.std(ddof=1)
+    spread = min(sd, np.subtract(*np.percentile(z, [75, 25])) / 1.34) or sd
+    width = 1.5 * 0.9 * spread * len(z) ** -0.2
+    grid = np.linspace(z.min() - 3 * width, z.max() + 3 * width, 512)
+    density = np.interp(z, grid, gaussian_kde(z, width / sd)(grid))
+    fdr = np.minimum(1, pi0 * norm.pdf(z) / density)
+    rank = np.argsort(p, kind="stable")
+    out = np.empty_like(fdr)
+    out[rank] = np.maximum.accumulate(fdr[rank])
+    return out
+
+
+def _sva(x, model, *, permutations=20, rounds=5, seed=0):
+    """Iteratively reweighted surrogate variable analysis, after sva::sva.
+
+    Returns the data without the hidden factors, and the number of factors.
+    """
+    from scipy.stats import f as f_dist
+    n = len(x)
+    hat = model @ np.linalg.pinv(model)
+    resid = x - hat @ x
+    size = min(x.shape) - int(np.ceil(np.trace(hat) - 1e-8))
+    if size < 2:
+        raise ValueError("'sva' has too few samples for this many protected covariates.")
+
+    def share(m):
+        s = np.linalg.svd(m, compute_uv=False)[:size] ** 2
+        return s / s.sum()
+
+    rng = np.random.default_rng(seed)
+    seen = share(resid)
+    higher = np.zeros(size)
+    for _ in range(permutations):
+        null = rng.permuted(resid, axis=0)
+        higher += share(null - hat @ null) >= seen
+    k = int((np.maximum.accumulate(higher / permutations) <= 0.1).sum())
+    if k == 0:
+        return x.copy(), 0
+    if n - model.shape[1] - k < 1:
+        raise ValueError("'sva' found too many hidden factors for this number of samples.")
+
+    def test(full, null):
+        rss = [((x - m @ (np.linalg.pinv(m) @ x)) ** 2).sum(0) for m in (full, null)]
+        df = full.shape[1] - null.shape[1], n - full.shape[1]
+        return f_dist.sf((rss[1] - rss[0]) / df[0] / np.maximum(rss[0] / df[1], 1e-300), *df)
+
+    flat = np.ones((n, 1))
+    factors = np.linalg.svd(resid, full_matrices=False)[0][:, :k]
+    for _ in range(rounds):
+        biology = 1 - _local_fdr(test(np.hstack((model, factors)), np.hstack((flat, factors))))
+        hidden = 1 - _local_fdr(test(np.hstack((flat, factors)), flat))
+        weighted = x * (hidden * (1 - biology))
+        factors = np.linalg.svd(weighted - weighted.mean(0), full_matrices=False)[0][:, :k]
+    beta = np.linalg.pinv(np.hstack((model, factors))) @ x
+    return x - factors @ beta[model.shape[1]:], k
+
+
 def shrunken_offsets(data, batch, protected=None):
     """Batch offsets shrunk towards zero, feature by feature (experimental).
 
@@ -173,7 +282,9 @@ CORRECT_METHODS = {
     "zscore": "Per-batch mean and variance alignment",
     "quantile": "Quantile normalisation across samples",
     "qc_drift": "QC-based local-linear run-order drift correction",
-    "serrf": "QC-based random-forest correction, reimplemented from the SERRF publication",
+    "qc_spline": "QC-based smoothing-spline run-order correction",
+    "serrf": "QC-based random-forest correction after SERRF",
+    "sva": "Remove estimated hidden factors (surrogate variable analysis)",
     "ruvg": "Remove factors estimated from control features",
     "shrink": "Experimental: linear-model offsets shrunk towards zero",
 }
@@ -263,7 +374,17 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
             raise ValueError(f"'serrf' needs the columns '{reference}' and '{order}'.")
         y = _serrf(x, codes, obs[reference].astype(bool).to_numpy(), obs[order].to_numpy(float), jobs=jobs)
         notes.append("QC samples were corrected out of sample, so their precision is not overstated.")
-        notes.append("Experimental: this SERRF reimplementation is less precise than the original web tool on its example data.")
+    elif method == "qc_spline":
+        if {reference, order} - set(obs):
+            raise ValueError(f"'qc_spline' needs the columns '{reference}' and '{order}'.")
+        y = _qc_spline(x, codes, obs[reference].astype(bool).to_numpy(), obs[order].to_numpy(float))
+        notes.append("The curves were fitted to the QC samples, so QC precision looks better than it is.")
+    elif method == "sva":
+        if cov is None:
+            raise ValueError("'sva' needs protected covariates, so that biology is not mistaken for a hidden factor.")
+        y, found = _sva(x, np.column_stack((np.ones(len(x)), _encode(cov))))
+        notes.append(f"Removed {found} estimated hidden factor{'s' * (found != 1)}." if found else
+                     "No hidden factors were found, so the data are unchanged.")
     elif method == "center_mean":
         y = _center(x, codes, "mean")
     elif method == "center_median":
