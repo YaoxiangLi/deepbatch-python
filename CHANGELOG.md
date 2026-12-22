@@ -28,6 +28,7 @@
 - `combat` can adjust to a reference batch, correct shifts only and use nonparametric priors. New: `recombat` for
   covariates that overlap with each other or with batch, and `longcombat` for repeated samples of the same subjects.
 - `cytonorm` for cytometry and `batch_balanced_neighbors` (BBKNN) for single cells.
+- `cycombine`, a native version checked against cyCombine, and a `cytometry` preset with the inverse hyperbolic sine.
 - `integrate(method="scvi")`, `read_10x_h5`, and `merge_peaks` for scATAC runs with different peaks.
 - `auto` now uses ComBat, which had the lowest error of the established methods in a benchmark whose rules were
   fixed beforehand. It warns when batch shifts are no larger than their own error.

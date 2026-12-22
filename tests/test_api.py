@@ -36,7 +36,7 @@ class ApiTests(unittest.TestCase):
     def test_corrections_reduce_error_and_keep_shape(self):
         clean = self.sim.clean.matrix
         base = ((self.x - clean) ** 2).to_numpy().mean()
-        skip = {"ruvg", "quantile", "none", "serrf", "neuroharmonize", "cytonorm"}  # The last three have their own tests.
+        skip = {"ruvg", "quantile", "none", "serrf", "neuroharmonize", "cytonorm", "cycombine"}  # The last four have their own tests.
         for m in set(CORRECT_METHODS) - skip:
             obs = self.obs
             if m in ("waveica", "qc_rfsc"):

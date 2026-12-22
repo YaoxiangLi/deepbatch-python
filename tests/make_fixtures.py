@@ -62,7 +62,8 @@ inten = inten.mask(r.random((n, p)) < np.linspace(0, 0.35, p), 0)
 beta = pd.DataFrame(np.round(r.beta(0.6, 0.6, (n, p)), 5), index=rows, columns=cols)
 meta.to_csv(out / "prep_obs.csv")
 for name, frame, kinds in (("counts", counts, ("rnaseq", "scrna", "scatac", "microbiome")),
-                           ("intensity", inten, ("proteomics", "metabolomics")), ("beta", beta, ("methylation",))):
+                           ("intensity", inten, ("proteomics", "metabolomics", "cytometry")),
+                           ("beta", beta, ("methylation",))):
     frame.to_csv(out / f"prep_{name}.csv")
     for kind in kinds:
         q = db.prepare(frame, meta, kind, components=5)
@@ -136,3 +137,10 @@ for method, protected, runs in (("combat", COVARIATES, settings), ("longcombat",
                                 ("recombat", OVERLAP, {**settings, "penalty": dict(penalty=.5)})):
     pd.concat({k: db.correct(x, obs, method=method, protected=protected, **v).matrix for k, v in runs.items()},
               names=["setting", "sample"]).round(8).to_csv(out / f"settings_{method}.csv")
+
+# Invented cells in awkward clusters, with the values that cyCombine 0.3.0 gave for them.
+file = Path(__file__).parent / "data" / "cycombine.csv"
+(out / file.name).write_text(file.read_text())
+cells = pd.read_csv(file, index_col=0)
+db.correct(cells.filter(regex="^m"), cells, method="cycombine", protected=["group", "age"],
+           clusters="cluster").matrix.to_csv(out / "correct_cycombine.csv")

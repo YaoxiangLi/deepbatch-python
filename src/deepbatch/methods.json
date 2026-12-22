@@ -1612,15 +1612,15 @@
    "batch"
   ],
   "python": {
-   "status": "absent",
+   "status": "native",
    "package": null
   },
   "r": {
-   "status": "absent",
-   "package": null
+   "status": "native",
+   "package": "kohonen"
   },
-  "licence": "",
-  "note": "Not in PyPI, CRAN or Bioconductor; needs a native version or a user-installed copy.",
+  "licence": "MIT",
+  "note": "Runs ComBat inside clusters of similar cells. Samples are cells, on the scale of the cytometry preset. Reliable cell types given as `clusters` work better than the self-organising map used otherwise. With the same clusters the values equal those of the cyCombine R package. The 'rank' scaling suits batches from different instruments.",
   "cite": "Pedersen et al. 2022, Nature Communications",
   "doi": "10.1038/s41467-022-29383-5",
   "use_when": "Suits cytometry data without a shared control sample, also across technologies.",

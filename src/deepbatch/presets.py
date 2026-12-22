@@ -16,6 +16,7 @@ PRESETS = {
     "methylation": "Methylation beta values",
     "microarray": "Microarray intensities, raw or already log2",
     "microbiome": "Taxon counts",
+    "cytometry": "Mass or flow cytometry intensities, one row per cell",
     "generic": "Any numeric table already on an analysis scale",
 }
 
@@ -79,7 +80,7 @@ def _variable(raw, groups, count):
 
 
 def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", normalize=None, min_cpm=1.0,
-            variable_features=2000, components=30):
+            variable_features=2000, components=30, cofactor=5):
     """Turn raw measurements into a matrix ready for detect() and correct().
 
     data_type: a key of PRESETS.
@@ -88,6 +89,9 @@ def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", no
     impute: intensity data only. 'feature_min' fills with half of the smallest
       observed intensity, 'knn' averages the most similar samples, 'none' keeps
       complete features only. Imputed cells are recorded in `missing`.
+    cofactor: cytometry only. Values well below it stay on a linear scale, larger
+      ones on a log scale. 5 suits mass cytometry, about 150 flow cytometry and
+      about 6,000 spectral flow cytometry.
     """
     if data_type not in PRESETS:
         raise ValueError(f"Unknown data type '{data_type}'. Choose from: {', '.join(PRESETS)}.")
@@ -204,6 +208,17 @@ def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", no
         y = np.log(x + 0.5)
         x = y.sub(y.mean(axis=1), axis=0)
         steps.append("Centred log-ratio with a pseudocount of 0.5.")
+    elif data_type == "cytometry":
+        if not 0 < cofactor < np.inf:
+            raise ValueError("`cofactor` must be a positive number.")
+        largest = values.max()
+        if largest < 20:
+            raise ValueError(f"The largest value is {largest:.3g}, so the values seem to be transformed already. "
+                             "Use the preset 'generic' for them.")
+        x = np.arcsinh(x / cofactor)
+        steps.append(f"Inverse hyperbolic sine with cofactor {cofactor:g}.")
+        if largest > 1e5 and cofactor < 50:
+            steps.append("Warning: values this large suggest flow cytometry, where a cofactor of about 150 is usual.")
     else:
         steps.append("Values used as supplied.")
     x = _filter(x, (x.var() > 0).to_numpy(), steps, "Not constant")
