@@ -17,6 +17,21 @@ def _module(name, extra):
         raise ImportError(f"Install the optional dependency first: pip install 'deepbatch[{extra}]'.") from exc
 
 
+def batch_balanced_neighbors(data, obs, *, batch="batch", neighbors=3):
+    """Neighbour graph in which every cell is linked to its nearest cells in each batch (BBKNN).
+
+    data: an embedding such as Prepared.embedding. Returns a sparse cells-by-cells
+    matrix of connection strengths for clustering or UMAP. The embedding itself
+    is not corrected.
+    """
+    x = _matrix(data)
+    b = _labels(obs[batch], data.index).astype(str)
+    if b.nunique() < 2 or b.value_counts().min() < neighbors:
+        raise ValueError("Supply at least two batches, each with at least as many cells as neighbours.")
+    run = _module("bbknn", "neighbors").matrix.bbknn
+    return run(x, b.to_numpy(), neighbors_within_batch=neighbors, n_pcs=x.shape[1], computation="cKDTree")[1]
+
+
 def correct_counts(counts, obs, *, method="combat_seq", batch="batch", protected=()):
     """Batch-adjust raw counts with ComBat-seq (InMoose). Returns integer counts."""
     if method != "combat_seq":

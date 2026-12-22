@@ -36,7 +36,7 @@ class ApiTests(unittest.TestCase):
     def test_corrections_reduce_error_and_keep_shape(self):
         clean = self.sim.clean.matrix
         base = ((self.x - clean) ** 2).to_numpy().mean()
-        skip = {"ruvg", "quantile", "none", "serrf", "neuroharmonize"}  # The last two have their own tests.
+        skip = {"ruvg", "quantile", "none", "serrf", "neuroharmonize", "cytonorm"}  # The last three have their own tests.
         for m in set(CORRECT_METHODS) - skip:
             obs = self.obs
             if m in ("waveica", "qc_rfsc"):
@@ -67,6 +67,32 @@ class ApiTests(unittest.TestCase):
                         db.batch_classifier(x, obs.batch).balanced_accuracy)
         with self.assertRaisesRegex(ValueError, "use 'combat'"):
             db.correct(x, obs, method="neuroharmonize", protected="group")
+
+    @unittest.skipUnless(importlib.util.find_spec("cytonormpy"), "cytonormpy not installed")
+    def test_cytonorm_aligns_batches_within_cell_types(self):
+        r = np.random.default_rng(2)
+        n = 3000
+        kind, batch, ref = r.integers(0, 3, n), np.repeat(["a", "b"], n // 2), np.tile([True, False], n // 2)
+        clean = r.normal(0, 0.4, (n, 5)) + r.normal(3, 1.5, (3, 5))[kind]
+        x = pd.DataFrame(clean + (batch == "b")[:, None] * r.normal(0, 0.4, 5), index=[f"c{i}" for i in range(n)])
+        obs = pd.DataFrame({"batch": batch, "reference": ref}, index=x.index)
+        y = db.correct(x, obs, method="cytonorm").matrix
+        def gap(d):
+            return (d[batch == "a"].groupby(kind[batch == "a"]).mean() -
+                    d[batch == "b"].groupby(kind[batch == "b"]).mean()).abs().to_numpy().mean()
+        self.assertLess(gap(y), 0.4 * gap(x))
+        self.assertGreater(np.corrcoef(y.to_numpy().ravel(), clean.ravel())[0, 1], 0.97)
+        with self.assertRaisesRegex(ValueError, "reference cells"):
+            db.correct(x[:60], obs[:60].assign(batch=batch[[0, -1]].repeat(30)), method="cytonorm")
+
+    @unittest.skipUnless(importlib.util.find_spec("bbknn"), "bbknn not installed")
+    def test_batch_balanced_neighbors_link_batches(self):
+        r = np.random.default_rng(3)
+        obs = pd.DataFrame({"batch": np.repeat(["a", "b"], 60)}, index=[f"c{i}" for i in range(120)])
+        z = pd.DataFrame(r.normal(size=(120, 5)) + 50 * (obs.batch == "b").to_numpy()[:, None], index=obs.index)
+        g = db.batch_balanced_neighbors(z, obs)
+        self.assertEqual(g.shape, (120, 120))
+        self.assertGreater(g[:60, 60:].nnz, 0)
 
     def test_run_order_jumps_classifier_and_replicates(self):
         r = np.random.default_rng(0)
@@ -129,7 +155,7 @@ class ApiTests(unittest.TestCase):
         t = db.list_methods()
         self.assertTrue(t.id.is_unique)
         native = set(t[(t.task == "correct") & (t.python == "native")].id)
-        self.assertEqual(native | {"neuroharmonize"}, set(CORRECT_METHODS))
+        self.assertEqual(native | {"neuroharmonize", "cytonorm"}, set(CORRECT_METHODS))
         native = set(t[(t.task == "detect") & (t.python == "native")].id)
         self.assertEqual(native, set(DETECT_ALL) | {"qc_metrics"})
         self.assertNotIn("qc_drift", set(db.list_methods("correct", have=["batch"]).id))

@@ -399,6 +399,45 @@ def _neuroharmonize(x, batch, cov):
         return np.asarray(harmonizationLearn(x.copy(), table, smooth_terms=smooth)[1])
 
 
+def _cytonorm(x, batch, ref, *, clusters=10):
+    """CytoNorm on cells by transformed markers, by cytonormpy."""
+    counts = batch[ref].value_counts().reindex(batch.unique(), fill_value=0)
+    if counts.min() < 100:
+        raise ValueError("'cytonorm' needs at least 100 reference cells in every batch.")
+    try:
+        import anndata
+        import cytonormpy
+        from sklearn.cluster import KMeans
+    except ImportError as exc:
+        raise ImportError("Install the optional dependency first: pip install 'deepbatch[cytometry]'.") from exc
+    names = [f"m{i}" for i in range(x.shape[1])]
+    b = batch.astype(str).to_numpy()
+    # CytoNorm skips clusters with under 50 reference cells in a batch and leaves them as they are.
+    for k in range(clusters, 1, -1):
+        cells = KMeans(n_clusters=k, random_state=0, n_init=10).fit_predict(x[ref])
+        if pd.crosstab(cells, b[ref]).to_numpy().min() >= 50:
+            break
+    else:
+        raise ValueError("'cytonorm' found no clusters that hold reference cells from every batch. The batch shift is "
+                         "larger than the differences between cell types; remove it with 'limma' or 'ratio' first.")
+    obs = pd.DataFrame({"batch": b, "reference": np.where(ref, "ref", "other"),
+                        "file_name": [f"{v}_{'ref' if r else 'cells'}" for v, r in zip(b, ref)]},
+                       index=[str(i) for i in range(len(x))])
+    table = anndata.AnnData(obs=obs, var=pd.DataFrame(index=names), layers={"compensated": x.copy()})
+    with contextlib.redirect_stdout(io.StringIO()):
+        c = cytonormpy.CytoNorm()
+        c.run_anndata_setup(table, channels=names)
+        c.add_clusterer(cytonormpy.KMeans(n_clusters=k, random_state=0, n_init=10))
+        c.run_clustering(test_cluster_cv=False)
+        c.calculate_quantiles()
+        c.calculate_splines(goal="batch_mean")
+        for files in (~ref, ref):
+            f = obs[files].drop_duplicates("file_name")
+            if len(f):
+                c.normalize_data(file_names=list(f.file_name), batches=list(f.batch), n_jobs=1)
+    return np.asarray(table.layers["cyto_normalized"], float), k
+
+
 def _hidden_count(resid, model, permutations, rng):
     """Number of residual factors stronger than in permuted data (Buja and Eyuboglu)."""
     hat = model @ np.linalg.pinv(model)
@@ -543,6 +582,7 @@ CORRECT_METHODS = {
     "limma": "Linear-model batch offsets with protected covariates (limma removeBatchEffect)",
     "combat": "Empirical Bayes location and scale (ComBat)",
     "neuroharmonize": "ComBat with smooth effects of numeric covariates such as age (neuroHarmonize)",
+    "cytonorm": "Cytometry: align marker quantiles within cell clusters, using shared reference samples (CytoNorm)",
     "ratio": "Offsets from a shared reference material in every batch",
     "center_mean": "Per-batch mean centring",
     "center_median": "Per-batch median centring",
@@ -640,6 +680,11 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
             data, meta).to_numpy()
     elif method == "neuroharmonize":
         y = _neuroharmonize(x, b, cov)
+    elif method == "cytonorm":
+        if reference not in obs:
+            raise ValueError(f"'cytonorm' needs a Boolean '{reference}' column marking cells of the shared reference.")
+        y, found = _cytonorm(x, b, obs[reference].astype(bool).to_numpy())
+        notes.append(f"Markers were aligned within {found} cell clusters.")
     elif method == "serrf":
         if {reference, order} - set(obs):
             raise ValueError(f"'serrf' needs the columns '{reference}' and '{order}'.")

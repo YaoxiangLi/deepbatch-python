@@ -1053,7 +1053,7 @@
    "batch"
   ],
   "python": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "bbknn"
   },
   "r": {
@@ -1061,7 +1061,7 @@
    "package": null
   },
   "licence": "MIT",
-  "note": ""
+  "note": "Returns a neighbour graph, not corrected values: batch_balanced_neighbors()."
  },
  {
   "id": "scanorama",
@@ -1163,7 +1163,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "Signac"
   },
   "licence": "MIT",
@@ -1191,27 +1191,6 @@
   "note": ""
  },
  {
-  "id": "funnorm",
-  "title": "Functional normalisation",
-  "task": "correct",
-  "data": [
-   "methylation"
-  ],
-  "needs": [
-   "controls"
-  ],
-  "python": {
-   "status": "planned",
-   "package": null
-  },
-  "r": {
-   "status": "planned",
-   "package": "minfi"
-  },
-  "licence": "Artistic-2.0",
-  "note": ""
- },
- {
   "id": "beclear",
   "title": "BEclear",
   "task": "correct",
@@ -1226,7 +1205,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "BEclear"
   },
   "licence": "GPL-3",
@@ -1247,7 +1226,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "MMUPHin"
   },
   "licence": "MIT",
@@ -1268,7 +1247,7 @@
    "package": null
   },
   "r": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "PLSDAbatch"
   },
   "licence": "GPL-3",
@@ -1328,7 +1307,7 @@
    "reference"
   ],
   "python": {
-   "status": "planned",
+   "status": "wrapper",
    "package": "cytonormpy"
   },
   "r": {
