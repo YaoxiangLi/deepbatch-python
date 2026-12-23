@@ -1,5 +1,6 @@
 """Count-level correction and single-cell integration through the original packages."""
 import contextlib
+import io
 import logging
 import math
 import random
@@ -7,6 +8,7 @@ import warnings
 
 import numpy as np
 import pandas as pd
+from scipy import sparse
 
 from ._table import COUNT_METHODS, INTEGRATION_METHODS, Study
 from .design import _encode, check_design
@@ -164,14 +166,70 @@ def _run_scanvi(s, cell_type=None, unlabeled="unknown", epochs=None, label_epoch
     return _train_scvi(s, epochs, kind, unlabeled, label_epochs)
 
 
+def _liger(cells, components, lam, seed):
+    """Runs pyliger on one AnnData per batch, without its printed output and with NumPy's random state put back."""
+    state = np.random.get_state()
+    try:
+        with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            warnings.simplefilter("ignore")
+            pyliger = _module("pyliger", "liger")
+            out = pyliger.create_liger(cells)
+            pyliger.normalize(out)
+            pyliger.select_genes(out)
+            if len(out.var_genes) < 2:
+                raise ValueError("LIGER found no genes that vary more than chance between cells.")
+            pyliger.scale_not_center(out)
+            k = min(components, len(out.var_genes) - 1, min(a.n_obs for a in out.adata_list) - 1)
+            pyliger.optimize_ALS(out, k=k, value_lambda=lam, rand_seed=seed)
+            pyliger.quantile_norm(out, rand_seed=seed)
+    finally:
+        np.random.set_state(state)
+    return [(a.obsm["H"], a.obsm["H_norm"]) for a in out.adata_list]
+
+
+@INTEGRATION_METHODS.add("liger", "Integrative nonnegative matrix factorisation of raw counts (LIGER, pyliger)")
+def _run_liger(s, lam=5.0):
+    if (s.x < 0).any() or (s.x != np.floor(s.x)).any():
+        raise ValueError("LIGER needs raw counts. prepare() returns log-normalised values; pass the counts you gave "
+                         "to it.")
+    names = s.batch.unique()
+    parts = [np.flatnonzero(s.codes == i) for i in range(len(names))]
+    sizes = np.array([len(p) for p in parts])
+    if sizes.min() < 20:  # the alignment looks for 20 neighbours inside each batch
+        raise ValueError("LIGER needs at least 20 cells in every batch.")
+    if not s.x.any(axis=1).all():
+        raise ValueError("Some cells have no counts; remove them first.")
+    anndata = _module("anndata", "liger")
+    genes = pd.DataFrame(index=pd.Index(s.data.columns.astype(str), name="gene"))
+    cells = [anndata.AnnData(sparse.csr_matrix(s.x[p]), obs=pd.DataFrame(index=pd.Index(p.astype(str), name="cell")),
+                             var=genes.copy(), uns={"sample_name": b}) for b, p in zip(names, parts)]
+    # pyliger subtracts one from its seed, and NumPy refuses a negative one.
+    fits = _liger(cells, s.components, lam, s.seed + 1)
+    z = np.empty((len(s.x), fits[0][1].shape[1]))
+    for p, (_, aligned) in zip(parts, fits):
+        z[p] = aligned
+    if sizes.min() < 200:
+        s.notes.append(f"Fewer than 200 cells in {', '.join(names[sizes < 200])}. LIGER may mix up cell types there, "
+                       "because it needs about 20 cells of each type in every batch.")
+    # Batches are aligned to the largest one. Groups of fewer than 20 cells are skipped, and pyliger does not say so.
+    skipped = [b for i, b in enumerate(names) if i != sizes.argmax() and np.array_equal(*fits[i])]
+    if skipped:
+        s.notes.append(f"LIGER could not align {', '.join(skipped)} with the largest batch: no group of similar cells "
+                       "has 20 cells in both. Use fewer components.")
+    return z
+
+
 def integrate(data, obs, *, method="harmony", batch="batch", components=30, seed=0, **options):
     """Integrate cells across batches and return a corrected embedding.
 
     data: for Harmony an embedding such as Prepared.embedding; for Scanorama a
-    cells-by-genes log-expression matrix; for scVI and scANVI raw counts. Use the
+    cells-by-genes log-expression matrix; for scVI, scANVI and LIGER raw counts. Use the
     result for clustering and visualisation; it is not a corrected expression matrix.
     options: settings of the method, such as theta (mixing strength) for Harmony
     or epochs (training length) for scVI. None keeps the method's own default.
+    'liger' takes lam: higher values penalise what is specific to one batch more. It aligns every batch to the
+    largest one and suits batches of 200 cells or more.
     'scanvi' first trains scVI for `epochs`, then for `label_epochs` with the known
     cell types in the obs column `cell_type`. Cells marked `unlabeled`, or with a
     missing value there, are placed by their expression alone. The embedding is
@@ -187,6 +245,8 @@ def integrate(data, obs, *, method="harmony", batch="batch", components=30, seed
         raise ValueError("At least two observed batches are required.")
     s = Study(data, obs.loc[data.index], b, components=components, seed=seed)
     z = INTEGRATION_METHODS.call(method, s, options)
+    for note in s.notes:
+        warnings.warn(note, stacklevel=2)
     if not isinstance(z, pd.DataFrame):
         z = pd.DataFrame(z, columns=[f"{method}{i + 1}" for i in range(z.shape[1])])
     out = z.set_axis(data.index)

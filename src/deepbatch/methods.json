@@ -1259,15 +1259,15 @@
    "batch"
   ],
   "python": {
-   "status": "absent",
+   "status": "wrapper",
    "package": "pyliger"
   },
   "r": {
-   "status": "absent",
+   "status": "wrapper",
    "package": "rliger"
   },
   "licence": "GPL-3",
-  "note": "The R package needs the system library GMP to install.",
+  "note": "For raw counts; returns an embedding. Select align = \"centroidAlign\" in R when a batch has fewer than 200 cells. rliger and pyliger use the same model but give different numbers. rliger needs the system library GMP to install.",
   "cite": "Welch et al. 2019, Cell",
   "doi": "10.1016/j.cell.2019.05.006",
   "use_when": "Suits single cells when both shared and batch-specific features matter, including scATAC data.",

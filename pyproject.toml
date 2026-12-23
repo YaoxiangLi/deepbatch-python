@@ -26,6 +26,7 @@ maps = ["umap-learn>=0.5.6", "scikit-learn>=1.3"]
 scvi = ["scvi-tools>=1.3", "anndata"]
 h5 = ["h5py>=3.8"]
 excel = ["openpyxl>=3.1"]
+liger = ["pyliger>=0.2.4", "anndata", "setuptools<81"]  # louvain, used by pyliger, needs pkg_resources.
 singlecell = ["harmonypy>=2.0", "scanorama>=1.7.4", "anndata"]
 scib = ["scib-metrics>=0.6.2,<0.7", "umap-learn==0.5.9.post2"]
 
