@@ -65,6 +65,55 @@ def plot_pvca(before, obs, batch, protected=(), after=None, **options):
     return fig
 
 
+def plot_layout(plan, by=None, *, columns=12):
+    """Where every sample sits: one panel per batch, filled row by row in run order. Q marks QC samples.
+
+    plan: table from `plan_batches`. by: column to colour, for example the group. columns: positions in one row.
+    """
+    by = by or next((c for c in plan if c not in ("batch", "position", "order", "reference")), None)
+    lost = {by, "batch", "position"} - set(plan)
+    if lost:
+        raise ValueError(f"Columns not found in the plan: {', '.join(map(str, sorted(lost, key=str)))}.")
+    qc = plan["reference"].to_numpy(bool) if "reference" in plan else np.zeros(len(plan), bool)
+    levels, values = _levels(plan.batch), plan[by]
+    number = pd.api.types.is_numeric_dtype(values) and not pd.api.types.is_bool_dtype(values) and values.nunique() > 8
+    groups = _levels(values[~qc])
+    if not number and len(groups) > len(COLORS):
+        raise ValueError(f"'{by}' has more than {len(COLORS)} values. Colour by a column with fewer.")
+    rows = int(np.ceil(plan.position.max() / columns))
+    across = min(len(levels), 3 if columns <= 12 else 2)
+    down = int(np.ceil(len(levels) / across))
+    cell = min(0.3, 11 / across / columns)
+    fig, axes = _figure(across * (columns * cell + 0.45) + (0.9 if number else 0), down * (rows * cell + 0.5) + 0.65,
+                        ncols=across, nrows=down)
+    if number:
+        import matplotlib as mpl
+        scale = mpl.cm.ScalarMappable(mpl.colors.Normalize(values.min(), values.max()),
+                                      mpl.colors.LinearSegmentedColormap.from_list("", BLUES[1:]))
+    for ax, name in zip(axes.flat, levels):
+        here = np.asarray(plan.batch == name)
+        y, x = np.divmod(plan.position.to_numpy(int)[here] - 1, columns)
+        colour = [GRID if q else scale.to_rgba(v) if number else COLORS[groups.index(v)]
+                  for v, q in zip(values[here], qc[here])]
+        ax.scatter(x, y, s=(cell * 72 * 0.8) ** 2, c=colour, linewidth=0, marker="s")
+        for a, b in zip(x[qc[here]], y[qc[here]]):
+            ax.text(a, b, "Q", ha="center", va="center_baseline", fontsize=min(8, cell * 27), color=INK)
+        ax.set(xlim=(-0.6, columns - 0.4), ylim=(rows - 0.4, -0.6), aspect="equal", xticks=[],
+               yticks=range(rows), yticklabels=[i * columns + 1 for i in range(rows)])
+        ax.grid(visible=False)
+        ax.spines[:].set_visible(False)
+        _title(ax, str(name))
+    for ax in axes.flat[len(levels):]:
+        ax.set_visible(False)
+    if number:
+        fig.colorbar(scale, ax=axes, shrink=0.8, label=by)
+    else:
+        for g in groups:
+            axes[0, 0].scatter([], [], s=40, color=COLORS[groups.index(g)], linewidth=0, marker="s", label=str(g))
+        _legend(fig, axes[0, 0], by)
+    return fig
+
+
 def plot_violin(before, labels, after=None, *, title="batch"):
     """Shape of all values in each batch, with the median and the middle half marked."""
     sets, levels = _sets(before, after), _levels(labels.loc[before.index])

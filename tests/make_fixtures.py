@@ -253,3 +253,12 @@ obs.to_csv(out / "shifted_obs.csv")
 db.pvca(x, obs, protected="group").to_csv(out / "shifted_pvca.csv")
 db.missing_by_batch(raw, obs, protected="group", permutations=9).features.to_csv(out / "gaps_features.csv")
 db.outlier_samples(raw, obs, protected="group").to_csv(out / "gaps_unusual.csv")
+
+# Study design.
+r = np.random.default_rng(3)
+obs = pd.DataFrame({"batch": r.choice(["b1", "b2", "b3"], 30), "group": r.choice(["x", "y", "z"], 30),
+                    "age": r.normal(50, 9, 30).round(1)})
+obs.to_csv(out / "plan_obs.csv")
+db.design_efficiency(obs, protected="age").to_csv(out / "plan_efficiency.csv")
+db.design_efficiency(obs, group="age").to_csv(out / "plan_slope.csv")
+db.group_power(obs, [0.5, 1], 0.8, protected="age").to_csv(out / "plan_power.csv", index=False)

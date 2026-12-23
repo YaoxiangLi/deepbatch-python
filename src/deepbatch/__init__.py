@@ -55,3 +55,7 @@ from ._detection_more import (MissingTest, anosim_test, count_batch_tests, missi
                               pvca)
 
 __all__ += ["MissingTest", "anosim_test", "count_batch_tests", "missing_by_batch", "mmd_test", "outlier_samples", "pvca"]
+
+from .planning import design_efficiency, group_power, plan_batches
+
+__all__ += ["design_efficiency", "group_power", "plan_batches"]
