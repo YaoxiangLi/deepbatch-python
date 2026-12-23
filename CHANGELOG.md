@@ -16,6 +16,7 @@
   The report uses those that fit the data.
 - `ruv3` (RUV-III) learns what to remove from samples that were measured again in other batches, and `ruvseq` now runs in
   Python with the same counts as RUVSeq.
+- A `deepbatch` command: `report`, `detect`, `correct` and `methods`.
 - Study planning: `plan_batches`, `design_efficiency`, `group_power` and `plot_layout`.
 - Detection: ANOSIM, MMD and native PVCA in `detect`; `missing_by_batch`, `outlier_samples`, `count_batch_tests` and `plot_pvca`. Reports name
   unusual samples and say when values are missing more often in some batches.

@@ -32,6 +32,9 @@ liger = ["pyliger>=0.2.4", "anndata", "setuptools<81"]  # louvain, used by pylig
 singlecell = ["harmonypy>=2.0", "scanorama>=1.7.4", "anndata"]
 scib = ["scib-metrics>=0.6.2,<0.7", "umap-learn==0.5.9.post2"]
 
+[project.scripts]
+deepbatch = "deepbatch.__main__:main"
+
 [tool.setuptools.package-data]
 deepbatch = ["evaluate.R", "*.json"]
 

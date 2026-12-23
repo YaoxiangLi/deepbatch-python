@@ -133,7 +133,7 @@ def fit_batch(data, batch, protected=None):
         raise ValueError("Design is rank deficient or nonfinite; check confounding and redundant covariates.")
     df = len(data) - design.shape[1]
     if df < 1:
-        raise ValueError("Insufficient residual degrees of freedom.")
+        raise ValueError("Insufficient residual degrees of freedom: too few samples for this many batches and groups.")
     y = y - y.mean(axis=0)
     y[:, np.ptp(data.to_numpy(dtype=float), axis=0) == 0] = 0
     scores = q.T @ y

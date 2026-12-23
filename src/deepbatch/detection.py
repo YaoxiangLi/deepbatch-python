@@ -56,7 +56,7 @@ def permutation_tests(data, batch, protected=None, *, permutations=999, seed=0):
         raise ValueError("No stratum contains two batches, so labels cannot be exchanged.")
     n, q = len(x), len(levels) - 1
     if n - len(blocks) - q < 1:
-        raise ValueError("Insufficient residual degrees of freedom.")
+        raise ValueError("Insufficient residual degrees of freedom: too few samples for this many batches and groups.")
     r = x.copy()
     for i in blocks:
         r[i] -= r[i].mean(0)
