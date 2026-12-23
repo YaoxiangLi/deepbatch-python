@@ -87,6 +87,10 @@
   "text": "Zhang Y, Parmigiani G, Johnson WE (2020). ComBat-seq: batch effect adjustment for RNA-seq count data. NAR Genomics and Bioinformatics 2(3), lqaa078. https://doi.org/10.1093/nargab/lqaa078",
   "bibtex": "@article{Zhang2020,\n  author = {Zhang, Yuqing and Parmigiani, Giovanni and Johnson, W Evan},\n  title = {{ComBat-seq: batch effect adjustment for RNA-seq count data}},\n  journal = {NAR Genomics and Bioinformatics},\n  year = {2020},\n  volume = {2},\n  number = {3},\n  pages = {lqaa078},\n  doi = {10.1093/nargab/lqaa078},\n  url = {https://doi.org/10.1093/nargab/lqaa078}\n}"
  },
+ "10.1093/nar/gkz433": {
+  "text": "Molania R, Gagnon-Bartsch JA, Dobrovic A, Speed TP (2019). A new normalization for Nanostring nCounter gene expression data. Nucleic Acids Research 47(12), 6073-6083. https://doi.org/10.1093/nar/gkz433",
+  "bibtex": "@article{Molania2019,\n  author = {Molania, Ramyar and Gagnon-Bartsch, Johann A and Dobrovic, Alexander and Speed, Terence P},\n  title = {{A new normalization for Nanostring nCounter gene expression data}},\n  journal = {Nucleic Acids Research},\n  year = {2019},\n  volume = {47},\n  number = {12},\n  pages = {6073--6083},\n  doi = {10.1093/nar/gkz433},\n  url = {https://doi.org/10.1093/nar/gkz433}\n}"
+ },
  "10.1186/s12859-016-1212-5": {
   "text": "Oytam Y, Sobhanmanesh F, Duesing K, Bowden JC, Osmond-McLeod M, Ross J (2016). Risk-conscious correction of batch effects: maximising information extraction from high-throughput genomic datasets. BMC Bioinformatics 17(1), 332. https://doi.org/10.1186/s12859-016-1212-5",
   "bibtex": "@article{Oytam2016,\n  author = {Oytam, Yalchin and Sobhanmanesh, Fariborz and Duesing, Konsta and Bowden, Joshua C. and Osmond-McLeod, Megan and Ross, Jason},\n  title = {{Risk-conscious correction of batch effects: maximising information extraction from high-throughput genomic datasets}},\n  journal = {BMC Bioinformatics},\n  year = {2016},\n  volume = {17},\n  number = {1},\n  pages = {332},\n  doi = {10.1186/s12859-016-1212-5},\n  url = {https://doi.org/10.1186/s12859-016-1212-5}\n}"

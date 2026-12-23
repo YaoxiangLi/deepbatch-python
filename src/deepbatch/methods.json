@@ -853,8 +853,33 @@
   "avoid_when": "Needs protected covariates, and removes real biology that was not declared."
  },
  {
+  "id": "ruv3",
+  "title": "RUV-III",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "replicates"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Uses all features as controls if none are named. Shared reference samples serve as replicates if no column is named.",
+  "cite": "Molania et al. 2019, Nucleic Acids Research",
+  "doi": "10.1093/nar/gkz433",
+  "use_when": "Suits studies in which the same samples were measured again in other batches, also when batch and biology overlap.",
+  "avoid_when": "Depends on replicates that link the batches and on the chosen number of factors, and weakens biology that the control features share."
+ },
+ {
   "id": "ruvseq",
-  "title": "RUVSeq (RUVg, RUVs, RUVr)",
+  "title": "RUVSeq (RUVg, RUVs)",
   "task": "correct",
   "data": [
    "rnaseq"
@@ -863,7 +888,7 @@
    "controls"
   ],
   "python": {
-   "status": "absent",
+   "status": "native",
    "package": null
   },
   "r": {

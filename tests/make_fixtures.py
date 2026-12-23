@@ -9,6 +9,7 @@ import pandas as pd
 import deepbatch as db
 from test_combat import COVARIATES, OVERLAP, repeated
 from test_microbiome import table as microbiome
+from test_ruv import study as replicated
 
 out = Path(sys.argv[1])
 d = db.simulate({"batches": 3, "confounding": 0.4, "features": 25, "subjects_per_batch": 16}, seed=8).observed
@@ -220,3 +221,14 @@ scores.to_csv(out / "bench.csv", index=False)
 low = ["error", "seconds"]
 ranks, scaled = db.rank_scores(scores, lower=low), bench._scaled(_long(scores), low)[1]
 ranks.set_axis([f"dataset {k}" for k in ranks], axis=1).join(scaled).to_csv(out / "bench_scores.csv")
+
+# The RUV family.
+x, _, obs = replicated()
+x = x.round(6)
+x.to_csv(out / "ruv_x.csv")
+obs.to_csv(out / "ruv_obs.csv")
+db.correct(x, obs, method="ruv3", replicates="person", controls=list(x)[30:]).matrix.to_csv(out / "ruv_ruv3.csv")
+db.correct(x, obs.assign(reference=obs.person == "p0"), method="ruv3", k=1).matrix.to_csv(out / "ruv_reference.csv")
+for name, column in (("g", None), ("s", "person")):
+    db.correct_counts((2 ** x).round(), obs, method="ruvseq", controls=list(x)[30:], replicates=column, k=2).to_csv(
+        out / f"ruv_counts_{name}.csv")

@@ -14,6 +14,8 @@
 - 15 more plots: UMAP, t-SNE and PCoA maps, scree, heatmap, dendrogram, missing values, mean and variance, MA,
   QQ, forest, single features, control chart, drift, RSD, replicate agreement, and batch removal against biology.
   The report uses those that fit the data.
+- `ruv3` (RUV-III) learns what to remove from samples that were measured again in other batches, and `ruvseq` now runs in
+  Python with the same counts as RUVSeq.
 - Violins, ridgelines, NMDS maps, a check of ComBat's priors, group differences before against after correction, an
   interactive map (`plot_interactive`) and `plots.save`, which writes figures in the sizes that journals ask for.
 - Figures for benchmarks: a table of dots (`plot_scoreboard`), ranks over datasets, scores with confidence intervals,

@@ -129,9 +129,10 @@ class AdviceTests(unittest.TestCase):
         self.assertEqual(ids(self.tied.assign(reference=self.refs)), ["ratio"])
         self.assertEqual(ids(self.obs.assign(reference=self.refs, order=order)),
                          ["combat", "limma", "waveica", "ratio", "qc_drift"])
-        self.assertEqual(ids(self.obs, "rnaseq", controls=["g"]), ["combat", "limma", "combat_seq", "ruvg"])
+        self.assertEqual(ids(self.obs, "rnaseq", controls=["g"]), ["combat", "limma", "combat_seq", "ruvseq", "ruvg"])
         with self.assertRaisesRegex(ValueError, "No method can separate them. Add bridging samples"):
             ids(self.tied)
+        self.assertEqual(ids(self.tied.assign(sample=[f"p{i % 20}" for i in range(24)])), ["ruv3"])
         with self.assertRaisesRegex(ValueError, "more than 30 in every batch"):
             ids(self.obs, "scrna")
         with self.assertRaisesRegex(ValueError, "Unknown data type 'dna'"):

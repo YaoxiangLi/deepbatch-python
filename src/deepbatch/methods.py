@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 # Each of these modules adds its methods to the table, in this order.
-from . import (_general, _combat, _wrapped, _qc, _factors, _shrinkage, _cytometry,  # noqa: F401
+from . import (_general, _combat, _wrapped, _qc, _factors, _ruv, _shrinkage, _cytometry,  # noqa: F401
                _microbiome)  # noqa: F401
 from ._shrinkage import worth_correcting
 from ._table import CORRECT_METHODS, Study
@@ -67,6 +67,11 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     for 'serrf'. `list_methods` shows them with their defaults. Those of 'combat'
     and 'recombat' are explained in `fit_correction`. 'longcombat' needs subject,
     the name of the column that tells which samples come from the same subject.
+    'ruv3' learns k unwanted factors from replicates, the name of a column whose
+    equal values mark replicates of one sample, measured in different batches.
+    Without it, the shared reference samples are the replicates. It also uses
+    controls, features that should not differ between groups; name them if you
+    can.
     Corrected values are for exploration, clustering and prediction. For
     differential testing, model batch directly on the original data.
     """

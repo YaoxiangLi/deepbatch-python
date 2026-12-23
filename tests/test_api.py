@@ -38,7 +38,7 @@ class ApiTests(unittest.TestCase):
         clean = self.sim.clean.matrix
         base = ((self.x - clean) ** 2).to_numpy().mean()
         skip = {"ruvg", "quantile", "none",  # Those below have their own tests.
-                "serrf", "neuroharmonize", "cytonorm", "cycombine", "percentile"}
+                "serrf", "neuroharmonize", "cytonorm", "cycombine", "percentile", "ruv3"}
         for m in set(CORRECT_METHODS) - skip:
             obs = self.obs
             if m in ("waveica", "qc_rfsc"):

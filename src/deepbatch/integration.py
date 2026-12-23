@@ -58,6 +58,9 @@ def correct_counts(counts, obs, *, method="combat_seq", batch="batch", protected
     the batch that the others are moved to (by default the largest), and
     quantiles, the number of levels fitted (fewer run faster). With protected
     covariates it can take minutes.
+    'ruvseq' estimates k unwanted factors from controls, genes that should not
+    differ between groups (RUVg), and also from replicates if that column of obs
+    is named: its equal values mark replicate samples (RUVs).
     """
     if method not in COUNT_METHODS:
         raise ValueError(f"Unknown count method. Choose from: {', '.join(COUNT_METHODS)}.")

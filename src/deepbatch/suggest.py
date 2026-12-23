@@ -94,6 +94,8 @@ def _bulk_rules(data, s):
                         "Batch and biology overlap completely, so only the shared reference can separate them."), (
             REPEATS + "less than without correction, but more than after ComBat."
             if s.separable and data == "metabolomics" else YU)
+    if s.bridged:
+        yield "ruv3", "Some samples were measured in more than one batch, and their differences show what to remove.", None
     if s.ordered and s.references >= 8 and s.others >= 3:
         yield "serrf", "Every batch has eight or more QC samples, enough to learn drift from related features.", (
             REPEATS + "in the one with enough QC samples, the least of all methods that learn from them.")
@@ -119,6 +121,7 @@ def _facts(obs, batch, protected, reference, order, sample, controls):
         runs=run.where(ref).groupby(b).nunique().min() if ordered else 0, whole=ordered and run.is_unique,
         protected=protected, numeric=numeric, curved=[p for p in numeric if obs[p].nunique() > 10],
         controls=controls is not None, repeats=sample in obs and obs[sample].dropna().duplicated().any(),
+        bridged=sample in obs and (b.groupby(obs[sample]).nunique() > 1).any(),
         everywhere=[] if met.all() else [str(v) for v in met.index[met]])
 
 
@@ -149,7 +152,7 @@ def _caution(data, m, s):
     return ""
 
 
-def _call(m, batch, protected, columns):
+def _call(m, batch, protected, columns, sample, repeats):
     """The call that runs a method. Arguments that keep their default are left out."""
     name = m["id"]
     function, given = (("correct_counts", "counts") if name in COUNT_METHODS else
@@ -161,6 +164,8 @@ def _call(m, batch, protected, columns):
     if protected and function != "integrate":
         out.append(f"protected={json.dumps(protected)}")
     out += [f"{c}={json.dumps(v)}" for c, v in columns.items() if c in m["needs"] and c != v]
+    if name == "ruv3" or name == "ruvseq" and repeats:
+        out.append(f"replicates={json.dumps(sample)}")
     if "controls" in m["needs"]:
         out.append("controls=controls")
     return f"{function}({', '.join(out)})"
@@ -202,7 +207,7 @@ def suggest_methods(obs, data_type, *, batch="batch", protected=(), reference="r
     elif s.separable:
         # Stops with the reason if the linear model behind these methods cannot be fitted.
         fit_batch(pd.DataFrame({"x": np.arange(len(obs))}, obs.index), obs[batch], cov)
-    elif not s.references:
+    elif not s.references and not s.bridged:
         raise ValueError(" ".join([CONFOUNDED, *hints]))
     known, rows, elsewhere = {m["id"]: m for m in _shipped("methods.json")}, [], []
     for name, reason, evidence in (_cell_rules if data_type in CELLS else _bulk_rules)(data_type, s):
@@ -214,7 +219,7 @@ def suggest_methods(obs, data_type, *, batch="batch", protected=(), reference="r
             continue
         rows.append((name, m["title"], reason, m["avoid_when"] + _caution(data_type, m, s),
                      evidence or f"The method's own paper, not our benchmark: {m['cite']}, https://doi.org/{m['doi']}",
-                     _call(m, batch, protected, {"reference": reference, "order": order}),
+                     _call(m, batch, protected, {"reference": reference, "order": order}, sample, s.repeats),
                      m["python"]["package"] or ""))
     if not rows:
         raise ValueError(" ".join([
