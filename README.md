@@ -8,7 +8,7 @@ Find and remove batch effects in any kind of omics data, look at them, and write
 - **Plan:** spread samples over batches before you measure, and see what a design can show.
 - **Read:** 18 file formats, from MaxQuant to 10x, and presets for ten kinds of data.
 
-There is a package of the same name for R, with the same methods. Tests hold both to the same numbers.
+There is an [R package](https://github.com/YaoxiangLi/deepbatch) of the same name, with the same methods. Tests hold both to the same numbers.
 
 ## Install
 
@@ -53,13 +53,13 @@ deepbatch report table.csv samples.csv --type proteomics --protect group -o repo
 
 ## Guides
 
-- [Which method should I use?](docs/choosing.md)
-- [All methods](docs/methods/README.md), one page each, with when to use them, when not to, and the paper
-- [Why ComBat is the default](docs/benchmark.md), and what our benchmark cannot tell
-- Tutorials on public data: [RNA-seq](docs/tutorials/rnaseq.md), [ATAC-seq](docs/tutorials/atac.md),
-  [metabolomics](docs/tutorials/metabolomics.md), [single-cell RNA](docs/tutorials/scrna.md) and
-  [single-cell ATAC](docs/tutorials/scatac.md)
-- [Estimates and benchmarks in detail](docs/diagnostics.md)
+- [Which method should I use?](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/choosing.md)
+- [All methods](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/methods/README.md), one page each, with when to use them, when not to, and the paper
+- [Why ComBat is the default](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/benchmark.md), and what our benchmark cannot tell
+- Tutorials on public data: [RNA-seq](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/rnaseq.md), [ATAC-seq](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/atac.md),
+  [metabolomics](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/metabolomics.md), [single-cell RNA](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/scrna.md) and
+  [single-cell ATAC](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/scatac.md)
+- [Estimates and benchmarks in detail](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/diagnostics.md)
 
 ## Good to know
 

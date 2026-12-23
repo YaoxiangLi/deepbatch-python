@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "deepbatch"
 version = "0.4.0"
-description = "Measure batch effects and their impact on biological contrasts across molecular assays"
+description = "Detect, correct and report batch effects in all kinds of omics data"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Artistic-2.0"
@@ -31,6 +31,11 @@ excel = ["openpyxl>=3.1"]
 liger = ["pyliger>=0.2.4", "anndata", "setuptools<81"]  # louvain, used by pyliger, needs pkg_resources.
 singlecell = ["harmonypy>=2.0", "scanorama>=1.7.4", "anndata"]
 scib = ["scib-metrics>=0.6.2,<0.7", "umap-learn==0.5.9.post2"]
+
+[project.urls]
+Source = "https://github.com/YaoxiangLi/deepbatch-python"
+Documentation = "https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/README.md"
+"R package" = "https://github.com/YaoxiangLi/deepbatch"
 
 [project.scripts]
 deepbatch = "deepbatch.__main__:main"

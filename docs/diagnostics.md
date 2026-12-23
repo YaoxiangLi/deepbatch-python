@@ -26,8 +26,6 @@ For user data, construct `Dataset(matrix, obs, scale, coverage=None)`. Use align
 
 Report simulation counterfactual RMSE alongside residual same-material disagreement and biological contrast error. On real data the contrast endpoint measures change from a held-out, within-batch contrast between the first two sorted material labels. Additive offsets preserve this contrast by construction. CellBench compares matched mixture and input mass. SERRF scores its 12 separate validation injections. Absolute biological recovery cannot be established from these endpoints. Batch-level t intervals are descriptive, especially with two protocols or a shared estimated center. Compare calibrated detection across independent simulation seeds. Repeated visits require a suitable independent unit for inference.
 
-An earlier [benchmark report](../examples/figures/deepbatch-benchmarks.pdf) includes the earlier mainstream evaluation comparison, method selection guidance, paired simulations and real-data correction results.
-
 ## Measure, correct, and estimate contrast distortion
 
 ```python

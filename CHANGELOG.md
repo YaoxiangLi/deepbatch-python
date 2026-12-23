@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-22)
 
 - `detect`: one call for 17 detection methods, now for any number of batches.
 - `correct`: one call for 18 corrections, with automatic choice and a refusal when batch and biology
