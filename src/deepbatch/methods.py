@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 # Each of these modules adds its methods to the table, in this order.
-from . import (_general, _combat, _wrapped, _qc, _factors, _ruv, _shrinkage, _cytometry,  # noqa: F401
+from . import (_general, _combat, _wrapped, _qc, _factors, _ruv, _shrinkage, _standards, _cytometry,  # noqa: F401
                _microbiome)  # noqa: F401
 from ._shrinkage import worth_correcting
 from ._table import CORRECT_METHODS, Study
@@ -72,6 +72,12 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     Without it, the shared reference samples are the replicates. It also uses
     controls, features that should not differ between groups; name them if you
     can.
+    'standard_mean', 'nomis', 'ccmn' and 'bmis' use standards, the names of the
+    internal standards added to every sample, and expect log2 values. 'ccmn'
+    keeps the protected covariates out of the correction and removes the given
+    number of components (the original picks it by cross-validation). 'bmis'
+    gives each feature the standard that lowers its RSD in the reference samples
+    most, if that is by more than min_gain and the RSD was above min_rsd.
     Corrected values are for exploration, clustering and prediction. For
     differential testing, model batch directly on the original data.
     """

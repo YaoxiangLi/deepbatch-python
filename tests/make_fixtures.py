@@ -10,6 +10,7 @@ import deepbatch as db
 from test_combat import COVARIATES, OVERLAP, repeated
 from test_microbiome import table as microbiome
 from test_ruv import study as replicated
+from test_standards import study as with_standards
 
 out = Path(sys.argv[1])
 d = db.simulate({"batches": 3, "confounding": 0.4, "features": 25, "subjects_per_batch": 16}, seed=8).observed
@@ -232,3 +233,11 @@ db.correct(x, obs.assign(reference=obs.person == "p0"), method="ruv3", k=1).matr
 for name, column in (("g", None), ("s", "person")):
     db.correct_counts((2 ** x).round(), obs, method="ruvseq", controls=list(x)[30:], replicates=column, k=2).to_csv(
         out / f"ruv_counts_{name}.csv")
+
+# Internal standards.
+x, _, obs, standards = with_standards()
+x = x.round(6)
+x.to_csv(out / "standards_x.csv")
+obs.to_csv(out / "standards_obs.csv")
+for m in ("standard_mean", "nomis", "ccmn", "bmis"):
+    db.correct(x, obs, method=m, protected="group", standards=standards).matrix.to_csv(out / f"standards_{m}.csv")

@@ -89,13 +89,22 @@ def _bulk_rules(data, s):
     """Methods for whole samples, best first."""
     if s.separable:
         yield from _model_rules(data, s)
+    if s.standards:
+        if s.enough:
+            yield "bmis", "The QC samples show which internal standard suits each feature.", None
+        if s.protected and s.separable:
+            yield "ccmn", "Protects the named groups when metabolites interfere with the internal standards.", None
+        if s.samples >= s.standards + 3:
+            yield "nomis", "Combines all internal standards for each feature.", None
+        yield "standard_mean", "The simplest use of the internal standards.", None
     if s.references:
         yield "ratio", ("The same reference was measured in every batch." if s.separable else
                         "Batch and biology overlap completely, so only the shared reference can separate them."), (
             REPEATS + "less than without correction, but more than after ComBat."
             if s.separable and data == "metabolomics" else YU)
     if s.bridged:
-        yield "ruv3", "Some samples were measured in more than one batch, and their differences show what to remove.", None
+        yield "ruv3", ("Some samples were measured in more than one batch, and their differences show what to "
+                       "remove."), None
     if s.ordered and s.references >= 8 and s.others >= 3:
         yield "serrf", "Every batch has eight or more QC samples, enough to learn drift from related features.", (
             REPEATS + "in the one with enough QC samples, the least of all methods that learn from them.")
@@ -106,7 +115,7 @@ def _bulk_rules(data, s):
         yield "probatch", "The run order is known, so drift can be learned from all samples, without QC samples.", None
 
 
-def _facts(obs, batch, protected, reference, order, sample, controls):
+def _facts(obs, batch, protected, reference, order, sample, controls, standards=None):
     """What the rules look at. Counts are those of the batch that has the fewest."""
     b = obs[batch]
     design = check_design(b, obs[protected] if protected else None)
@@ -120,6 +129,7 @@ def _facts(obs, batch, protected, reference, order, sample, controls):
         references=ref.groupby(b).sum().min(), others=(~ref).groupby(b).sum().min(), ordered=ordered,
         runs=run.where(ref).groupby(b).nunique().min() if ordered else 0, whole=ordered and run.is_unique,
         protected=protected, numeric=numeric, curved=[p for p in numeric if obs[p].nunique() > 10],
+        standards=0 if standards is None else len(standards), enough=ref.sum() >= 3,
         controls=controls is not None, repeats=sample in obs and obs[sample].dropna().duplicated().any(),
         bridged=sample in obs and (b.groupby(obs[sample]).nunique() > 1).any(),
         everywhere=[] if met.all() else [str(v) for v in met.index[met]])
@@ -168,11 +178,13 @@ def _call(m, batch, protected, columns, sample, repeats):
         out.append(f"replicates={json.dumps(sample)}")
     if "controls" in m["needs"]:
         out.append("controls=controls")
+    if "standards" in m["needs"]:
+        out.append("standards=standards")
     return f"{function}({', '.join(out)})"
 
 
 def suggest_methods(obs, data_type, *, batch="batch", protected=(), reference="reference", order="order",
-                    sample="sample", controls=None):
+                    sample="sample", controls=None, standards=None):
     """Suggest corrections that suit a study and can run now from Python, best first.
 
     obs: one row per sample, or per cell for single-cell, spatial and cytometry data.
@@ -181,6 +193,7 @@ def suggest_methods(obs, data_type, *, batch="batch", protected=(), reference="r
     reference: True/False column marking shared reference or QC samples.
     order: run order. sample: column that is equal for repeats of one sample.
     controls: features that should not differ between groups, if any are known.
+    standards: names of the internal standards, if there are any.
 
     'reason' and 'watch_for' explain each method for this study. 'evidence' names
     our own benchmark, or says that the advice rests on published work instead.
@@ -198,7 +211,8 @@ def suggest_methods(obs, data_type, *, batch="batch", protected=(), reference="r
         raise ValueError(f"Columns not found in obs: {', '.join(sorted(named - set(obs)))}.")
     if data_type in INTEGRATED:
         obs = obs[list(dict.fromkeys([batch, *protected]))]
-    s, cov = _facts(obs, batch, protected, reference, order, sample, controls), obs[protected] if protected else None
+    s = _facts(obs, batch, protected, reference, order, sample, controls, standards)
+    cov = obs[protected] if protected else None
     hints = list(_hints(obs, data_type, s, reference, order))
     if data_type in CELLS:
         if s.least <= 30:
@@ -207,7 +221,7 @@ def suggest_methods(obs, data_type, *, batch="batch", protected=(), reference="r
     elif s.separable:
         # Stops with the reason if the linear model behind these methods cannot be fitted.
         fit_batch(pd.DataFrame({"x": np.arange(len(obs))}, obs.index), obs[batch], cov)
-    elif not s.references and not s.bridged:
+    elif not (s.references or s.bridged or s.standards):
         raise ValueError(" ".join([CONFOUNDED, *hints]))
     known, rows, elsewhere = {m["id"]: m for m in _shipped("methods.json")}, [], []
     for name, reason, evidence in (_cell_rules if data_type in CELLS else _bulk_rules)(data_type, s):

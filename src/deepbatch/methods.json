@@ -903,6 +903,108 @@
   "avoid_when": "Depends on control genes that do not respond to the biology and on the chosen number of factors."
  },
  {
+  "id": "standard_mean",
+  "title": "Mean of internal standards",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "standards"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Expects log2 values. Does not use batch labels.",
+  "cite": "Standard practice",
+  "doi": "",
+  "use_when": "Suits targeted runs with a few internal standards that behave like the measured features.",
+  "avoid_when": "Adds the noise of the standards to features that behave differently, such as other compound classes."
+ },
+ {
+  "id": "nomis",
+  "title": "NOMIS",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "standards"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Expects log2 values. Does not use batch labels.",
+  "cite": "Sysi-Aho et al. 2007, BMC Bioinformatics",
+  "doi": "10.1186/1471-2105-8-93",
+  "use_when": "Suits metabolomics or lipidomics with several internal standards of different classes.",
+  "avoid_when": "Removes biology that leaks into the standards or that varies with them by chance in small studies."
+ },
+ {
+  "id": "ccmn",
+  "title": "CCMN",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "standards",
+   "protected"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Expects log2 values. Does not use batch labels.",
+  "cite": "Redestig et al. 2009, Analytical Chemistry",
+  "doi": "10.1021/ac901143w",
+  "use_when": "Suits runs in which the measured metabolites interfere with the internal standards and the groups are known.",
+  "avoid_when": "Leaves unwanted variation that differs between the protected groups, so it cannot repair groups that were measured in separate batches."
+ },
+ {
+  "id": "bmis",
+  "title": "B-MIS",
+  "task": "correct",
+  "data": [
+   "metabolomics"
+  ],
+  "needs": [
+   "standards",
+   "reference"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "Expects log2 values. Does not use batch labels.",
+  "cite": "Boysen et al. 2018, Analytical Chemistry",
+  "doi": "10.1021/acs.analchem.7b04400",
+  "use_when": "Suits metabolomics with internal standards and pooled QC samples, when many features have no standard of their own.",
+  "avoid_when": "Judges each match on the QC samples, so with few of them a standard can fit by chance."
+ },
+ {
   "id": "harman",
   "title": "Harman",
   "task": "correct",
