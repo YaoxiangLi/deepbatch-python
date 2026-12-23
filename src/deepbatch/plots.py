@@ -925,5 +925,5 @@ def plot_tradeoff(table):
 
 
 from ._plots_more import (SIZES, _nmds, _short, _stress_note, plot_combat_prior, plot_contrast, plot_interactive,  # noqa: E402,F401
-                          plot_ridges, plot_violin, save)
+                          plot_pvca, plot_ridges, plot_violin, save)
 from ._plots_bench import plot_gallery, plot_ranks, plot_robustness, plot_scoreboard, plot_scores  # noqa: E402,F401

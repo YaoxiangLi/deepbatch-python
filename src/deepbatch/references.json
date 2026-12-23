@@ -27,6 +27,14 @@
   "text": "Rizzo ML, Székely GJ (2010). DISCO analysis: A nonparametric extension of analysis of variance. The Annals of Applied Statistics 4(2), 1034-1055. https://doi.org/10.1214/09-AOAS245",
   "bibtex": "@article{Rizzo2010,\n  author = {Rizzo, Maria L. and Székely, Gábor J.},\n  title = {{DISCO analysis: A nonparametric extension of analysis of variance}},\n  journal = {The Annals of Applied Statistics},\n  year = {2010},\n  volume = {4},\n  number = {2},\n  pages = {1034--1055},\n  doi = {10.1214/09-AOAS245},\n  url = {https://doi.org/10.1214/09-AOAS245}\n}"
  },
+ "10.1111/j.1442-9993.1993.tb00438.x": {
+  "text": "Clarke KR (1993). Non-parametric multivariate analyses of changes in community structure. Australian Journal of Ecology 18(1), 117-143. https://doi.org/10.1111/j.1442-9993.1993.tb00438.x",
+  "bibtex": "@article{Clarke1993,\n  author = {Clarke, K. R.},\n  title = {{Non-parametric multivariate analyses of changes in community structure}},\n  journal = {Australian Journal of Ecology},\n  year = {1993},\n  volume = {18},\n  number = {1},\n  pages = {117--143},\n  doi = {10.1111/j.1442-9993.1993.tb00438.x},\n  url = {https://doi.org/10.1111/j.1442-9993.1993.tb00438.x}\n}"
+ },
+ "10.1093/bioinformatics/btl242": {
+  "text": "Borgwardt KM, Gretton A, Rasch MJ, Kriegel HP, Schölkopf B, Smola AJ (2006). Integrating structured biological data by Kernel Maximum Mean Discrepancy. Bioinformatics 22(14), e49-e57. https://doi.org/10.1093/bioinformatics/btl242",
+  "bibtex": "@article{Borgwardt2006,\n  author = {Borgwardt, Karsten M. and Gretton, Arthur and Rasch, Malte J. and Kriegel, Hans-Peter and Schölkopf, Bernhard and Smola, Alex J.},\n  title = {{Integrating structured biological data by Kernel Maximum Mean Discrepancy}},\n  journal = {Bioinformatics},\n  year = {2006},\n  volume = {22},\n  number = {14},\n  pages = {e49--e57},\n  doi = {10.1093/bioinformatics/btl242},\n  url = {https://doi.org/10.1093/bioinformatics/btl242}\n}"
+ },
  "10.1038/s41592-019-0619-0": {
   "text": "Korsunsky I, Millard N, Fan J, et al. (2019). Fast, sensitive and accurate integration of single-cell data with Harmony. Nature Methods 16(12), 1289-1296. https://doi.org/10.1038/s41592-019-0619-0",
   "bibtex": "@article{Korsunsky2019,\n  author = {Korsunsky, Ilya and Millard, Nghia and Fan, Jean and Slowikowski, Kamil and Zhang, Fan and Wei, Kevin and Baglaenko, Yuriy and Brenner, Michael and Loh, Po-ru and Raychaudhuri, Soumya},\n  title = {{Fast, sensitive and accurate integration of single-cell data with Harmony}},\n  journal = {Nature Methods},\n  year = {2019},\n  volume = {16},\n  number = {12},\n  pages = {1289--1296},\n  doi = {10.1038/s41592-019-0619-0},\n  url = {https://doi.org/10.1038/s41592-019-0619-0}\n}"
@@ -46,6 +54,14 @@
  "10.1007/s11306-018-1367-3": {
   "text": "Broadhurst D, Goodacre R, Reinke SN, et al. (2018). Guidelines and considerations for the use of system suitability and quality control samples in mass spectrometry assays applied in untargeted clinical metabolomic studies. Metabolomics 14(6), 72. https://doi.org/10.1007/s11306-018-1367-3",
   "bibtex": "@article{Broadhurst2018,\n  author = {Broadhurst, David and Goodacre, Royston and Reinke, Stacey N. and Kuligowski, Julia and Wilson, Ian D. and Lewis, Matthew R. and Dunn, Warwick B.},\n  title = {{Guidelines and considerations for the use of system suitability and quality control samples in mass spectrometry assays applied in untargeted clinical metabolomic studies}},\n  journal = {Metabolomics},\n  year = {2018},\n  volume = {14},\n  number = {6},\n  pages = {72},\n  doi = {10.1007/s11306-018-1367-3},\n  url = {https://doi.org/10.1007/s11306-018-1367-3}\n}"
+ },
+ "10.2307/1402373": {
+  "text": "Landis JR, Heyman ER, Koch GG (1978). Average Partial Association in Three-Way Contingency Tables: A Review and Discussion of Alternative Tests. International Statistical Review / Revue Internationale de Statistique 46(3), 237. https://doi.org/10.2307/1402373",
+  "bibtex": "@article{Landis1978,\n  author = {Landis, J. Richard and Heyman, Eugene R. and Koch, Gary G.},\n  title = {{Average Partial Association in Three-Way Contingency Tables: A Review and Discussion of Alternative Tests}},\n  journal = {International Statistical Review / Revue Internationale de Statistique},\n  year = {1978},\n  volume = {46},\n  number = {3},\n  pages = {237},\n  doi = {10.2307/1402373},\n  url = {https://doi.org/10.2307/1402373}\n}"
+ },
+ "10.1515/1544-6115.1826": {
+  "text": "Lund SP, Nettleton D, McCarthy DJ, Smyth GK (2012). Detecting Differential Expression in RNA-sequence Data Using Quasi-likelihood with Shrunken Dispersion Estimates. Statistical Applications in Genetics and Molecular Biology 11(5). https://doi.org/10.1515/1544-6115.1826",
+  "bibtex": "@article{Lund2012,\n  author = {Lund, Steven P. and Nettleton, Dan and McCarthy, Davis J. and Smyth, Gordon K.},\n  title = {{Detecting Differential Expression in RNA-sequence Data Using Quasi-likelihood with Shrunken Dispersion Estimates}},\n  journal = {Statistical Applications in Genetics and Molecular Biology},\n  year = {2012},\n  volume = {11},\n  number = {5},\n  doi = {10.1515/1544-6115.1826},\n  url = {https://doi.org/10.1515/1544-6115.1826}\n}"
  },
  "10.1371/journal.pgen.0030161": {
   "text": "Leek JT, Storey JD (2007). Capturing Heterogeneity in Gene Expression Studies by Surrogate Variable Analysis. PLoS Genetics 3(9), e161. https://doi.org/10.1371/journal.pgen.0030161",

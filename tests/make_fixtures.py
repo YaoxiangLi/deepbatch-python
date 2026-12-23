@@ -8,6 +8,7 @@ import pandas as pd
 
 import deepbatch as db
 from test_combat import COVARIATES, OVERLAP, repeated
+from test_detection_more import gaps, study as shifted
 from test_microbiome import table as microbiome
 from test_ruv import study as replicated
 from test_standards import study as with_standards
@@ -241,3 +242,14 @@ x.to_csv(out / "standards_x.csv")
 obs.to_csv(out / "standards_obs.csv")
 for m in ("standard_mean", "nomis", "ccmn", "bmis"):
     db.correct(x, obs, method=m, protected="group", standards=standards).matrix.to_csv(out / f"standards_{m}.csv")
+
+# Variance components, missing values and unusual samples.
+x, obs = shifted()
+raw = gaps(x, obs)
+x.iloc[3] += 3
+raw.to_csv(out / "gaps_x.csv", na_rep="NA")
+x.to_csv(out / "shifted_x.csv")
+obs.to_csv(out / "shifted_obs.csv")
+db.pvca(x, obs, protected="group").to_csv(out / "shifted_pvca.csv")
+db.missing_by_batch(raw, obs, protected="group", permutations=9).features.to_csv(out / "gaps_features.csv")
+db.outlier_samples(raw, obs, protected="group").to_csv(out / "gaps_unusual.csv")

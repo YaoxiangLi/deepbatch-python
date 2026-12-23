@@ -230,6 +230,56 @@
   "avoid_when": "Ignores the protected covariates and does not say which features differ."
  },
  {
+  "id": "anosim",
+  "title": "ANOSIM",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "",
+  "cite": "Clarke 1993, Australian Journal of Ecology",
+  "doi": "10.1111/j.1442-9993.1993.tb00438.x",
+  "use_when": "Suits reports in ecology and microbiome work, where its R value from 0 to 1 is well known.",
+  "avoid_when": "Ignores the protected covariates, and also reacts when batches differ only in spread."
+ },
+ {
+  "id": "mmd",
+  "title": "Maximum mean discrepancy",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "",
+  "cite": "Borgwardt et al. 2006, Bioinformatics",
+  "doi": "10.1093/bioinformatics/btl242",
+  "use_when": "Suits finding differences of any shape between batches, such as extra clusters.",
+  "avoid_when": "Ignores the protected covariates, and loses power when there are many noisy features."
+ },
+ {
   "id": "lisi",
   "title": "Local inverse Simpson index",
   "task": "detect",
@@ -280,25 +330,23 @@
   "title": "PVCA",
   "task": "detect",
   "data": [
-   "microarray",
-   "proteomics",
-   "metabolomics"
+   "any"
   ],
   "needs": [],
   "python": {
-   "status": "wrapper",
-   "package": "R pvca"
+   "status": "native",
+   "package": null
   },
   "r": {
-   "status": "absent",
-   "package": "pvca"
+   "status": "native",
+   "package": null
   },
-  "licence": "LGPL (>= 2.0)",
+  "licence": "",
   "note": "",
   "cite": "Li et al. 2009, Batch Effects and Noise in Microarray Experiments",
   "doi": "10.1002/9780470685983.ch12",
   "use_when": "Suits dividing the main variation between batch and other categorical factors.",
-  "avoid_when": "Needs a second categorical factor, and first applies its own variance-stabilising step to the values."
+  "avoid_when": "Needs categorical factors, and is uncertain when a factor has only two or three levels."
  },
  {
   "id": "variancePartition",
@@ -313,7 +361,7 @@
    "package": "R variancePartition"
   },
   "r": {
-   "status": "absent",
+   "status": "wrapper",
    "package": "variancePartition"
   },
   "licence": "GPL-2",
@@ -336,7 +384,7 @@
    "package": "R vegan"
   },
   "r": {
-   "status": "absent",
+   "status": "wrapper",
    "package": "vegan"
   },
   "licence": "GPL-2",
@@ -388,7 +436,7 @@
    "package": null
   },
   "r": {
-   "status": "absent",
+   "status": "native",
    "package": null
   },
   "licence": "",
@@ -397,6 +445,83 @@
   "doi": "10.1007/s11306-018-1367-3",
   "use_when": "Suits metabolomics and proteomics runs with repeated QC samples, to judge how precise each feature is.",
   "avoid_when": "Needs intensities and not log values, and looks too good when the same QC samples were used for the correction."
+ },
+ {
+  "id": "missing_by_batch",
+  "title": "Missing values by batch",
+  "task": "detect",
+  "data": [
+   "proteomics",
+   "metabolomics"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "",
+  "cite": "Landis et al. 1978, International Statistical Review",
+  "doi": "10.2307/1402373",
+  "use_when": "Suits proteomics and metabolomics tables before imputation, to see whether batches miss different features.",
+  "avoid_when": "Needs the values before imputation, and continuous covariates have to be grouped first."
+ },
+ {
+  "id": "outlier_samples",
+  "title": "Unusual samples within a batch",
+  "task": "detect",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "native",
+   "package": null
+  },
+  "licence": "",
+  "note": "",
+  "cite": "deepbatch",
+  "doi": "",
+  "use_when": "Suits a first check for failed samples, which can distort any correction.",
+  "avoid_when": "Needs five samples per batch, finds only clear outliers, and can mistake strong unnamed biology for a fault."
+ },
+ {
+  "id": "count_batch_tests",
+  "title": "Count-based batch test (edgeR)",
+  "task": "detect",
+  "data": [
+   "rnaseq",
+   "atacseq"
+  ],
+  "needs": [
+   "batch"
+  ],
+  "python": {
+   "status": "wrapper",
+   "package": "inmoose"
+  },
+  "r": {
+   "status": "wrapper",
+   "package": "edgeR"
+  },
+  "licence": "GPL (>=2)",
+  "note": "",
+  "cite": "Lund et al. 2012, Statistical Applications in Genetics and Molecular Biology",
+  "doi": "10.1515/1544-6115.1826",
+  "use_when": "Suits raw RNA-seq and ATAC-seq counts, to list the genes or peaks that differ between batches.",
+  "avoid_when": "Needs raw counts with replicates, and takes minutes in Python for a full transcriptome."
  },
  {
   "id": "sva_factors",

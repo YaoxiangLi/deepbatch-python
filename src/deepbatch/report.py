@@ -10,6 +10,7 @@ import pandas as pd
 
 from . import plots
 from .compare import compare_methods
+from ._detection_more import missing_by_batch, outlier_samples
 from .detection import detect
 from .methods import CORRECT_METHODS, correct
 from .model import _flags
@@ -81,6 +82,15 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
         scores = compare_methods(data, obs, batch=batch, protected=protected, reference=reference, seed=seed)
     except ValueError as exc:
         messages.append(f"Method comparison skipped. {exc}")
+    try:
+        odd = outlier_samples(data, obs, batch=batch, protected=protected)
+        if odd.unusual.any():
+            names = [f"{i} ({r})" for i, r in odd.reason[odd.unusual].items()]
+            messages.append(f"Unusual within their batch: {', '.join(names[:10])}" +
+                            (f" and {len(names) - 10} more" if len(names) > 10 else "") +
+                            ". Check these samples before correcting; they are still included here.")
+    except ValueError:
+        pass  # Batches are too small, or a protected covariate is continuous.
     after = result.matrix if result is not None else None
     value = found.table.set_index(["method", "metric"]).value
     figures = []
@@ -105,6 +115,10 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
     add("What explains the variation", "Each factor is taken alone, so shares can overlap.",
         lambda: plots.plot_variance(data, obs, batch, few, after))
     if raw is not None and raw.loc[data.index].isna().to_numpy().any():
+        gaps = missing_by_batch(raw.loc[data.index], obs, batch=batch, permutations=min(permutations, 199), seed=seed)
+        if gaps.overall.p_value < 0.05:
+            messages.append(f"Values are missing more often in some batches (permutation p = {gaps.overall.p_value:.3g}). "
+                            "Imputation can turn this into a batch effect.")
         add("Missing values", "Features that are missing mostly in one batch can look like a batch effect after "
             "imputation.", lambda: plots.plot_missing(raw.loc[data.index], obs, batch))
     add("Sample distributions", "Bars show the middle half of each sample's values; thin lines cover 10% to 90%.",

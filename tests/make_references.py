@@ -15,7 +15,8 @@ from urllib.request import urlopen
 
 HERE = Path(__file__).parents[1] / "src" / "deepbatch"
 # Slips in the Crossref records, corrected after PubMed.
-SLIPS = {"10.15252/msb.202110240": ("MSB202110240", "e10240"), "10.1038/nprot.2011.335": ("Joshau", "Joshua")}
+SLIPS = {"10.15252/msb.202110240": ("MSB202110240", "e10240"), "10.1038/nprot.2011.335": ("Joshau", "Joshua"),
+         "10.1111/j.1442-9993.1993.tb00438.x": ("CLARKE", "Clarke")}
 
 
 def fetch(doi):
@@ -51,7 +52,7 @@ def reference(doi, r, used):
     names = ", ".join(names if len(names) <= 6 else [*names[:3], "et al."])
     number = volume + (f"({issue})" if issue else "")
     text = (f"{names} ({year}). {title}. " + (f"In: {where}, {pages}. {r['publisher']}" if book else
-                                              f"{where} {number}, {pages}") + f". https://doi.org/{doi}")
+                                              ", ".join(filter(None, (f"{where} {number}", pages)))) + f". https://doi.org/{doi}")
     key = re.sub("[^A-Za-z]", "", unicodedata.normalize("NFKD", people[0]["family"])) + str(year)
     key = next(k for k in (key + s for s in ("", *"bcdefgh")) if k not in used)
     used.add(key)

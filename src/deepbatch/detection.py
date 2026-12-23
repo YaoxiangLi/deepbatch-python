@@ -7,6 +7,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
 from scipy.stats import chi2, f as f_dist, kruskal, rankdata
 
+from ._detection_more import anosim_test, mmd_test, pvca
 from .design import check_design
 from .evaluation import feature_batch_tests, guided_pca, pc_batch_share, silhouette
 from .model import _labels, _matrix, fit_batch
@@ -438,7 +439,7 @@ class Detection:
 
 DETECT_DEFAULT = ("adaptive", "variance", "pcr", "dispersion", "silhouette", "feature_f", "feature_scale")
 DETECT_ALL = DETECT_DEFAULT + ("gpca", "kruskal", "energy", "lisi", "knn_rejection", "classifier", "sva_factors",
-                              "change_points", "icc", "snr")
+                              "change_points", "icc", "snr", "anosim", "mmd", "pvca")
 
 
 def detect(data, obs, *, batch="batch", protected=(), methods=None, permutations=999, seed=0, alpha=0.05,
@@ -502,6 +503,12 @@ def detect(data, obs, *, batch="batch", protected=(), methods=None, permutations
         if name == "change_points":
             jumps = change_points(data, need(order, name), permutations=permutations, alpha=alpha, seed=seed)
             return {"jumps": len(jumps), "largest_r2": jumps.r2.max() if len(jumps) else 0.0}
+        if name == "anosim":
+            return anosim_test(data, b, permutations=permutations, seed=seed)
+        if name == "mmd":
+            return mmd_test(data, b, permutations=permutations, seed=seed)
+        if name == "pvca":
+            return pvca(data, obs, batch=batch, protected=protected)
         if name == "snr":
             return {"decibels": signal_to_noise(data, need(sample, name))}
         if name == "icc":
@@ -513,7 +520,8 @@ def detect(data, obs, *, batch="batch", protected=(), methods=None, permutations
         features[name] = out
         return {"features_below_q05": (out.bh_q.dropna() < 0.05).mean()}
 
-    unadjusted = {"silhouette", "gpca", "kruskal", "energy", "lisi", "knn_rejection", "feature_scale", "classifier"}
+    unadjusted = {"silhouette", "gpca", "kruskal", "energy", "lisi", "knn_rejection", "feature_scale", "classifier",
+                  "anosim", "mmd"}
     for name in methods:
         note = "not adjusted for protected covariates" if protected and name in unadjusted else ""
         try:

@@ -50,3 +50,8 @@ __all__ += ["Study", "from_anndata", "from_mudata", "merge_peaks", "read_10x_h5"
             "read_mzmine", "read_progenesis", "read_proteome_discoverer", "read_salmon", "read_skyline",
             "read_spectronaut", "read_star", "read_table", "read_xcms", "PRESETS", "Prepared", "prepare",
             "correct_counts", "integrate"]
+
+from ._detection_more import (MissingTest, anosim_test, count_batch_tests, missing_by_batch, mmd_test, outlier_samples,
+                              pvca)
+
+__all__ += ["MissingTest", "anosim_test", "count_batch_tests", "missing_by_batch", "mmd_test", "outlier_samples", "pvca"]

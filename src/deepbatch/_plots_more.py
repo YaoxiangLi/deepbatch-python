@@ -45,6 +45,26 @@ def _curve(x, grid):
     return np.exp(-0.5 * ((grid[:, None] - wide) / width) ** 2) @ count / (len(x) * width * np.sqrt(2 * np.pi))
 
 
+def plot_pvca(before, obs, batch, protected=(), after=None, **options):
+    """Share of variation explained by batch and the other factors, from `pvca`, which takes the options."""
+    from ._detection_more import pvca
+    protected = [protected] if isinstance(protected, str) else list(protected)
+    parts = [(name, pvca(x, obs, batch=batch, protected=protected, **options)) for name, x in _sets(before, after)]
+    fig, axes = _figure(4.6 * len(parts), 0.42 * len(parts[0][1]) + 1.3, ncols=len(parts), sharex=True)
+    for ax, (name, share) in zip(axes.flat, parts):
+        colour = [COLORS[1] if t == batch else "#b5b5b5" if t == "residual" else COLORS[0] for t in share.index]
+        ax.barh(range(len(share)), share, height=0.55, color=colour)
+        for i, v in enumerate(share):
+            ax.text(v, i, f" {v:.1%}", va="center", fontsize=8, color=INK)
+        ax.set_yticks(range(len(share)), share.index)
+        ax.invert_yaxis()
+        ax.grid(axis="y", visible=False)
+        ax.margins(x=0.2)
+        ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
+        _title(ax, name, "Share of variation (PVCA)")
+    return fig
+
+
 def plot_violin(before, labels, after=None, *, title="batch"):
     """Shape of all values in each batch, with the median and the middle half marked."""
     sets, levels = _sets(before, after), _levels(labels.loc[before.index])

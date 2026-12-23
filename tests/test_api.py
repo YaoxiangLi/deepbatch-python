@@ -210,7 +210,7 @@ class ApiTests(unittest.TestCase):
         runs = set(t[(t.task == "correct") & (t.python != "absent")].id)  # bbknn has its own function.
         self.assertEqual(runs, {"bbknn", *CORRECT_METHODS, *COUNT_METHODS, *INTEGRATION_METHODS})
         native = set(t[(t.task == "detect") & (t.python == "native")].id)
-        self.assertEqual(native, set(DETECT_ALL) | {"qc_metrics"})
+        self.assertEqual(native, set(DETECT_ALL) | {"qc_metrics", "missing_by_batch", "outlier_samples"})
         self.assertNotIn("qc_drift", set(db.list_methods("correct", have=["batch"]).id))
 
     @unittest.skipUnless(HAS_MPL, "matplotlib not installed")
