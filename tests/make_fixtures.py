@@ -15,6 +15,7 @@ d = db.simulate({"batches": 3, "confounding": 0.4, "features": 25, "subjects_per
 x = d.matrix.round(6)
 obs = d.obs[["batch", "group", "reference", "order"]].assign(
     sample=[f"m{i // 2}" for i in range(len(d.obs))], run=range(len(d.obs)))
+first = x, obs
 x.to_csv(out / "x.csv")
 obs.to_csv(out / "obs.csv")
 det = db.detect(x, obs, protected="group", methods="all", permutations=99, order="run")
@@ -189,3 +190,33 @@ values = lambda v: json.loads(v.to_json(orient="values", double_precision=15))
     "samples": list(s.matrix.index), "features": list(s.matrix.columns), "x": values(s.matrix.T),
     "obs": {c: values(s.obs[c]) for c in s.obs}, "info": {c: values(s.features[c]) for c in s.features},
 } for name, s in read.items()}, indent=1) + "\n")
+
+x, obs = first
+# Numbers behind the plots: maps, the check of ComBat's priors, group differences, density curves and hover text.
+from scipy.spatial.distance import cdist  # noqa: E402
+from deepbatch import _plots_bench as bench, _plots_more as more, plots  # noqa: E402
+from deepbatch.compare import _long  # noqa: E402
+far = {"": cdist(x, x), "bray_": cdist(2 ** x, 2 ** x, "braycurtis")}
+maps = {f"{k}{axis}": v for k, d in far.items() for axis, v in zip("xy", more._nmds(d, plots._pcoa(d)[0])[0].T)}
+pd.DataFrame(maps, index=x.index).to_csv(out / "plot_nmds.csv")
+levels, shift, spread = more._combat_estimates(x, obs, "batch", ["group"])
+dots = [ax.collections[0].get_offsets()[:, 0] for ax in plots.plot_combat_prior(x, obs, "batch", "group", target=levels[1]).axes[1::2]]
+pd.DataFrame({"shift": shift[1], "spread": spread[1], "expected_shift": dots[0], "expected_spread": dots[1]},
+             index=x.columns).to_csv(out / "plot_prior.csv")
+means = db.correct(x, obs, method="center_mean").matrix
+now = more._difference(means, obs, "group", [], "control", "case")
+pd.concat({name: more._contrast_table(more._difference(x, obs, "group", cov, "control", "case"), now) for name, cov in (
+    ("Batch ignored", []), ("Batch in the model", ["batch"]))}, names=["set", "feature"]).to_csv(out / "plot_contrast.csv")
+shapes = {k: [v[obs.batch == b].to_numpy().ravel() for b in levels] for k, v in (("before", x), ("after", means))}
+curves = pd.DataFrame({f"{k}{i + 1}": more._curve(v, np.linspace(v.min(), v.max(), 256))
+                       for k, row in shapes.items() for i, v in enumerate(row)})
+(curves / curves.to_numpy().max()).to_csv(out / "plot_violin.csv", index=False)
+seen = obs[["batch", "group", "order", "sample"]].assign(dose=x.iloc[:, 0].where(x.iloc[:, 0] > 0) / 7)
+seen.assign(text=more._hover(seen, list(seen))).to_csv(out / "plot_hover.csv")
+scores = pd.DataFrame([(m, c, k, round(((i + 2) * (j + 3) * (k + 1)) % 11 / 7 + i / 9, 6)) for i, m in enumerate(
+    ("none", "limma", "ComBat", "ratio")) for j, c in enumerate(("error", "kept", "seconds")) for k in range(5)
+    if (i, j, k) not in ((3, 0, 1), (3, 2, 4))], columns=["method", "criterion", "dataset", "value"])
+scores.to_csv(out / "bench.csv", index=False)
+low = ["error", "seconds"]
+ranks, scaled = db.rank_scores(scores, lower=low), bench._scaled(_long(scores), low)[1]
+ranks.set_axis([f"dataset {k}" for k in ranks], axis=1).join(scaled).to_csv(out / "bench_scores.csv")

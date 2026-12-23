@@ -111,6 +111,8 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
         lambda: plots.plot_rle(data, b, after))
     add("Value distributions", "Curves that differ between batches suggest shifts in level or spread.",
         lambda: plots.plot_density(data, b, after))
+    add("Level and spread of each batch", "The same values, batch by batch. After correction, medians should sit near the "
+        "dashed line and shapes should look alike.", lambda: plots.plot_violin(data, b, after, title=batch))
     add("Sample correlation", "Blocks along the diagonal show samples resembling their own batch.",
         lambda: plots.plot_correlation(data, b, after))
     if len(data) <= 120:
@@ -130,6 +132,11 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
     add("Closest look", "The features most affected by batch, before and after correction.",
         lambda: plots.plot_features(data, obs, batch, after=after, protected=protected,
                                     by=few[0] if few and obs[few[0]].nunique() <= 8 else None))
+    for name in few if after is not None else []:
+        if 2 <= obs[name].nunique() and (obs[name].nunique() <= 10 or not pd.api.types.is_numeric_dtype(obs[name])):
+            add(f"Group differences: {name}", "One point per feature, for the two largest groups. If correction kept the "
+                "biology, points in the right panel lie on the line.",
+                lambda name=name: plots.plot_contrast(data, obs, batch, name, after, protected=protected))
     timed = order in obs and pd.api.types.is_numeric_dtype(obs[order])
     refs = int(_flags(obs, reference).sum()) if reference in obs else 0
     if timed and refs >= 5:

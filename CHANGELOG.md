@@ -14,6 +14,10 @@
 - 15 more plots: UMAP, t-SNE and PCoA maps, scree, heatmap, dendrogram, missing values, mean and variance, MA,
   QQ, forest, single features, control chart, drift, RSD, replicate agreement, and batch removal against biology.
   The report uses those that fit the data.
+- Violins, ridgelines, NMDS maps, a check of ComBat's priors, group differences before against after correction, an
+  interactive map (`plot_interactive`) and `plots.save`, which writes figures in the sizes that journals ask for.
+- Figures for benchmarks: a table of dots (`plot_scoreboard`), ranks over datasets, scores with confidence intervals,
+  robustness, and a map for every method. `rank_scores` gives the ranks behind them.
 - `list_methods`: searchable method list shared with the R package. It names the paper behind each method and says
   when the method suits and when to avoid it. 'absent' marks methods that are not available in Python.
 - `suggest_methods` lists the corrections that suit a study and can run now, with the reason and the evidence for each.

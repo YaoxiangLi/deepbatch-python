@@ -34,17 +34,17 @@ class Plots(unittest.TestCase):
                        plots.plot_control_chart(x, o, after=after), plots.plot_drift(x, o, after=after),
                        plots.plot_replicates(x, o, "donor", after=after)]
             for f in figures:
-                f.canvas.draw()
+                f.draw_without_rendering()
         for f in (plots.plot_ma(x, o.batch), plots.plot_forest(x, o, "batch", "group"),
                   plots.plot_qq(db.feature_batch_tests(x, o.batch)), plots.plot_rsd({"a": x, "b": self.after}, o),
                   plots.plot_tradeoff(db.compare_methods(x, o, protected="group", repeats=1))):
-            f.canvas.draw()
+            f.draw_without_rendering()
 
     def test_many_batches_fall_back_to_grey(self):
         labels = pd.Series([f"b{i % 12}" for i in range(len(self.x))], index=self.x.index)
         for f in (plots.plot_embedding(self.x, labels, method="pcoa"), plots.plot_dendrogram(self.x, labels),
                   plots.plot_mean_variance(self.x, labels), plots.plot_pca(self.x, labels, ellipse=True)):
-            f.canvas.draw()
+            f.draw_without_rendering()
 
     def test_numbers_behind_the_plots(self):
         rsd = plots._rsd(pd.DataFrame({"a": np.log2([1.0, 2.0, 3.0]), "b": [1.0, 1.0, 1.0]}), True)
@@ -60,7 +60,7 @@ class Plots(unittest.TestCase):
     def test_missing_map(self):
         x = self.x.copy()
         x.iloc[(self.obs.batch == self.obs.batch.iloc[0]).to_numpy().nonzero()[0], :5] = np.nan
-        plots.plot_missing(x, self.obs, "batch").canvas.draw()
+        plots.plot_missing(x, self.obs, "batch").draw_without_rendering()
         with self.assertRaisesRegex(ValueError, "no missing"):
             plots.plot_missing(self.x, self.obs, "batch")
 
@@ -79,11 +79,11 @@ class Plots(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("sklearn"), "scikit-learn not installed")
     def test_tsne(self):
-        plots.plot_embedding(self.x, self.obs.batch, method="tsne").canvas.draw()
+        plots.plot_embedding(self.x, self.obs.batch, method="tsne").draw_without_rendering()
 
     @unittest.skipUnless(importlib.util.find_spec("umap"), "umap-learn not installed")
     def test_umap(self):
-        plots.plot_embedding(self.x, self.obs.batch).canvas.draw()
+        plots.plot_embedding(self.x, self.obs.batch).draw_without_rendering()
 
 
 if __name__ == "__main__":

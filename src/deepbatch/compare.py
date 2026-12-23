@@ -69,3 +69,39 @@ def compare_methods(data, obs, *, batch="batch", protected=(), reference="refere
     score = left - table.biology_kept.fillna(0).round(4)
     table["rank"] = score.rank(method="min")
     return table.sort_values("rank")
+
+
+def _long(results, lower=()):
+    """A benchmark as one row per method, criterion and dataset."""
+    if not {"method", "criterion", "value"} <= set(results):
+        wide = results.select_dtypes("number").drop(columns="rank", errors="ignore")
+        if "method" in results:
+            wide = wide.set_axis(results["method"], axis=0)
+        if wide.empty:
+            raise ValueError("Supply the columns method, criterion and value, or a table with methods in rows and "
+                             "criteria in columns.")
+        results = wide.rename_axis("method").reset_index().melt("method", var_name="criterion")
+    t = results.assign(dataset=results["dataset"] if "dataset" in results else "all")
+    unknown = {lower} if isinstance(lower, str) else set(lower)
+    unknown -= set(t.criterion)
+    if unknown:
+        raise ValueError(f"Not a criterion of these results: {', '.join(map(str, unknown))}.")
+    return t.groupby(["method", "criterion", "dataset"], sort=False, observed=True).value.mean().reset_index()
+
+
+def rank_scores(results, *, lower=()):
+    """Accuracy score of every method (rows) in every dataset (columns), from 0 to 1.
+
+    For each dataset and criterion, the methods are ranked and the rank is divided by the number of methods, so that
+    the best has 1. The score is the mean over the criteria (Li et al. 2022, doi:10.1038/s41592-022-01480-9).
+    Methods without a value get no rank, and methods that failed on a dataset have a gap there.
+    results: one row per method, criterion and dataset, with the columns 'method', 'criterion', 'value' and 'dataset',
+    or a table with methods in rows and criteria in columns. lower: criteria for which lower values are better.
+    """
+    t = _long(results, lower)
+    lower = [lower] if isinstance(lower, str) else list(lower)
+    good = t.value.where(~t.criterion.isin(lower), -t.value)
+    by = good.groupby([t.dataset, t.criterion], sort=False)
+    t = t.assign(score=by.rank() / by.transform("count"))
+    out = t.groupby(["method", "dataset"], sort=False).score.mean().unstack()
+    return out.loc[pd.unique(t.method), pd.unique(t.dataset)].rename_axis(index=None, columns=None)

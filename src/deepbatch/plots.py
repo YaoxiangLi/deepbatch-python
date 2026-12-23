@@ -313,7 +313,7 @@ def _sets(before, after):
 
 
 def _caption(fig, text):
-    fig.supxlabel(text, fontsize=7.5, color=SOFT, x=0.01, ha="left")
+    fig.supxlabel(text, fontsize=7.5, color=SOFT, x=0.01, ha="left", wrap=True)
 
 
 def _pick(data, obs, batch, protected, count):
@@ -367,29 +367,50 @@ def _reference(obs, reference, least):
     return ref
 
 
-def plot_embedding(before, labels, after=None, *, method="umap", title="batch", seed=0):
+def _pcoa(far):
+    """Principal coordinates of a distance matrix, and the share of the total that each axis shows."""
+    d = far ** 2
+    value, vector = np.linalg.eigh(-0.5 * (d - d.mean(0) - d.mean(1, keepdims=True) + d.mean()))
+    top = vector[:, [-1, -2]] * np.sqrt(np.maximum(value[[-1, -2]], 0))
+    top *= np.sign(top[np.abs(top).argmax(0), [0, 1]])
+    return top, value[[-1, -2]] / value[value > 0].sum()
+
+
+def plot_embedding(before, labels, after=None, *, method="umap", title="batch", seed=0, distance="euclidean"):
     """Two-dimensional map of the samples or cells.
 
-    method: 'umap', 'tsne', 'pcoa' (Euclidean), 'bray' (Bray-Curtis principal
-    coordinates, for nonnegative abundances) or 'none' to draw the first two
-    columns of an embedding you already have, such as the output of `integrate`.
+    method: 'umap', 'tsne', 'pcoa' (principal coordinates), 'nmds' (nonmetric
+    scaling, with its stress in the title), 'bray' (short for 'pcoa' with
+    Bray-Curtis distances) or 'none' to draw the first two columns of an
+    embedding you already have, such as the output of `integrate`.
+    distance: for 'pcoa' and 'nmds', 'euclidean' or, for nonnegative
+    abundances, 'bray' (Bray-Curtis).
     """
+    if distance not in ("euclidean", "bray"):
+        raise ValueError("distance must be 'euclidean' or 'bray'.")
+    stress = []
+
     def place(data):
         x = _matrix(data)
         if method == "none":
             return x[:, :2], None
         if len(x) < 5:
             raise ValueError("Maps need at least five samples.")
-        if method in ("pcoa", "bray"):
+        if method in ("pcoa", "bray", "nmds"):
             from scipy.spatial.distance import cdist
-            if method == "bray" and ((x < 0).any() or (x.sum(1) <= 0).any()):
+            bray = "bray" in (method, distance)
+            if bray and ((x < 0).any() or (x.sum(1) <= 0).any()):
                 raise ValueError("Bray-Curtis distances need nonnegative abundances and no empty samples.")
-            d = cdist(x, x, "braycurtis" if method == "bray" else "euclidean") ** 2
-            g = -0.5 * (d - d.mean(0) - d.mean(1, keepdims=True) + d.mean())
-            value, vector = np.linalg.eigh(g)
-            top = vector[:, [-1, -2]] * np.sqrt(np.maximum(value[[-1, -2]], 0))
-            top *= np.sign(top[np.abs(top).argmax(0), [0, 1]])
-            return top, value[[-1, -2]] / value[value > 0].sum()
+            if method == "nmds" and len(x) > 2000:
+                raise ValueError("NMDS compares all pairs of samples and is too slow above 2000 of them. Use 'umap' or "
+                                 "'pcoa', or map a subset.")
+            far = cdist(x, x, "braycurtis" if bray else "euclidean")
+            top, share = _pcoa(far)
+            if method != "nmds":
+                return top, share
+            top, s = _nmds(far, top)
+            stress.append(s)
+            return top, None
         z = pca_scores(data, 30)[0].to_numpy() if x.shape[1] > 30 else x
         if method == "umap":
             try:
@@ -403,10 +424,13 @@ def plot_embedding(before, labels, after=None, *, method="umap", title="batch", 
             raise ImportError("t-SNE needs scikit-learn: pip install 'deepbatch[maps]'.") from exc
         return TSNE(perplexity=min(30, (len(z) - 1) / 3), init="pca", random_state=seed).fit_transform(z), None
 
-    names = dict(umap="UMAP", tsne="t-SNE", pcoa="PCoA", bray="PCoA", none="Component")
+    names = dict(umap="UMAP", tsne="t-SNE", pcoa="PCoA", nmds="NMDS", bray="PCoA", none="Component")
     if method not in names:
         raise ValueError(f"Unknown method '{method}'. Choose from: {', '.join(names)}.")
     sets, levels = _sets(before, after), _levels(labels)
+    if method == "nmds":  # Its title and note need the room that long names would take.
+        labels = labels.map(dict(zip(levels, _short(levels))))
+        levels = _levels(labels)
     fig, axes = _figure(4.3 * len(sets) + 1, 3.8, ncols=len(sets))
     for ax, (name, data) in zip(axes.flat, sets):
         xy, share = place(data)
@@ -423,12 +447,15 @@ def plot_embedding(before, labels, after=None, *, method="umap", title="batch", 
             for i, level in enumerate([] if many else levels):
                 ax.scatter([], [], s=30, color=COLORS[i], label=str(level))
         axis = [f"{names[method]} {i + 1}" + (f" ({share[i]:.0%})" if share is not None else "") for i in (0, 1)]
-        _title(ax, name if after is not None else names[method], *axis)
+        name = name if after is not None else names[method]
+        _title(ax, f"{name} (stress {stress[-1]:.2f})" if method == "nmds" else name, *axis)
         if share is None and method != "none":
             ax.set_xticks([])
             ax.set_yticks([])
     if method in ("umap", "tsne"):
         _caption(fig, "Read which points sit together; distances between separate groups carry little meaning.")
+    if method == "nmds":
+        _caption(fig, _stress_note(stress))
     _legend(fig, axes.flat[0], title)
     return fig
 
@@ -895,3 +922,8 @@ def plot_tradeoff(table):
     _title(ax, "Better methods sit towards the top left", "Batch signal left", "Biology kept")
     _legend(fig, ax, "")
     return fig
+
+
+from ._plots_more import (SIZES, _nmds, _short, _stress_note, plot_combat_prior, plot_contrast, plot_interactive,  # noqa: E402,F401
+                          plot_ridges, plot_violin, save)
+from ._plots_bench import plot_gallery, plot_ranks, plot_robustness, plot_scoreboard, plot_scores  # noqa: E402,F401
