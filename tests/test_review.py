@@ -1,4 +1,5 @@
 """Awkward but ordinary input: other column types, unused categories, blanks, large numbers."""
+from importlib.util import find_spec
 from pathlib import Path
 import tempfile
 import unittest
@@ -114,6 +115,7 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(code, 0)
         return self.at / out
 
+    @unittest.skipUnless(find_spec("sklearn") and find_spec("openpyxl"), "needs scikit-learn and openpyxl")
     def test_seed_and_xlsx(self):
         x, obs = study(12)
         obs["reference"] = np.arange(len(obs)) % 3 == 0

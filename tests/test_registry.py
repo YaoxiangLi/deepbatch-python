@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 import re
 import socket
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -68,8 +69,8 @@ class RegistryTests(unittest.TestCase):
             return data - data.groupby(batch).transform("mean")
 
         def written(obs, **options):
-            with tempfile.TemporaryDirectory() as folder, mock.patch("deepbatch.report.plots"), \
-                    mock.patch("deepbatch.report._svg", return_value="<svg></svg>"):
+            with tempfile.TemporaryDirectory() as folder, mock.patch.object(sys.modules["deepbatch.report"], "plots"), \
+                    mock.patch.object(sys.modules["deepbatch.report"], "_svg", return_value="<svg></svg>"):
                 db.report(d.matrix, obs, Path(folder) / "r.html", permutations=19, **options)
                 text = (Path(folder) / "r.html").read_text(encoding="utf-8")
             return text.split("<h2>Methods text</h2>")[1].split("<h2>References</h2>")
