@@ -1,0 +1,5 @@
+Protein	Protein ID	Entry Name	Gene	Protein Length	Organism	Description	Protein Probability	Combined Spectral Count	Combined Total Spectral Count	A_1 Spectral Count	B_1 Spectral Count	A_1 Intensity	B_1 Intensity	A_1 MaxLFQ Intensity	B_1 MaxLFQ Intensity	Indistinguishable Proteins
+sp|P00001|ONE_HUMAN	P00001	ONE_HUMAN	ONE	120	Homo sapiens	First protein	1.0	9	9	4	5	1000.5	2000	1100.5	2100	
+sp|P00002|TWO_HUMAN	P00002	TWO_HUMAN	TWO	340	Homo sapiens	5"-nucleotidase	0.999	3	3	3	0	3000	0	3100	0	sp|P00009|NIN_HUMAN
+contam_sp|P00761|TRYP_PIG	P00761	TRYP_PIG		231	Sus scrofa	Trypsin	1.0	50	50	20	30	9000	9000	9000	9000	
+rev_sp|P00003|THR_HUMAN	P00003	THR_HUMAN	THR	88	Homo sapiens	Decoy	0.5	2	2	1	1	10	10	10	10	

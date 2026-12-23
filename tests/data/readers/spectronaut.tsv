@@ -1,0 +1,4 @@
+PG.ProteinGroups	PG.Genes	PG.ProteinDescriptions	[1] A_1.raw.PG.NrOfStrippedSequencesIdentified (Experiment-wide)	[2] B_1.raw.PG.NrOfStrippedSequencesIdentified (Experiment-wide)	[1] A_1.raw.PG.Quantity	[2] B_1.raw.PG.Quantity
+P00001	ONE	First protein	4	4	1000.5	2000.25
+P00002;P00009	TWO;NIN	Second protein	2	2	Filtered	NaN
+P00003	THR	Third protein	1	1	300	400

@@ -1,0 +1,6 @@
+"Checked"	"Protein FDR Confidence: Combined"	"Master"	"Accession"	"Description"	"Contaminant"	"Abundance Ratio: (B) / (A)"	"Abundances (Grouped): A"	"Abundance: F1: 126, Sample, A"	"Abundance: F1: 127N, Sample, B"	"Abundance: F2: 126, Control, A"	"Abundances (Normalized): F1: 126, Sample, A"	"Abundances (Normalized): F1: 127N, Sample, B"	"Abundances (Normalized): F2: 126, Control, A"	"Abundances Count: F1: 126, Sample, A"
+"False"	"High"	"IsMasterProtein"	"P00001"	"First protein"	"False"	"1.5"	"150.5"	"100.5"	"200"	"50"	"110.5"	"190"	"60"	"3"
+"False"	"High"	"IsMasterProtein"	"P00002"	"Second protein"	"False"	""	"300"	"300"	""	"70"	"310"	""	"80"	"2"
+"False"	"High"	"IsMasterProtein"	"P00761"	"Trypsin"	"True"	"1"	"900"	"900"	"900"	"900"	"900"	"900"	"900"	"9"
+"False"	"High"	"IsMasterProteinCandidate"	"P00001-2"	"First protein, isoform 2"	"False"	"1.5"	"150.5"	"100.5"	"200"	"50"	"110.5"	"190"	"60"	"3"
+"False"	"Medium"	""	"P00004"	"Fourth protein"	"False"	""	""	"1"	"2"	"3"	"1"	"2"	"3"	"1"

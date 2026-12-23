@@ -1,0 +1,8 @@
+G1	98
+G2	0
+G3	49
+__no_feature	4
+__ambiguous	1
+__too_low_aQual	0
+__not_aligned	10
+__alignment_not_unique	5

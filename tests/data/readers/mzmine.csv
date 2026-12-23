@@ -1,0 +1,3 @@
+row ID,row m/z,row retention time,A_1.mzML Peak height,A_1.mzML Peak area,B_1.mzML Peak height,B_1.mzML Peak area,
+1,120.0655,1.25,1000,5000.5,2000,6000,
+2,166.0863,3.5,0,0,700,3500,

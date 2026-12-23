@@ -1,0 +1,172 @@
+{
+ "maxquant": {
+  "what": "a MaxQuant proteinGroups.txt",
+  "data": "proteomics",
+  "ids": [
+   "Majority protein IDs",
+   "Protein IDs"
+  ],
+  "columns": "^(?P<quantity>{quantity}|LFQ intensity|Intensity|iBAQ) (?P<sample>(?!peptides$).+)$",
+  "example": "LFQ intensity A1",
+  "info": [
+   "Protein IDs",
+   "Majority protein IDs",
+   "Gene names",
+   "Protein names"
+  ],
+  "drop": {
+   "Reverse": "^\\+$",
+   "Potential contaminant": "^\\+$",
+   "Contaminant": "^\\+$",
+   "Only identified by site": "^\\+$"
+  },
+  "first_id": true
+ },
+ "diann": {
+  "what": "a DIA-NN matrix",
+  "data": "proteomics",
+  "ids": [
+   "Precursor.Id",
+   "Protein.Group",
+   "Genes"
+  ],
+  "known": [
+   "Protein.Group",
+   "Protein.Ids",
+   "Protein.Names",
+   "Genes",
+   "First.Protein.Description",
+   "Proteotypic",
+   "Stripped.Sequence",
+   "Modified.Sequence",
+   "Precursor.Charge",
+   "Precursor.Id",
+   "N.Sequences",
+   "N.Proteotypic.Sequences"
+  ],
+  "files": true
+ },
+ "fragpipe": {
+  "what": "a FragPipe combined_protein.tsv",
+  "data": "proteomics",
+  "ids": [
+   "Modified Sequence",
+   "Peptide Sequence",
+   "Protein ID",
+   "Protein"
+  ],
+  "columns": "^(?P<sample>(?!Combined ).+?) (?P<quantity>{quantity}|(?:(?:MaxLFQ|Razor|Unique|Total) )*(?:Intensity|Spectral Count))$",
+  "example": "A1 MaxLFQ Intensity",
+  "drop": {
+   "Protein": "^(?:rev|contam)_"
+  }
+ },
+ "spectronaut": {
+  "what": "a Spectronaut pivot report",
+  "data": "proteomics",
+  "ids": [
+   "EG.PrecursorId",
+   "EG.ModifiedSequence",
+   "PEP.StrippedSequence",
+   "PG.ProteinGroups",
+   "PG.ProteinAccessions",
+   "PG.UniProtIds",
+   "PG.Genes"
+  ],
+  "columns": "^\\[\\d+\\] (?P<sample>.+?)\\.(?P<quantity>{quantity}|[A-Z]+\\.[^.]+)$",
+  "example": "[1] A1.raw.PG.Quantity",
+  "files": true
+ },
+ "proteome_discoverer": {
+  "what": "a Proteome Discoverer protein table",
+  "data": "proteomics",
+  "ids": [
+   "Accession"
+  ],
+  "columns": "^(?P<quantity>Abundance|Abundances \\(?(?:Normalized|Scaled)\\)?):? (?!Ratio)(?P<sample>(?P<file>F\\d+)(?:[: ]+(?P<channel>\\d+[NCD]*|Light|Medium|Heavy)\\b)?|(?!F\\d+\\b).+$)(?:[:, ]+(?P<type>Quality Control|\\w+))?(?:[, ]+(?P<condition>.+))?$",
+  "example": "Abundance: F1: 126, Sample",
+  "drop": {
+   "Contaminant": "(?i)^true$",
+   "Master": "^(?!(?:Is)?Master ?Protein$)"
+  }
+ },
+ "mzmine": {
+  "what": "an MZmine feature table",
+  "data": "metabolomics",
+  "ids": [
+   "row ID",
+   "id"
+  ],
+  "columns": "^(?=datafile:|.+ Peak )(?:datafile:)?(?P<sample>.+?)(?: Peak |:)(?P<quantity>.+)$",
+  "example": "A1.mzML Peak area",
+  "files": true
+ },
+ "progenesis": {
+  "what": "a Progenesis QI compound table",
+  "data": "metabolomics",
+  "ids": [
+   "Compound"
+  ],
+  "columns": "^(?P<quantity>[^\\t]+)\\t(?P<class>[^\\t]*)\\t(?P<sample>[^\\t]+)$",
+  "example": "A1 below Normalised abundance",
+  "files": true
+ },
+ "xcms": {
+  "what": "an XCMS feature table",
+  "data": "metabolomics",
+  "ids": [
+   "feature"
+  ],
+  "known": [
+   "feature",
+   "name",
+   "featureidx",
+   "fold",
+   "log2fold",
+   "tstat",
+   "pvalue",
+   "qvalue",
+   "updown",
+   "anova",
+   "mz",
+   "mzmed",
+   "mzmin",
+   "mzmax",
+   "rt",
+   "rtmed",
+   "rtmin",
+   "rtmax",
+   "npeaks",
+   "peakidx",
+   "ms_level",
+   "maxint",
+   "isotopes",
+   "adduct",
+   "pcgroup",
+   "row ID",
+   "annotation network number",
+   "best ion",
+   "identified by n=",
+   "partners",
+   "neutral M mass",
+   "correlation group ID",
+   "auto MS2 verify"
+  ],
+  "files": true
+ },
+ "featurecounts": {
+  "what": "a featureCounts table",
+  "ids": [
+   "Geneid"
+  ],
+  "known": [
+   "Geneid",
+   "Chr",
+   "Start",
+   "End",
+   "Strand",
+   "Length"
+  ],
+  "files": true
+ }
+}

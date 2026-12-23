@@ -153,3 +153,39 @@ for name, protected in (("conqur", ["group", "age"]), ("conqur_plain", [])):
     db.correct_counts(x, obs, method="conqur", protected=protected, reference_batch="y").to_csv(out / f"counts_{name}.csv")
 db.correct(x.div(x.sum(axis=1), axis=0), obs, method="percentile", group="group", control="a",
            spread_zeros=False).matrix.to_csv(out / "correct_percentile.csv")
+
+# Results of the readers on the files in tests/data/readers, which the R package has in inst/extdata.
+ex = Path(__file__).parent / "data/readers"
+q2 = ex / "qiime2"
+read = {
+    "excel": db.read_table(ex / "table.xlsx", sheet="Data"),
+    "fragpipe": db.read_fragpipe(ex / "fragpipe.tsv"),
+    "fragpipe_counts": db.read_fragpipe(ex / "fragpipe.tsv", quantity="Spectral Count"),
+    "spectronaut": db.read_spectronaut(ex / "spectronaut.tsv"),
+    "proteome_discoverer": db.read_proteome_discoverer(ex / "proteome_discoverer.txt"),
+    "proteome_discoverer_excel": db.read_proteome_discoverer(ex / "proteome_discoverer.xlsx",
+                                                             quantity="Abundances (Normalized)"),
+    "skyline": db.read_skyline(ex / "skyline.csv"),
+    "skyline_molecules": db.read_skyline(ex / "skyline_molecules.csv"),
+    "msstats": db.read_skyline(ex / "msstats.csv"),
+    "mzmine": db.read_mzmine(ex / "mzmine.csv"),
+    "mzmine_modular": db.read_mzmine(ex / "mzmine_modular.csv", quantity="height"),
+    "xcms": db.read_xcms(ex / "xcms.csv"),
+    "progenesis": db.read_progenesis(ex / "progenesis.csv"),
+    "featurecounts": db.read_featurecounts(ex / "featurecounts.txt"),
+    "star": db.read_star(ex / "star", strand="reverse"),
+    "htseq": db.read_htseq(ex / "htseq"),
+    "salmon": db.read_salmon(ex / "salmon"),
+    "salmon_genes": db.read_salmon(ex / "salmon", ex / "salmon/tx2gene.csv"),
+    "tenx_h5": db.read_10x_h5(ex / "tenx.h5"),
+    "tenx_folder": db.read_10x_mtx(ex / "tenx_multiome", feature_type="Gene Expression"),
+    "tenx_atac": db.read_10x_mtx(ex / "tenx_atac"),
+    "biom_json": db.read_biom(ex / "table_json.biom"),
+    "biom_hdf5": db.read_biom(ex / "table_hdf5.biom"),
+    "qiime2": db.read_biom(q2 / "feature-table.tsv", taxonomy=q2 / "taxonomy.tsv", metadata=q2 / "metadata.tsv"),
+}
+values = lambda v: json.loads(v.to_json(orient="values", double_precision=15))
+(out / "readers.json").write_text(json.dumps({name: {
+    "samples": list(s.matrix.index), "features": list(s.matrix.columns), "x": values(s.matrix.T),
+    "obs": {c: values(s.obs[c]) for c in s.obs}, "info": {c: values(s.features[c]) for c in s.features},
+} for name, s in read.items()}, indent=1) + "\n")

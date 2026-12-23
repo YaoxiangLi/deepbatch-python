@@ -1,0 +1,11 @@
+Protein Name,Peptide Modified Sequence,Precursor Charge,Fragment Ion,Product Charge,Isotope Label Type,Condition,BioReplicate,File Name,Area,Standard Type,Truncated
+sp|P00001|ONE,PEPC[+57]TIDEK,2,y7,1,light,A,1,A_1.raw,100.5,,False
+sp|P00001|ONE,PEPC[+57]TIDEK,2,y6,1,light,A,1,A_1.raw,50,,False
+sp|P00001|ONE,PEPC[+57]TIDEK,2,y7,1,light,B,2,B_1.raw,200,,False
+sp|P00001|ONE,PEPC[+57]TIDEK,2,y6,1,light,B,2,B_1.raw,#N/A,,#N/A
+sp|P00001|ONE,PEPC[+57]TIDEK,3,y5,1,light,A,1,A_1.raw,30,,False
+sp|P00001|ONE,PEPC[+57]TIDEK,3,y5,1,light,B,2,B_1.raw,#N/A,,#N/A
+iRT,LGGNEQVTR,2,y7,1,light,A,1,A_1.raw,70,iRT,False
+iRT,LGGNEQVTR,2,y7,1,light,B,2,B_1.raw,0,iRT,False
+Decoys,KEDITPEPC,2,y7,1,light,A,1,A_1.raw,5,Decoy,False
+Decoys,KEDITPEPC,2,y7,1,light,B,2,B_1.raw,5,Decoy,False

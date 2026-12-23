@@ -33,6 +33,9 @@
 - `integrate(method="scvi")`, `read_10x_h5`, and `merge_peaks` for scATAC runs with different peaks.
 - `integrate(method="scanvi")`: scVI guided by known cell types; some cells may be unlabelled. scVI now trains silently.
 - `integrate(method="liger")` through pyliger.
+- Readers for FragPipe, Spectronaut, Proteome Discoverer, Skyline, MSstats, MZmine, XCMS, Progenesis, STAR, HTSeq,
+  Salmon, 10x folders, BIOM, QIIME 2 exports and FCS files. All readers take gzip files and decimal commas, and those
+  for tables also take Excel files.
 - `auto` now uses ComBat, which had the lowest error of the established methods in a benchmark whose rules were
   fixed beforehand. It warns when batch shifts are no larger than their own error.
 - `correct` and `report` take the settings of each method, shown by `list_methods`, and accept your own function as

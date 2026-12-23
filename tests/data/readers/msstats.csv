@@ -1,0 +1,5 @@
+ProteinName,PeptideSequence,PrecursorCharge,FragmentIon,ProductCharge,IsotopeLabelType,Condition,BioReplicate,Run,Intensity
+P00001,PEPTIDEK,2,y7,1,L,A,1,A_1,100
+P00001,PEPTIDEK,2,y7,1,H,A,1,A_1,1000
+P00001,PEPTIDEK,2,y7,1,L,B,2,B_1,NA
+P00001,PEPTIDEK,2,y7,1,H,B,2,B_1,1100

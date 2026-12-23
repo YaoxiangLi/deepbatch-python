@@ -1,0 +1,7 @@
+Molecule List Name,Molecule Name,Precursor Adduct,Product Mz,Replicate Name,Total Area,Sample Type,Acquired Time
+Amino acids,Alanine,[M+H]+,44.05,QC_1,1000.5,Quality Control,2024-01-01 10:00
+Amino acids,Alanine,[M+H]+,62.06,QC_1,1000.5,Quality Control,2024-01-01 10:00
+Amino acids,Alanine,[M+H]+,44.05,S_1,900,Unknown,2024-01-01 10:20
+Amino acids,Alanine,[M+H]+,62.06,S_1,900,Unknown,2024-01-01 10:20
+Amino acids,Serine,[M+H]+,60.04,QC_1,300,Quality Control,2024-01-01 10:00
+Amino acids,Serine,[M+H]+,60.04,S_1,#N/A,Unknown,2024-01-01 10:20

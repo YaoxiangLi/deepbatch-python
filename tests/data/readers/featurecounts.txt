@@ -1,0 +1,4 @@
+# Program:featureCounts v2.0.6; Command:"featureCounts" "-a" "genes.gtf" "-o" "counts.txt" "A_1.bam" "B_1.bam"
+Geneid	Chr	Start	End	Strand	Length	gene_name	/data/bam/A_1.bam	/data/bam/B_1.bam
+G1	chr1;chr1	100;500	200;700	+;+	302	ONE	98	196
+G2	chr2	50	90	-	41	TWO	0	0

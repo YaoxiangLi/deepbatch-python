@@ -1,0 +1,5 @@
+,,,,,Normalised abundance,,,Raw abundance,,,,
+,,,,,A,,B,A,,B,Tags,
+Compound,Neutral mass (Da),m/z,Charge,Retention time (min),A_1,A_2,B_1,A_1,A_2,B_1,Checked,Accepted Description
+1.25_120.0655m/z,,120.0655,1,1.25,5000.5,5100,6000,4000.5,4100,5000,True,"Phenylalanine, fragment"
+3.50_165.0790n,165.079,166.0863,1,3.5,0,3400,3500,0,2400,2500,False,

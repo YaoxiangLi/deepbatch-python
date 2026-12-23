@@ -38,10 +38,15 @@ __all__ += ["DesignCheck", "check_design", "cramers_v", "Detection", "detect", "
             "permutation_tests", "CorrectionResult", "correct", "shrunken_offsets", "compare_methods",
             "list_methods", "cite_methods", "suggest_methods", "report"]
 
-from .readers import (Study, from_anndata, from_mudata, merge_peaks, read_10x_h5, read_diann, read_featurecounts, read_maxquant, read_msdial,
-                      read_table)
+from .readers import (Study, from_anndata, from_mudata, merge_peaks, read_10x_h5, read_10x_mtx, read_biom, read_diann,
+                      read_fcs, read_featurecounts, read_fragpipe, read_htseq, read_maxquant, read_msdial, read_mzmine,
+                      read_progenesis, read_proteome_discoverer, read_salmon, read_skyline, read_spectronaut, read_star,
+                      read_table, read_xcms)
 from .presets import PRESETS, Prepared, prepare
 from .integration import batch_balanced_neighbors, correct_counts, integrate
 
-__all__ += ["merge_peaks", "read_10x_h5", "Study", "from_anndata", "from_mudata", "read_diann", "read_featurecounts", "read_maxquant",
-            "read_msdial", "read_table", "PRESETS", "Prepared", "prepare", "correct_counts", "integrate"]
+__all__ += ["Study", "from_anndata", "from_mudata", "merge_peaks", "read_10x_h5", "read_10x_mtx", "read_biom",
+            "read_diann", "read_fcs", "read_featurecounts", "read_fragpipe", "read_htseq", "read_maxquant", "read_msdial",
+            "read_mzmine", "read_progenesis", "read_proteome_discoverer", "read_salmon", "read_skyline",
+            "read_spectronaut", "read_star", "read_table", "read_xcms", "PRESETS", "Prepared", "prepare",
+            "correct_counts", "integrate"]

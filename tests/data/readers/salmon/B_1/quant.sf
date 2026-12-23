@@ -1,0 +1,4 @@
+Name	Length	EffectiveLength	TPM	NumReads
+T1.1	1000	850.5	10	120.5
+T2.3	1200	1050.5	5	79.0
+T3.1	900	750.5	0	0
