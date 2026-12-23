@@ -1,0 +1,200 @@
+part,setting,method,value,datasets
+error by strength,0.5,center_mean,1.4089,3240
+error by strength,0.5,center_median,1.5786,3240
+error by strength,0.5,combat,0.8947,3240
+error by strength,0.5,eigenms,1.4385,3240
+error by strength,0.5,limma,1.1182,3240
+error by strength,0.5,none,1.0,3240
+error by strength,0.5,quantile,1.5369,3240
+error by strength,0.5,shrink,0.733,3240
+error by strength,0.5,sva,1.3344,3240
+error by strength,0.5,zscore,1.5675,3240
+error by strength,1.0,center_mean,0.8575,3240
+error by strength,1.0,center_median,0.9451,3240
+error by strength,1.0,combat,0.6075,3240
+error by strength,1.0,eigenms,0.8685,3240
+error by strength,1.0,limma,0.7085,3240
+error by strength,1.0,none,1.0,3240
+error by strength,1.0,quantile,1.1608,3240
+error by strength,1.0,shrink,0.5576,3240
+error by strength,1.0,sva,0.8416,3240
+error by strength,1.0,zscore,0.9038,3240
+error by strength,2.0,center_mean,0.5573,3240
+error by strength,2.0,center_median,0.6076,3240
+error by strength,2.0,combat,0.4288,3240
+error by strength,2.0,eigenms,0.545,3240
+error by strength,2.0,limma,0.4735,3240
+error by strength,2.0,none,1.0,3240
+error by strength,2.0,quantile,0.9676,3240
+error by strength,2.0,shrink,0.4155,3240
+error by strength,2.0,sva,0.6009,3240
+error by strength,2.0,zscore,0.5738,3240
+error by batches,2.0,center_mean,0.7709,3240
+error by batches,2.0,center_median,0.8376,3240
+error by batches,2.0,combat,0.5485,3240
+error by batches,2.0,eigenms,1.0125,3240
+error by batches,2.0,limma,0.6253,3240
+error by batches,2.0,none,1.0,3240
+error by batches,2.0,quantile,1.1444,3240
+error by batches,2.0,shrink,0.5258,3240
+error by batches,2.0,sva,0.858,3240
+error by batches,2.0,zscore,0.8039,3240
+error by batches,4.0,center_mean,0.8981,3240
+error by batches,4.0,center_median,0.9945,3240
+error by batches,4.0,combat,0.6222,3240
+error by batches,4.0,eigenms,0.8675,3240
+error by batches,4.0,limma,0.7382,3240
+error by batches,4.0,none,1.0,3240
+error by batches,4.0,quantile,1.2029,3240
+error by batches,4.0,shrink,0.5548,3240
+error by batches,4.0,sva,0.8728,3240
+error by batches,4.0,zscore,0.9599,3240
+error by batches,8.0,center_mean,0.9725,3240
+error by batches,8.0,center_median,1.0881,3240
+error by batches,8.0,combat,0.683,3240
+error by batches,8.0,eigenms,0.7752,3240
+error by batches,8.0,limma,0.8128,3240
+error by batches,8.0,none,1.0,3240
+error by batches,8.0,quantile,1.254,3240
+error by batches,8.0,shrink,0.5823,3240
+error by batches,8.0,sva,0.9011,3240
+error by batches,8.0,zscore,1.0535,3240
+error by subjects_per_batch,12.0,center_mean,0.9685,4860
+error by subjects_per_batch,12.0,center_median,1.0743,4860
+error by subjects_per_batch,12.0,combat,0.7022,4860
+error by subjects_per_batch,12.0,eigenms,0.9966,4860
+error by subjects_per_batch,12.0,limma,0.8408,4860
+error by subjects_per_batch,12.0,none,1.0,4860
+error by subjects_per_batch,12.0,quantile,1.1964,4860
+error by subjects_per_batch,12.0,shrink,0.6121,4860
+error by subjects_per_batch,12.0,sva,0.8871,4860
+error by subjects_per_batch,12.0,zscore,1.0547,4860
+error by subjects_per_batch,32.0,center_mean,0.7931,4860
+error by subjects_per_batch,32.0,center_median,0.8719,4860
+error by subjects_per_batch,32.0,combat,0.5394,4860
+error by subjects_per_batch,32.0,eigenms,0.7766,4860
+error by subjects_per_batch,32.0,limma,0.6186,4860
+error by subjects_per_batch,32.0,none,1.0,4860
+error by subjects_per_batch,32.0,quantile,1.2028,4860
+error by subjects_per_batch,32.0,shrink,0.501,4860
+error by subjects_per_batch,32.0,sva,0.8673,4860
+error by subjects_per_batch,32.0,zscore,0.8259,4860
+error by confounding,0.0,center_mean,0.7279,3240
+error by confounding,0.0,center_median,0.8208,3240
+error by confounding,0.0,combat,0.5933,3240
+error by confounding,0.0,eigenms,0.6687,3240
+error by confounding,0.0,limma,0.6884,3240
+error by confounding,0.0,none,1.0,3240
+error by confounding,0.0,quantile,1.1971,3240
+error by confounding,0.0,shrink,0.5377,3240
+error by confounding,0.0,sva,0.7126,3240
+error by confounding,0.0,zscore,0.7902,3240
+error by confounding,0.5,center_mean,0.8473,3240
+error by confounding,0.5,center_median,0.9446,3240
+error by confounding,0.5,combat,0.6027,3240
+error by confounding,0.5,eigenms,0.8557,3240
+error by confounding,0.5,limma,0.7042,3240
+error by confounding,0.5,none,1.0,3240
+error by confounding,0.5,quantile,1.1988,3240
+error by confounding,0.5,shrink,0.545,3240
+error by confounding,0.5,sva,0.8383,3240
+error by confounding,0.5,zscore,0.9002,3240
+error by confounding,1.0,center_mean,1.0916,3240
+error by confounding,1.0,center_median,1.1691,3240
+error by confounding,1.0,combat,0.6519,3240
+error by confounding,1.0,eigenms,1.1899,3240
+error by confounding,1.0,limma,0.7739,3240
+error by confounding,1.0,none,1.0,3240
+error by confounding,1.0,quantile,1.2029,3240
+error by confounding,1.0,shrink,0.5796,3240
+error by confounding,1.0,sva,1.1297,3240
+error by confounding,1.0,zscore,1.1429,3240
+seconds,200,auto,0.0297,
+seconds,1000,auto,0.0322,
+seconds,200,center_mean,0.0145,
+seconds,1000,center_mean,0.0155,
+seconds,200,center_median,0.0156,
+seconds,1000,center_median,0.0203,
+seconds,200,combat,0.025,
+seconds,1000,combat,0.0303,
+seconds,200,eigenms,0.2572,
+seconds,1000,eigenms,0.8945,
+seconds,200,limma,0.0199,
+seconds,1000,limma,0.0214,
+seconds,200,none,0.0142,
+seconds,1000,none,0.0149,
+seconds,200,qc_drift,0.0317,
+seconds,1000,qc_drift,0.0362,
+seconds,200,qc_rfsc,1.0254,
+seconds,1000,qc_rfsc,5.2445,
+seconds,200,qc_spline,0.0283,
+seconds,1000,qc_spline,0.0444,
+seconds,200,quantile,0.0208,
+seconds,1000,quantile,0.0342,
+seconds,200,ratio,0.0207,
+seconds,1000,ratio,0.022,
+seconds,200,serrf,151.7746,
+seconds,1000,serrf,758.0028,
+seconds,200,shrink,0.0239,
+seconds,1000,shrink,0.0292,
+seconds,200,sva,0.1154,
+seconds,1000,sva,0.3907,
+seconds,200,waveica,7.7833,
+seconds,1000,waveica,12.9403,
+seconds,200,zscore,0.0147,
+seconds,1000,zscore,0.0165,
+"added later, relative error",atac replicate,center_mean,0.9517,1
+"added later, relative error",atac replicate,center_median,1.1283,1
+"added later, relative error",atac replicate,combat,0.8016,1
+"added later, relative error",atac replicate,conqur,,1
+"added later, relative error",atac replicate,eigenms,,1
+"added later, relative error",atac replicate,limma,0.9517,1
+"added later, relative error",atac replicate,none,1.0,1
+"added later, relative error",atac replicate,quantile,0.3371,1
+"added later, relative error",atac replicate,shrink,0.8393,1
+"added later, relative error",atac replicate,sva,,1
+"added later, relative error",atac replicate,zscore,0.87,1
+"added later, relative error",crc effect,center_mean,0.7358,1
+"added later, relative error",crc effect,center_median,0.8881,1
+"added later, relative error",crc effect,combat,0.7643,1
+"added later, relative error",crc effect,conqur,1.4358,1
+"added later, relative error",crc effect,eigenms,1.0,1
+"added later, relative error",crc effect,limma,0.812,1
+"added later, relative error",crc effect,none,1.0,1
+"added later, relative error",crc effect,quantile,0.9503,1
+"added later, relative error",crc effect,shrink,0.7604,1
+"added later, relative error",crc effect,sva,0.9517,1
+"added later, relative error",crc effect,zscore,0.7392,1
+"added later, relative error",digestion effect,center_mean,0.8937,1
+"added later, relative error",digestion effect,center_median,0.9364,1
+"added later, relative error",digestion effect,combat,0.8723,1
+"added later, relative error",digestion effect,conqur,1.2629,1
+"added later, relative error",digestion effect,eigenms,1.0,1
+"added later, relative error",digestion effect,limma,0.8824,1
+"added later, relative error",digestion effect,none,1.0,1
+"added later, relative error",digestion effect,quantile,0.9651,1
+"added later, relative error",digestion effect,shrink,0.8805,1
+"added later, relative error",digestion effect,sva,1.0668,1
+"added later, relative error",digestion effect,zscore,0.9248,1
+"added later, change without a batch effect",crc,center_mean,0.0861,1
+"added later, change without a batch effect",crc,center_median,0.1132,1
+"added later, change without a batch effect",crc,combat,0.0616,1
+"added later, change without a batch effect",crc,conqur,0.2872,1
+"added later, change without a batch effect",crc,eigenms,0.5603,1
+"added later, change without a batch effect",crc,limma,0.0861,1
+"added later, change without a batch effect",crc,none,0.0,1
+"added later, change without a batch effect",crc,quantile,0.2769,1
+"added later, change without a batch effect",crc,shrink,0.0566,1
+"added later, change without a batch effect",crc,sva,0.5769,1
+"added later, change without a batch effect",crc,zscore,0.1228,1
+"added later, change without a batch effect",digestion,center_mean,0.2031,1
+"added later, change without a batch effect",digestion,center_median,0.2584,1
+"added later, change without a batch effect",digestion,combat,0.1081,1
+"added later, change without a batch effect",digestion,conqur,0.4267,1
+"added later, change without a batch effect",digestion,eigenms,0.6287,1
+"added later, change without a batch effect",digestion,limma,0.2017,1
+"added later, change without a batch effect",digestion,none,0.0,1
+"added later, change without a batch effect",digestion,quantile,0.3193,1
+"added later, change without a batch effect",digestion,shrink,0.0551,1
+"added later, change without a batch effect",digestion,sva,0.6434,1
+"added later, change without a batch effect",digestion,zscore,0.2697,1

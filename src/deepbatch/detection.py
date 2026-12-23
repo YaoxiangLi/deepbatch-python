@@ -523,7 +523,10 @@ def detect(data, obs, *, batch="batch", protected=(), methods=None, permutations
     unadjusted = {"silhouette", "gpca", "kruskal", "energy", "lisi", "knn_rejection", "feature_scale", "classifier",
                   "anosim", "mmd"}
     for name in methods:
-        note = "not adjusted for protected covariates" if protected and name in unadjusted else ""
+        notes = ["not adjusted for protected covariates"] if protected and name in unadjusted else []
+        if name == "feature_scale" and b.value_counts().min() < 10:
+            notes.append("often wrong with fewer than ten samples in a batch")
+        note = "; ".join(notes)
         try:
             for metric, value in dict(run(name)).items():
                 rows.append((name, metric, float(value), "ok" if np.isfinite(value) else "undefined", note))

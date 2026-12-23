@@ -55,7 +55,7 @@ deepbatch report table.csv samples.csv --type proteomics --protect group -o repo
 
 - [Which method should I use?](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/choosing.md)
 - [All methods](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/methods/README.md), one page each, with when to use them, when not to, and the paper
-- [Why ComBat is the default](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/benchmark.md), and what our benchmark cannot tell
+- [Benchmarks, and why ComBat is the default](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/benchmark.md), and what our benchmark cannot tell
 - Tutorials on public data: [RNA-seq](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/rnaseq.md), [ATAC-seq](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/atac.md),
   [metabolomics](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/metabolomics.md), [single-cell RNA](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/scrna.md) and
   [single-cell ATAC](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/scatac.md)

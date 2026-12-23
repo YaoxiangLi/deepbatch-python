@@ -102,6 +102,27 @@ class DetectionTests(unittest.TestCase):
             db.pvca(x, obs.rename(columns={"group": "residual"}), protected="residual")
 
 
+class SmallBatchTests(unittest.TestCase):
+    def test_spread_test_warns_in_small_batches(self):
+        x = pd.DataFrame(np.random.default_rng(0).normal(size=(20, 30)), [f"s{i}" for i in range(20)], [f"f{i}" for i in range(30)])
+        for size, warned in ((6, True), (10, False)):
+            obs = pd.DataFrame({"batch": ["a"] * size + ["b"] * size}, x.index[:2 * size])
+            note = db.detect(x.loc[obs.index], obs, methods=["feature_scale"]).table.note.iloc[0]
+            self.assertEqual("fewer than ten" in note, warned)
+
+
+class SpeedTests(unittest.TestCase):
+    def test_few_components_equal_the_full_decomposition(self):
+        from deepbatch.presets import _components
+        r = np.random.default_rng(0)
+        y = r.normal(size=(1100, 25)) @ r.normal(size=(25, 1050)) + r.normal(size=(1100, 1050))
+        for z in (y - y.mean(axis=0), y.T - y.T.mean(axis=0)):
+            u, s, _ = np.linalg.svd(z, full_matrices=False)
+            fast = _components(z, 20)
+            np.testing.assert_allclose(np.abs(fast), np.abs(u[:, :20] * s[:20]), atol=1e-6)
+            self.assertTrue((fast[np.abs(fast).argmax(0), range(20)] > 0).all())
+
+
 class CommandTests(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()

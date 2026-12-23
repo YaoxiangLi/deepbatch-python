@@ -1,0 +1,404 @@
+method,metric,value,type,dataset
+combat,Isolated labels,0.5745,Bio conservation,atac
+harmony,Isolated labels,0.6509,Bio conservation,atac
+liger_r,Isolated labels,0.4195,Bio conservation,atac
+limma,Isolated labels,0.5577,Bio conservation,atac
+none,Isolated labels,0.6808,Bio conservation,atac
+scanorama,Isolated labels,0.6078,Bio conservation,atac
+scanvi,Isolated labels,0.6029,Bio conservation,atac
+scvi,Isolated labels,0.5789,Bio conservation,atac
+signac,Isolated labels,0.6201,Bio conservation,atac
+combat,KMeans NMI,0.3936,Bio conservation,atac
+harmony,KMeans NMI,0.664,Bio conservation,atac
+liger_r,KMeans NMI,0.0341,Bio conservation,atac
+limma,KMeans NMI,0.3282,Bio conservation,atac
+none,KMeans NMI,0.5086,Bio conservation,atac
+scanorama,KMeans NMI,0.4314,Bio conservation,atac
+scanvi,KMeans NMI,0.7167,Bio conservation,atac
+scvi,KMeans NMI,0.5691,Bio conservation,atac
+signac,KMeans NMI,0.6423,Bio conservation,atac
+combat,KMeans ARI,0.2892,Bio conservation,atac
+harmony,KMeans ARI,0.7195,Bio conservation,atac
+liger_r,KMeans ARI,-0.016,Bio conservation,atac
+limma,KMeans ARI,0.2548,Bio conservation,atac
+none,KMeans ARI,0.304,Bio conservation,atac
+scanorama,KMeans ARI,0.2509,Bio conservation,atac
+scanvi,KMeans ARI,0.595,Bio conservation,atac
+scvi,KMeans ARI,0.4337,Bio conservation,atac
+signac,KMeans ARI,0.5855,Bio conservation,atac
+combat,Silhouette label,0.5233,Bio conservation,atac
+harmony,Silhouette label,0.5901,Bio conservation,atac
+liger_r,Silhouette label,0.44,Bio conservation,atac
+limma,Silhouette label,0.5114,Bio conservation,atac
+none,Silhouette label,0.5701,Bio conservation,atac
+scanorama,Silhouette label,0.5498,Bio conservation,atac
+scanvi,Silhouette label,0.5988,Bio conservation,atac
+scvi,Silhouette label,0.5784,Bio conservation,atac
+signac,Silhouette label,0.5287,Bio conservation,atac
+combat,cLISI,0.9937,Bio conservation,atac
+harmony,cLISI,0.9994,Bio conservation,atac
+liger_r,cLISI,0.6793,Bio conservation,atac
+limma,cLISI,0.9968,Bio conservation,atac
+none,cLISI,1.0,Bio conservation,atac
+scanorama,cLISI,0.9994,Bio conservation,atac
+scanvi,cLISI,0.9996,Bio conservation,atac
+scvi,cLISI,0.9972,Bio conservation,atac
+signac,cLISI,0.9912,Bio conservation,atac
+combat,BRAS,0.7529,Batch correction,atac
+harmony,BRAS,0.8395,Batch correction,atac
+liger_r,BRAS,0.6851,Batch correction,atac
+limma,BRAS,0.6968,Batch correction,atac
+none,BRAS,0.6327,Batch correction,atac
+scanorama,BRAS,0.6374,Batch correction,atac
+scanvi,BRAS,0.8295,Batch correction,atac
+scvi,BRAS,0.8292,Batch correction,atac
+signac,BRAS,0.8523,Batch correction,atac
+combat,iLISI,0.0857,Batch correction,atac
+harmony,iLISI,0.1702,Batch correction,atac
+liger_r,iLISI,0.6541,Batch correction,atac
+limma,iLISI,0.0091,Batch correction,atac
+none,iLISI,0.001,Batch correction,atac
+scanorama,iLISI,0.087,Batch correction,atac
+scanvi,iLISI,0.29,Batch correction,atac
+scvi,iLISI,0.3066,Batch correction,atac
+signac,iLISI,0.1383,Batch correction,atac
+combat,KBET,0.0731,Batch correction,atac
+harmony,KBET,0.228,Batch correction,atac
+liger_r,KBET,0.1685,Batch correction,atac
+limma,KBET,0.0334,Batch correction,atac
+none,KBET,0.0079,Batch correction,atac
+scanorama,KBET,0.1275,Batch correction,atac
+scanvi,KBET,0.2272,Batch correction,atac
+scvi,KBET,0.2043,Batch correction,atac
+signac,KBET,0.1537,Batch correction,atac
+combat,Graph connectivity,0.9927,Batch correction,atac
+harmony,Graph connectivity,0.9909,Batch correction,atac
+liger_r,Graph connectivity,0.6101,Batch correction,atac
+limma,Graph connectivity,0.9961,Batch correction,atac
+none,Graph connectivity,0.9922,Batch correction,atac
+scanorama,Graph connectivity,0.9953,Batch correction,atac
+scanvi,Graph connectivity,0.9967,Batch correction,atac
+scvi,Graph connectivity,0.9922,Batch correction,atac
+signac,Graph connectivity,0.9899,Batch correction,atac
+combat,PCR comparison,0.9987,Batch correction,atac
+harmony,PCR comparison,0.5317,Batch correction,atac
+liger_r,PCR comparison,0.9605,Batch correction,atac
+limma,PCR comparison,1.0,Batch correction,atac
+none,PCR comparison,0.0,Batch correction,atac
+scanorama,PCR comparison,0.0,Batch correction,atac
+scanvi,PCR comparison,0.6957,Batch correction,atac
+scvi,PCR comparison,0.7879,Batch correction,atac
+signac,PCR comparison,0.7752,Batch correction,atac
+combat,Batch correction,0.5806,Aggregate score,atac
+harmony,Batch correction,0.5521,Aggregate score,atac
+liger_r,Batch correction,0.6156,Aggregate score,atac
+limma,Batch correction,0.5471,Aggregate score,atac
+none,Batch correction,0.3267,Aggregate score,atac
+scanorama,Batch correction,0.3694,Aggregate score,atac
+scanvi,Batch correction,0.6078,Aggregate score,atac
+scvi,Batch correction,0.624,Aggregate score,atac
+signac,Batch correction,0.5819,Aggregate score,atac
+combat,Bio conservation,0.5549,Aggregate score,atac
+harmony,Bio conservation,0.7248,Aggregate score,atac
+liger_r,Bio conservation,0.3114,Aggregate score,atac
+limma,Bio conservation,0.5298,Aggregate score,atac
+none,Bio conservation,0.6127,Aggregate score,atac
+scanorama,Bio conservation,0.5679,Aggregate score,atac
+scanvi,Bio conservation,0.7026,Aggregate score,atac
+scvi,Bio conservation,0.6315,Aggregate score,atac
+signac,Bio conservation,0.6735,Aggregate score,atac
+combat,Total,0.5652,Aggregate score,atac
+harmony,Total,0.6557,Aggregate score,atac
+liger_r,Total,0.4331,Aggregate score,atac
+limma,Total,0.5367,Aggregate score,atac
+none,Total,0.4983,Aggregate score,atac
+scanorama,Total,0.4885,Aggregate score,atac
+scanvi,Total,0.6647,Aggregate score,atac
+scvi,Total,0.6285,Aggregate score,atac
+signac,Total,0.6369,Aggregate score,atac
+combat,Isolated labels,0.6085,Bio conservation,immune
+harmony,Isolated labels,0.6347,Bio conservation,immune
+liger_r,Isolated labels,0.5376,Bio conservation,immune
+limma,Isolated labels,0.6047,Bio conservation,immune
+mnn,Isolated labels,0.6152,Bio conservation,immune
+none,Isolated labels,0.6513,Bio conservation,immune
+scanorama,Isolated labels,0.6126,Bio conservation,immune
+scanvi,Isolated labels,0.6689,Bio conservation,immune
+scvi,Isolated labels,0.645,Bio conservation,immune
+seurat_cca,Isolated labels,0.5343,Bio conservation,immune
+seurat_rpca,Isolated labels,0.5572,Bio conservation,immune
+combat,KMeans NMI,0.6407,Bio conservation,immune
+harmony,KMeans NMI,0.7374,Bio conservation,immune
+liger_r,KMeans NMI,0.6766,Bio conservation,immune
+limma,KMeans NMI,0.6582,Bio conservation,immune
+mnn,KMeans NMI,0.7088,Bio conservation,immune
+none,KMeans NMI,0.6627,Bio conservation,immune
+scanorama,KMeans NMI,0.7116,Bio conservation,immune
+scanvi,KMeans NMI,0.768,Bio conservation,immune
+scvi,KMeans NMI,0.6999,Bio conservation,immune
+seurat_cca,KMeans NMI,0.677,Bio conservation,immune
+seurat_rpca,KMeans NMI,0.7172,Bio conservation,immune
+combat,KMeans ARI,0.4153,Bio conservation,immune
+harmony,KMeans ARI,0.5331,Bio conservation,immune
+liger_r,KMeans ARI,0.5479,Bio conservation,immune
+limma,KMeans ARI,0.4234,Bio conservation,immune
+mnn,KMeans ARI,0.4583,Bio conservation,immune
+none,KMeans ARI,0.43,Bio conservation,immune
+scanorama,KMeans ARI,0.4597,Bio conservation,immune
+scanvi,KMeans ARI,0.554,Bio conservation,immune
+scvi,KMeans ARI,0.5232,Bio conservation,immune
+seurat_cca,KMeans ARI,0.4901,Bio conservation,immune
+seurat_rpca,KMeans ARI,0.5068,Bio conservation,immune
+combat,Silhouette label,0.5772,Bio conservation,immune
+harmony,Silhouette label,0.5873,Bio conservation,immune
+liger_r,Silhouette label,0.5354,Bio conservation,immune
+limma,Silhouette label,0.5798,Bio conservation,immune
+mnn,Silhouette label,0.5919,Bio conservation,immune
+none,Silhouette label,0.5649,Bio conservation,immune
+scanorama,Silhouette label,0.583,Bio conservation,immune
+scanvi,Silhouette label,0.6167,Bio conservation,immune
+scvi,Silhouette label,0.5758,Bio conservation,immune
+seurat_cca,Silhouette label,0.558,Bio conservation,immune
+seurat_rpca,Silhouette label,0.5905,Bio conservation,immune
+combat,cLISI,0.9987,Bio conservation,immune
+harmony,cLISI,0.9976,Bio conservation,immune
+liger_r,cLISI,0.9897,Bio conservation,immune
+limma,cLISI,0.999,Bio conservation,immune
+mnn,cLISI,0.9981,Bio conservation,immune
+none,cLISI,0.9995,Bio conservation,immune
+scanorama,cLISI,0.9982,Bio conservation,immune
+scanvi,cLISI,1.0,Bio conservation,immune
+scvi,cLISI,0.9977,Bio conservation,immune
+seurat_cca,cLISI,0.9923,Bio conservation,immune
+seurat_rpca,cLISI,0.9967,Bio conservation,immune
+combat,BRAS,0.5929,Batch correction,immune
+harmony,BRAS,0.7613,Batch correction,immune
+liger_r,BRAS,0.7046,Batch correction,immune
+limma,BRAS,0.5614,Batch correction,immune
+mnn,BRAS,0.7075,Batch correction,immune
+none,BRAS,0.5398,Batch correction,immune
+scanorama,BRAS,0.6951,Batch correction,immune
+scanvi,BRAS,0.696,Batch correction,immune
+scvi,BRAS,0.6883,Batch correction,immune
+seurat_cca,BRAS,0.6953,Batch correction,immune
+seurat_rpca,BRAS,0.7104,Batch correction,immune
+combat,iLISI,0.0384,Batch correction,immune
+harmony,iLISI,0.2832,Batch correction,immune
+liger_r,iLISI,0.3108,Batch correction,immune
+limma,iLISI,0.0353,Batch correction,immune
+mnn,iLISI,0.1942,Batch correction,immune
+none,iLISI,0.0531,Batch correction,immune
+scanorama,iLISI,0.1531,Batch correction,immune
+scanvi,iLISI,0.2139,Batch correction,immune
+scvi,iLISI,0.2188,Batch correction,immune
+seurat_cca,iLISI,0.307,Batch correction,immune
+seurat_rpca,iLISI,0.2809,Batch correction,immune
+combat,KBET,0.1691,Batch correction,immune
+harmony,KBET,0.5799,Batch correction,immune
+liger_r,KBET,0.631,Batch correction,immune
+limma,KBET,0.1952,Batch correction,immune
+mnn,KBET,0.5054,Batch correction,immune
+none,KBET,0.2939,Batch correction,immune
+scanorama,KBET,0.3789,Batch correction,immune
+scanvi,KBET,0.4154,Batch correction,immune
+scvi,KBET,0.4306,Batch correction,immune
+seurat_cca,KBET,0.4909,Batch correction,immune
+seurat_rpca,KBET,0.57,Batch correction,immune
+combat,Graph connectivity,0.9469,Batch correction,immune
+harmony,Graph connectivity,0.9668,Batch correction,immune
+liger_r,Graph connectivity,0.8642,Batch correction,immune
+limma,Graph connectivity,0.8948,Batch correction,immune
+mnn,Graph connectivity,0.9569,Batch correction,immune
+none,Graph connectivity,0.9337,Batch correction,immune
+scanorama,Graph connectivity,0.9791,Batch correction,immune
+scanvi,Graph connectivity,0.9737,Batch correction,immune
+scvi,Graph connectivity,0.9488,Batch correction,immune
+seurat_cca,Graph connectivity,0.9728,Batch correction,immune
+seurat_rpca,Graph connectivity,0.9502,Batch correction,immune
+combat,PCR comparison,0.8428,Batch correction,immune
+harmony,PCR comparison,0.5984,Batch correction,immune
+liger_r,PCR comparison,0.8868,Batch correction,immune
+limma,PCR comparison,1.0,Batch correction,immune
+mnn,PCR comparison,0.4775,Batch correction,immune
+none,PCR comparison,0.0,Batch correction,immune
+scanorama,PCR comparison,0.4004,Batch correction,immune
+scanvi,PCR comparison,0.6873,Batch correction,immune
+scvi,PCR comparison,0.7729,Batch correction,immune
+seurat_cca,PCR comparison,0.8423,Batch correction,immune
+seurat_rpca,PCR comparison,0.7835,Batch correction,immune
+combat,Batch correction,0.518,Aggregate score,immune
+harmony,Batch correction,0.6379,Aggregate score,immune
+liger_r,Batch correction,0.6795,Aggregate score,immune
+limma,Batch correction,0.5373,Aggregate score,immune
+mnn,Batch correction,0.5683,Aggregate score,immune
+none,Batch correction,0.3641,Aggregate score,immune
+scanorama,Batch correction,0.5213,Aggregate score,immune
+scanvi,Batch correction,0.5973,Aggregate score,immune
+scvi,Batch correction,0.6119,Aggregate score,immune
+seurat_cca,Batch correction,0.6617,Aggregate score,immune
+seurat_rpca,Batch correction,0.659,Aggregate score,immune
+combat,Bio conservation,0.6481,Aggregate score,immune
+harmony,Bio conservation,0.698,Aggregate score,immune
+liger_r,Bio conservation,0.6574,Aggregate score,immune
+limma,Bio conservation,0.653,Aggregate score,immune
+mnn,Bio conservation,0.6745,Aggregate score,immune
+none,Bio conservation,0.6617,Aggregate score,immune
+scanorama,Bio conservation,0.673,Aggregate score,immune
+scanvi,Bio conservation,0.7215,Aggregate score,immune
+scvi,Bio conservation,0.6883,Aggregate score,immune
+seurat_cca,Bio conservation,0.6503,Aggregate score,immune
+seurat_rpca,Bio conservation,0.6737,Aggregate score,immune
+combat,Total,0.596,Aggregate score,immune
+harmony,Total,0.674,Aggregate score,immune
+liger_r,Total,0.6663,Aggregate score,immune
+limma,Total,0.6067,Aggregate score,immune
+mnn,Total,0.632,Aggregate score,immune
+none,Total,0.5426,Aggregate score,immune
+scanorama,Total,0.6123,Aggregate score,immune
+scanvi,Total,0.6718,Aggregate score,immune
+scvi,Total,0.6577,Aggregate score,immune
+seurat_cca,Total,0.6549,Aggregate score,immune
+seurat_rpca,Total,0.6678,Aggregate score,immune
+combat,Isolated labels,0.5835,Bio conservation,pancreas
+harmony,Isolated labels,0.6522,Bio conservation,pancreas
+liger_r,Isolated labels,0.3695,Bio conservation,pancreas
+limma,Isolated labels,0.5485,Bio conservation,pancreas
+mnn,Isolated labels,0.5607,Bio conservation,pancreas
+none,Isolated labels,0.7512,Bio conservation,pancreas
+scanorama,Isolated labels,0.5699,Bio conservation,pancreas
+scanvi,Isolated labels,0.7029,Bio conservation,pancreas
+scvi,Isolated labels,0.7066,Bio conservation,pancreas
+seurat_cca,Isolated labels,0.7243,Bio conservation,pancreas
+seurat_rpca,Isolated labels,0.7572,Bio conservation,pancreas
+combat,KMeans NMI,0.7713,Bio conservation,pancreas
+harmony,KMeans NMI,0.8393,Bio conservation,pancreas
+liger_r,KMeans NMI,0.7765,Bio conservation,pancreas
+limma,KMeans NMI,0.7756,Bio conservation,pancreas
+mnn,KMeans NMI,0.774,Bio conservation,pancreas
+none,KMeans NMI,0.6421,Bio conservation,pancreas
+scanorama,KMeans NMI,0.7694,Bio conservation,pancreas
+scanvi,KMeans NMI,0.8064,Bio conservation,pancreas
+scvi,KMeans NMI,0.7592,Bio conservation,pancreas
+seurat_cca,KMeans NMI,0.8337,Bio conservation,pancreas
+seurat_rpca,KMeans NMI,0.8399,Bio conservation,pancreas
+combat,KMeans ARI,0.6618,Bio conservation,pancreas
+harmony,KMeans ARI,0.8318,Bio conservation,pancreas
+liger_r,KMeans ARI,0.7235,Bio conservation,pancreas
+limma,KMeans ARI,0.644,Bio conservation,pancreas
+mnn,KMeans ARI,0.5875,Bio conservation,pancreas
+none,KMeans ARI,0.4554,Bio conservation,pancreas
+scanorama,KMeans ARI,0.6065,Bio conservation,pancreas
+scanvi,KMeans ARI,0.6361,Bio conservation,pancreas
+scvi,KMeans ARI,0.5697,Bio conservation,pancreas
+seurat_cca,KMeans ARI,0.8844,Bio conservation,pancreas
+seurat_rpca,KMeans ARI,0.8241,Bio conservation,pancreas
+combat,Silhouette label,0.6241,Bio conservation,pancreas
+harmony,Silhouette label,0.6814,Bio conservation,pancreas
+liger_r,Silhouette label,0.6507,Bio conservation,pancreas
+limma,Silhouette label,0.6179,Bio conservation,pancreas
+mnn,Silhouette label,0.6696,Bio conservation,pancreas
+none,Silhouette label,0.6014,Bio conservation,pancreas
+scanorama,Silhouette label,0.6594,Bio conservation,pancreas
+scanvi,Silhouette label,0.6436,Bio conservation,pancreas
+scvi,Silhouette label,0.6203,Bio conservation,pancreas
+seurat_cca,Silhouette label,0.6848,Bio conservation,pancreas
+seurat_rpca,Silhouette label,0.7105,Bio conservation,pancreas
+combat,cLISI,1.0,Bio conservation,pancreas
+harmony,cLISI,1.0,Bio conservation,pancreas
+liger_r,cLISI,1.0,Bio conservation,pancreas
+limma,cLISI,1.0,Bio conservation,pancreas
+mnn,cLISI,1.0,Bio conservation,pancreas
+none,cLISI,1.0,Bio conservation,pancreas
+scanorama,cLISI,1.0,Bio conservation,pancreas
+scanvi,cLISI,1.0,Bio conservation,pancreas
+scvi,cLISI,1.0,Bio conservation,pancreas
+seurat_cca,cLISI,1.0,Bio conservation,pancreas
+seurat_rpca,cLISI,1.0,Bio conservation,pancreas
+combat,BRAS,0.7172,Batch correction,pancreas
+harmony,BRAS,0.7516,Batch correction,pancreas
+liger_r,BRAS,0.7565,Batch correction,pancreas
+limma,BRAS,0.6161,Batch correction,pancreas
+mnn,BRAS,0.7387,Batch correction,pancreas
+none,BRAS,0.4526,Batch correction,pancreas
+scanorama,BRAS,0.6889,Batch correction,pancreas
+scanvi,BRAS,0.7257,Batch correction,pancreas
+scvi,BRAS,0.7284,Batch correction,pancreas
+seurat_cca,BRAS,0.7675,Batch correction,pancreas
+seurat_rpca,BRAS,0.7316,Batch correction,pancreas
+combat,iLISI,0.0488,Batch correction,pancreas
+harmony,iLISI,0.2102,Batch correction,pancreas
+liger_r,iLISI,0.4061,Batch correction,pancreas
+limma,iLISI,0.0077,Batch correction,pancreas
+mnn,iLISI,0.1792,Batch correction,pancreas
+none,iLISI,0.0026,Batch correction,pancreas
+scanorama,iLISI,0.0799,Batch correction,pancreas
+scanvi,iLISI,0.1774,Batch correction,pancreas
+scvi,iLISI,0.1841,Batch correction,pancreas
+seurat_cca,iLISI,0.2908,Batch correction,pancreas
+seurat_rpca,iLISI,0.2548,Batch correction,pancreas
+combat,KBET,0.2798,Batch correction,pancreas
+harmony,KBET,0.5153,Batch correction,pancreas
+liger_r,KBET,0.5942,Batch correction,pancreas
+limma,KBET,0.2627,Batch correction,pancreas
+mnn,KBET,0.3954,Batch correction,pancreas
+none,KBET,0.2857,Batch correction,pancreas
+scanorama,KBET,0.2653,Batch correction,pancreas
+scanvi,KBET,0.3788,Batch correction,pancreas
+scvi,KBET,0.3764,Batch correction,pancreas
+seurat_cca,KBET,0.5937,Batch correction,pancreas
+seurat_rpca,KBET,0.5433,Batch correction,pancreas
+combat,Graph connectivity,0.9646,Batch correction,pancreas
+harmony,Graph connectivity,0.9726,Batch correction,pancreas
+liger_r,Graph connectivity,0.8391,Batch correction,pancreas
+limma,Graph connectivity,0.9702,Batch correction,pancreas
+mnn,Graph connectivity,0.9667,Batch correction,pancreas
+none,Graph connectivity,0.9637,Batch correction,pancreas
+scanorama,Graph connectivity,0.9676,Batch correction,pancreas
+scanvi,Graph connectivity,0.9877,Batch correction,pancreas
+scvi,Graph connectivity,0.9834,Batch correction,pancreas
+seurat_cca,Graph connectivity,0.975,Batch correction,pancreas
+seurat_rpca,Graph connectivity,0.9811,Batch correction,pancreas
+combat,PCR comparison,0.9951,Batch correction,pancreas
+harmony,PCR comparison,0.7209,Batch correction,pancreas
+liger_r,PCR comparison,0.8796,Batch correction,pancreas
+limma,PCR comparison,1.0,Batch correction,pancreas
+mnn,PCR comparison,0.4706,Batch correction,pancreas
+none,PCR comparison,0.0,Batch correction,pancreas
+scanorama,PCR comparison,0.3246,Batch correction,pancreas
+scanvi,PCR comparison,0.5985,Batch correction,pancreas
+scvi,PCR comparison,0.6332,Batch correction,pancreas
+seurat_cca,PCR comparison,0.8017,Batch correction,pancreas
+seurat_rpca,PCR comparison,0.7544,Batch correction,pancreas
+combat,Batch correction,0.6011,Aggregate score,pancreas
+harmony,Batch correction,0.6341,Aggregate score,pancreas
+liger_r,Batch correction,0.6951,Aggregate score,pancreas
+limma,Batch correction,0.5713,Aggregate score,pancreas
+mnn,Batch correction,0.5501,Aggregate score,pancreas
+none,Batch correction,0.3409,Aggregate score,pancreas
+scanorama,Batch correction,0.4653,Aggregate score,pancreas
+scanvi,Batch correction,0.5736,Aggregate score,pancreas
+scvi,Batch correction,0.5811,Aggregate score,pancreas
+seurat_cca,Batch correction,0.6858,Aggregate score,pancreas
+seurat_rpca,Batch correction,0.653,Aggregate score,pancreas
+combat,Bio conservation,0.7282,Aggregate score,pancreas
+harmony,Bio conservation,0.8009,Aggregate score,pancreas
+liger_r,Bio conservation,0.704,Aggregate score,pancreas
+limma,Bio conservation,0.7172,Aggregate score,pancreas
+mnn,Bio conservation,0.7183,Aggregate score,pancreas
+none,Bio conservation,0.69,Aggregate score,pancreas
+scanorama,Bio conservation,0.721,Aggregate score,pancreas
+scanvi,Bio conservation,0.7578,Aggregate score,pancreas
+scvi,Bio conservation,0.7312,Aggregate score,pancreas
+seurat_cca,Bio conservation,0.8254,Aggregate score,pancreas
+seurat_rpca,Bio conservation,0.8263,Aggregate score,pancreas
+combat,Total,0.6773,Aggregate score,pancreas
+harmony,Total,0.7342,Aggregate score,pancreas
+liger_r,Total,0.7005,Aggregate score,pancreas
+limma,Total,0.6589,Aggregate score,pancreas
+mnn,Total,0.6511,Aggregate score,pancreas
+none,Total,0.5504,Aggregate score,pancreas
+scanorama,Total,0.6187,Aggregate score,pancreas
+scanvi,Total,0.6841,Aggregate score,pancreas
+scvi,Total,0.6711,Aggregate score,pancreas
+seurat_cca,Total,0.7696,Aggregate score,pancreas
+seurat_rpca,Total,0.757,Aggregate score,pancreas

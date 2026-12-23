@@ -12,6 +12,7 @@ import sys
 import warnings
 
 import matplotlib
+import numpy as np
 import pandas as pd
 
 import deepbatch as db
@@ -19,6 +20,7 @@ from deepbatch import plots
 from deepbatch.registry import _shipped
 
 matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
 HERE = Path(__file__).parent
 INK, SOFT, BLUE, ORANGE = "#191919", "#666666", "#257de0", "#f47230"
 
@@ -238,31 +240,283 @@ def choosing():
     fig.savefig(HERE / "figures" / "choosing.png", dpi=130)
 
 
+FAMILIES = {
+    "Linear models": ["limma", "combat", "shrink", "recombat"],
+    "Centring and scaling": ["center_mean", "center_median", "zscore", "quantile"],
+    "Hidden factors": ["eigenms", "sva"],
+    "None": ["none"],
+}
+CELL_NAMES = {
+    "none": "no integration",
+    "seurat_cca": "seurat (CCA)",
+    "seurat_rpca": "seurat (RPCA)",
+    "liger_r": "liger",
+    "scanvi": "scanvi (told cell types)",
+}
+CELL_SETS = {"pancreas": "Pancreas, 9 techniques", "immune": "Immune cells, 10 batches", "atac": "Mouse brain ATAC, 3 labs"}
+
+
+def results(name):
+    return pd.read_csv(HERE.parent / "examples" / name)
+
+
+def keep(fig, name):
+    fig.savefig(HERE / "figures" / f"{name}.png", dpi=130, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
+def bare(ax, grid="x"):
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.spines["bottom"].set_color("#cccccc")
+    ax.tick_params(length=0, labelsize=8.5, labelcolor=INK)
+    ax.grid(axis=grid, color="#e6e6e6", linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def heading(ax, title, sub=""):
+    ax.set_title(title, loc="left", fontsize=10, fontweight="bold", color=INK, pad=20 if sub else 8)
+    if sub:
+        ax.annotate(sub, (0, 1), xytext=(0, 6), xycoords="axes fraction", textcoords="offset points", fontsize=8, color=SOFT)
+
+
+def table(ax, t, low, high, title, sub="", form="{:.2f}", dark_is_low=False):
+    """A coloured table with the values written in it. Missing results stay white."""
+    colours = matplotlib.colors.LinearSegmentedColormap.from_list("blue", ["#f3f7fd", "#8dbcf0", BLUE, "#123e70"])
+    v = t.to_numpy(float)
+    shade = np.clip((v - low) / (high - low), 0, 1)
+    shade = 1 - shade if dark_is_low else shade
+    for (i, k), x in np.ndenumerate(v):
+        if np.isnan(x):
+            ax.text(k, i, "–", ha="center", va="center", fontsize=8, color=SOFT)
+            continue
+        ax.add_patch(matplotlib.patches.Rectangle((k - 0.48, i - 0.46), 0.96, 0.92, facecolor=colours(shade[i, k]), linewidth=0))
+        ax.text(k, i, form.format(x), ha="center", va="center", fontsize=8, color="white" if shade[i, k] > 0.55 else INK)
+    ax.set_xlim(-0.5, v.shape[1] - 0.5)
+    ax.set_ylim(len(v) - 0.5, -0.5)
+    ax.set_xticks(range(v.shape[1]), t.columns, fontsize=8.5)
+    ax.set_yticks(range(len(v)), t.index, fontsize=8.5)
+    ax.tick_params(length=0, colors=INK)
+    ax.spines[:].set_visible(False)
+    heading(ax, title, sub)
+
+
 def benchmark():
-    d = pd.read_csv(HERE.parent / "examples" / "correction_benchmark_results.csv")
+    corrections()
+    detections()
+    helpers()
+    cells()
+
+
+def corrections():
+    d, more = results("correction_benchmark_results.csv"), results("correction_benchmark_more.csv")
     use = {"held-out relative error": "Held-out real data", "simulated relative error": "Simulated data"}
     r = d[d.part.isin(use) & (d.method != "auto")].assign(
         group=lambda t: t.part.map(use), criterion=lambda t: t.setting.str.replace("_", " ")
     )
     r = r.sort_values("group", kind="stable")
-    linear, scale, hidden = "Linear models", "Centring and scaling", "Hidden factors"
-    families = {
-        "none": "None",
-        "limma": linear,
-        "combat": linear,
-        "shrink": linear,
-        "center_mean": scale,
-        "center_median": scale,
-        "zscore": scale,
-        "quantile": scale,
-        "eigenms": hidden,
-        "sva": hidden,
-    }
-    plots.plot_scoreboard(r, lower=list(r.criterion.unique()), families=families).savefig(
+    # ConQuR ran on two datasets only. Its values are in the text, because they would stretch the colours.
+    later = more[(more.part == "added later, relative error") & (more.method != "conqur")]
+    names = {"atac replicate": "atac cell types", "crc effect": "gut microbiome", "digestion effect": "digester microbiome"}
+    later = later.assign(group="Added later", criterion=later.setting.map(names))
+    families = {m: f for f, members in FAMILIES.items() for m in members}
+    both = pd.concat([r, later])
+    plots.plot_scoreboard(both, lower=list(both.criterion.unique()), families=families).savefig(
         HERE / "figures" / "benchmark.png", dpi=130
     )
     e = r.assign(dataset=r.criterion, criterion="Relative error")
     plots.plot_ranks(e, lower="Relative error").savefig(HERE / "figures" / "benchmark_ranks.png", dpi=130)
+
+    shown = {"combat": BLUE, "shrink": ORANGE, "limma": "#00b894", "sva": "#6a4ce2", "zscore": "#f2a600"}
+    panels = {"strength": "Strength of the batch effect", "batches": "Number of batches",
+              "subjects_per_batch": "Samples per batch", "confounding": "Batch related to biology"}
+    fig, axes = plt.subplots(1, 4, figsize=(12, 3.5), sharey=True)
+    for ax, (part, title) in zip(axes, panels.items()):
+        t = more[more.part == f"error by {part}"].assign(setting=lambda t: t.setting.astype(float))
+        t = t.pivot(index="setting", columns="method", values="value").drop(columns="none")
+        for m in sorted(t, key=lambda m: m in shown):
+            ax.plot(range(len(t)), t[m], color=shown.get(m, "#cfcfcf"), linewidth=2 if m in shown else 1.2, marker="o",
+                    markersize=5 if m in shown else 0, label=m if m in shown else None)
+        ax.axhline(1, color=SOFT, linewidth=1, linestyle=(0, (4, 3)))
+        ax.set_xticks(range(len(t)), ["none", "some", "strong"] if part == "confounding" else [f"{v:g}" for v in t.index])
+        ax.set_xlim(-0.2, len(t) - 0.8)
+        bare(ax, "y")
+        heading(ax, title)
+    axes[0].set_ylabel("Error relative to no correction", fontsize=8.5, color=SOFT)
+    axes[0].text(1.3, 1.015, "no correction", fontsize=7.5, color=SOFT)
+    handles = [plt.Line2D([], [], color=c, marker="o", linewidth=2, markersize=5, label=m) for m, c in shown.items()]
+    handles.append(plt.Line2D([], [], color="#cfcfcf", linewidth=1.2, label="other methods"))
+    fig.legend(handles=handles, loc="lower center", ncols=6, frameon=False, fontsize=8.5, bbox_to_anchor=(0.5, -0.09))
+    fig.tight_layout()
+    keep(fig, "benchmark_robustness")
+
+    t = more[more.part == "seconds"].assign(setting=lambda t: t.setting.astype(int))
+    t = t.pivot(index="method", columns="setting", values="value").drop(index=["none", "auto"]).sort_values(1000, ascending=False)
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    for i, (small, large) in enumerate(t[[200, 1000]].to_numpy()):
+        ax.plot([small, large], [i, i], color="#cccccc", linewidth=2, zorder=1)
+    ax.scatter(t[200], range(len(t)), s=42, color="#8dbcf0", label="200 features", zorder=2)
+    ax.scatter(t[1000], range(len(t)), s=42, color=BLUE, label="1,000 features", zorder=2)
+    ax.set_xscale("log")
+    ax.set_xticks([0.01, 0.1, 1, 10, 100, 1000], ["0.01 s", "0.1 s", "1 s", "10 s", "100 s", "1,000 s"])
+    ax.minorticks_off()
+    ax.set_yticks(range(len(t)), t.index)
+    bare(ax)
+    heading(ax, "Time for one correction", "Median, 128 samples in 4 batches, one processor core")
+    ax.legend(frameon=False, fontsize=8.5, loc="lower left")
+    keep(fig, "benchmark_time")
+
+
+def detections():
+    d = results("detection_benchmark_results.csv")
+    wide = lambda part: d[d.part == part].pivot(index="method", columns="setting", values="value")
+    alarms, real = wide("false alarms, simulated"), wide("false alarms, real, by samples per batch")
+    order = alarms["related to group"].sort_values().index
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.2), sharey=True)
+    panels = [(alarms.loc[order], ["balanced", "related to group"], ["Groups balanced over batches", "Groups uneven over batches"],
+               "Simulated data"),
+              (real.reindex(order), ["10", "4"], ["10 samples per batch", "4 samples per batch"], "Real batches split at random")]
+    for ax, (t, columns, labels, title) in zip(axes, panels):
+        t.columns = t.columns.astype(str)
+        for i, row in enumerate(t[columns].to_numpy()):
+            ax.plot(row, [i, i], color="#cccccc", linewidth=2, zorder=1)
+        for c, label, colour in zip(columns, labels, (BLUE, ORANGE)):
+            ax.scatter(t[c], range(len(t)), s=44, color=colour, label=label, zorder=2, edgecolor="white", linewidth=0.6)
+        ax.axvline(0.05, color=INK, linewidth=1, linestyle=(0, (4, 3)))
+        ax.set_yticks(range(len(t)), t.index)
+        ax.set_ylim(len(t) - 0.5, -0.5)
+        ax.set_xlim(-0.02, 0.7)
+        ax.set_xticks([0, 0.05, 0.2, 0.4, 0.6], ["0", "5%", "20%", "40%", "60%"])
+        bare(ax)
+        heading(ax, title, "False alarms: data without a batch effect. Dashed: the promised 5%")
+        ax.legend(frameon=False, fontsize=8.5, loc="lower right" if ax is axes[1] else "upper right")
+    fig.tight_layout()
+    keep(fig, "detection_alarms")
+
+    kinds = {"random": "a shift in\nevery feature", "dense": "a common shift\nin all features", "sparse": "a shift in\na few features",
+             "scale": "biology\nstretched", "noise": "more noise"}
+    s = wide("separation, simulated")[list(kinds)]
+    s = s.loc[s.mean(axis=1).sort_values(ascending=False).index].rename(columns=kinds)
+    p = wide("power, real, by samples per batch")
+    p = p.loc[p["10"].sort_values(ascending=False).index] if "10" in p else p
+    p.columns = [f"{c} samples\nper batch" for c in p.columns]
+    p = p[sorted(p.columns, key=lambda c: int(c.split()[0]))].rename(index={"feature_scale": "feature_scale *"})
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 6), width_ratios=[5, 3])
+    table(axes[0], s, 0.5, 1, "Telling data with and without a batch effect apart", "Simulated data. 1 is always right, 0.5 is guessing")
+    table(axes[1], p, 0, 1, "Real batch effects found", "Share of comparisons of two real batches with an alarm", "{:.0%}")
+    axes[1].set_ylim(len(s) - 0.5, -0.5)
+    axes[1].xaxis.set_ticks_position("none")
+    axes[1].tick_params(axis="x", labelbottom=False)
+    for k, c in enumerate(p.columns):
+        axes[1].text(k, len(p) - 0.3, c, ha="center", va="top", fontsize=8.5, color=INK)
+    axes[1].text(-0.5, len(p) + 1.4, "* Not to be trusted here: with 4 samples per batch\n   it raises an alarm in 60% of comparisons\n"
+                 "   without a batch effect.", fontsize=8.5, color=SOFT, va="top", linespacing=1.4)
+    fig.tight_layout()
+    keep(fig, "detection")
+
+
+def helpers():
+    d = results("helper_benchmark_results.csv")
+    needs = {"ratio": "pooled sample", "ruvg": "control features", "ruv3": "pooled sample and control features",
+             "standard_mean": "internal standards", "nomis": "internal standards", "ccmn": "internal standards",
+             "bmis": "internal standards, pooled sample", "ruvseq": "control genes"}
+    fig, axes = plt.subplots(2, 1, figsize=(7.6, 6.2), height_ratios=[9, 3])
+    for ax, scale, title in zip(axes, ("log", "counts"), ("Measured intensities", "Sequencing counts")):
+        t = d[(d.scale == scale) & (d.method != "none")].pivot(index="method", columns=["score", "unwanted"], values="value")
+        t = t[[("rmse", "batch"), ("rmse", "sample"), ("effect_rmse", "batch"), ("effect_rmse", "sample")]]
+        t = t.loc[t["rmse"].mean(axis=1).sort_values().index]
+        t.index = [f"{m}  ({needs[m]})" if m in needs else m for m in t.index]
+        t.columns = ["values,\nbatches differ", "values,\nsamples differ too", "group difference,\nbatches differ",
+                     "group difference,\nsamples differ too"]
+        table(ax, t, 0, 1, title, "Error relative to no correction. Lower and darker is better", dark_is_low=True)
+    fig.tight_layout()
+    keep(fig, "helpers")
+
+
+def cells():
+    d = results("cell_benchmark_results.csv")
+    d = d.assign(name=d.method.map(CELL_NAMES).fillna(d.method))
+    # Not every method ran on the ATAC data, so an average over all three would not be fair.
+    single = d[d.type.isin(["Bio conservation", "Batch correction"]) & (d.dataset != "atac")]
+    r = pd.DataFrame({"method": single.name, "criterion": single.metric, "value": single.value, "dataset": single.dataset,
+                      "group": single.type.map({"Bio conservation": "Biology kept", "Batch correction": "Batches mixed"})})
+    plots.plot_scoreboard(r.sort_values("group", ascending=False, kind="stable")).savefig(HERE / "figures" / "cells.png", dpi=130)
+
+    total = d[d.type == "Aggregate score"].pivot(index=["dataset", "name"], columns="metric", values="value")
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4.3))
+    labels = []
+    for ax, (key, title) in zip(axes, CELL_SETS.items()):
+        t = total.loc[key]
+        best = t.Total.idxmax()
+        colour = [SOFT if m == "no integration" else ORANGE if "told" in m else BLUE for m in t.index]
+        ax.scatter(t["Batch correction"], t["Bio conservation"], s=48, color=colour, edgecolor="white", linewidth=0.7, zorder=3)
+        texts = [ax.text(x, y, m, fontsize=8, color=INK, fontweight="bold" if m == best else "normal")
+                 for m, x, y in zip(t.index, t["Batch correction"], t["Bio conservation"])]
+        ax.margins(0.36, 0.12)
+        labels.append((ax, texts, t["Batch correction"].to_numpy(), t["Bio conservation"].to_numpy()))
+        bare(ax, "both")
+        heading(ax, title, "Bold: best total. The scales differ between panels")
+        ax.set_xlabel("Batches mixed →", fontsize=8.5, color=SOFT)
+    axes[0].set_ylabel("Biology kept →", fontsize=8.5, color=SOFT)
+    fig.tight_layout()  # Labels are placed last, because this changes the panels.
+    for part in labels:
+        spread(*part)
+    keep(fig, "cells_tradeoff")
+    folder = Path.home() / ".cache/deepbatch/real/cells/pancreas"
+    if (folder / "maps.pkl").exists():
+        maps(pd.read_pickle(folder / "maps.pkl"), pd.read_csv(folder / "obs.csv", index_col=0), total.loc["pancreas"])
+
+
+def spread(ax, texts, x, y):
+    """Move each label to the free place nearest its point."""
+    fig = ax.figure
+    fig.canvas.draw()
+    taken = [matplotlib.transforms.Bbox.from_bounds(px - 4, py - 4, 8, 8) for px, py in ax.transData.transform(np.c_[x, y])]
+    inside = ax.get_window_extent()
+    for t, px, py in zip(texts, x, y):
+        size = t.get_window_extent()
+        px, py = ax.transData.transform((px, py))
+        options = [(px + dx * (7 if abs(dx) == 1 else 0) - (size.width if dx < 0 else size.width / 2 if dx == 0 else 0),
+                    py + dy - size.height / 2) for r in (0, 11, 20, 30, 42) for dx in (1, -1, 0) for dy in ((r, -r) if r else (0,))
+                   if r or dx]
+        boxes = [matplotlib.transforms.Bbox.from_bounds(a, b, size.width, size.height) for a, b in options]
+        cost = [sum(b.overlaps(o) for o in taken) + 5 * (not inside.contains(b.x0, b.y0) or not inside.contains(b.x1, b.y1))
+                for b in boxes]
+        b = boxes[int(np.argmin(cost))]
+        taken.append(b)
+        t.set_position(ax.transData.inverted().transform((b.x0, b.y0)))
+        t.set_va("bottom")
+        near = min(max(px, b.x0), b.x1), min(max(py, b.y0), b.y1)
+        if np.hypot(near[0] - px, near[1] - py) > 10:
+            a, c = ax.transData.inverted().transform([(px, py), near])
+            ax.plot([a[0], c[0]], [a[1], c[1]], color="#999999", linewidth=0.7, zorder=2)
+
+
+def maps(points, obs, total):
+    """Two UMAP maps for every method: batches above, cell types below."""
+    names = [m for m in total.Total.sort_values(ascending=False).index if m != "no integration"]
+    names = ["no integration", *names]
+    back = {CELL_NAMES.get(m, m): m for m in points}
+    rng = np.random.default_rng(0)
+    palette = [*plots.COLORS, "#7a4a2b", "#9fb8d9", "#b5b5b5", "#c9b6f2", "#7fd6bd", "#333333"]
+    rows = -(-len(names) // 6)
+    fig, axes = plt.subplots(2 * rows, 6, figsize=(15, 5 * rows))
+    for ax in axes.flat:
+        ax.set_axis_off()
+    for k, column in enumerate(("batch", "cell_type")):
+        levels = obs[column].value_counts().index
+        for i, m in enumerate(names):
+            ax, xy = axes[2 * (i // 6) + k, i % 6], np.asarray(points[back[m]])
+            order = rng.permutation(len(xy))
+            ax.scatter(*xy[order].T, s=1.2, c=[palette[levels.get_loc(v) % len(palette)] for v in obs[column].iloc[order]],
+                       linewidth=0, rasterized=True)
+            if k == 0:
+                ax.set_title(f"{m}\ntotal {total.Total[m]:.2f}", fontsize=9, color=INK)
+        handles = [plt.Line2D([], [], marker="o", linestyle="", markersize=5, color=palette[n % len(palette)], label=v)
+                   for n, v in enumerate(levels)]
+        fig.legend(handles=handles, title="Upper maps: technique" if k == 0 else "Lower maps: cell type", loc="upper left",
+                   bbox_to_anchor=(0.99, 0.95 - 0.42 * k), frameon=False, fontsize=8, title_fontsize=8.5, alignment="left")
+    fig.tight_layout()
+    keep(fig, "cells_maps")
 
 
 if __name__ == "__main__":

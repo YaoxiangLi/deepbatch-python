@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 (2026-12-23)
+
+- The licences of code from other projects are in `NOTICE`.
+- `prepare` computes only the components it returns for more than 1,000 cells and features, which is much faster.
+- `detect` warns that `feature_scale` is often wrong with fewer than ten samples in a batch.
+- Benchmarks of the detection methods, of single-cell integration, and of corrections that need controls or standards.
+
 ## 0.4.0 (2026-12-22)
 
 - `detect`: one call for 17 detection methods, now for any number of batches.

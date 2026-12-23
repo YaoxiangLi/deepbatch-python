@@ -158,7 +158,7 @@
   "cite": "Brown and Forsythe 1974, Journal of the American Statistical Association",
   "doi": "10.1080/01621459.1974.10482955",
   "use_when": "Suits finding features whose spread differs between batches.",
-  "avoid_when": "Needs three samples in every batch and ignores the protected covariates."
+  "avoid_when": "Raises false alarms with fewer than ten samples in a batch, and ignores the protected covariates."
  },
  {
   "id": "gpca",

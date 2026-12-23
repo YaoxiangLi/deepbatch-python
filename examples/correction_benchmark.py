@@ -89,6 +89,11 @@ def errors(y, truth, obs):
 def attempt(method, x, obs, protected):
     start = time.perf_counter()
     try:
+        if method == "conqur":  # Works on counts, which follow from the log-ratios because every sample has zeros.
+            counts = (0.5 * np.exp(x.sub(x.min(axis=1), axis=0)) - 0.5).round().astype(int)
+            y = clr(db.correct_counts(counts.loc[:, counts.any()], obs, method=method, protected=protected))
+            return y.reindex(columns=x.columns).fillna(x), {"method": method, "used": method, "note": "",
+                                                             "seconds": time.perf_counter() - start}
         r = db.correct(x, obs, method=method, protected=protected)
         y, used, note = r.matrix, r.method, ""
     except (ValueError, ImportError, np.linalg.LinAlgError) as exc:
@@ -114,6 +119,36 @@ HELD_OUT = {
     "mtbls79": ("metabolomics", ["group"], {"effect": ("C", "S"), "replicate": True}),
     "ff4": ("metabolomics", [], {"rsd": ["QC1", "QC2", "QC3"]}),
     "threebatch": ("metabolomics", [], {"rsd": ["Ref"]})}
+# Added after the default was chosen, so they played no part in that decision.
+EXTRA = {
+    "atac": ("atac", [], {"replicate": True}),  # Donors are the batches; the same cell type counts as a repeat.
+    "crc": (None, ["group"], {"effect": ("CRC", "control")}),
+    "digestion": (None, ["group"], {"effect": ("0-0.5", "1-2")})}
+
+
+def load_counts(folder, name):
+    """Raw counts and sample information of a dataset in EXTRA."""
+    folder = Path(folder)
+    if name == "atac":
+        raw = pd.read_csv(folder / "atac.txt.gz", sep="\t", nrows=60000)
+        raw = raw.set_index(raw.Chr + ":" + raw.Start.astype(str) + "-" + raw.End.astype(str)).filter(regex="^Donor")
+        parts = raw.columns.str.extract(r"Donor(\d+)-([A-Za-z0-9]+)-")
+        obs = pd.DataFrame({"batch": "donor" + parts[0].to_numpy(), "group": parts[1].to_numpy()}, raw.columns)
+        obs["group"] = obs.group.replace("Nkcell", "NK")
+        obs = obs[obs.batch.map(obs.batch.value_counts()) >= 4]
+        obs = obs[obs.groupby("group").batch.transform("nunique") >= 2]
+        obs["sample"] = obs.group
+        return raw[obs.index].T, obs
+    source = folder / "microbiome" / {"crc": "crc", "digestion": "ad"}[name]
+    obs = pd.read_csv(source / "meta.csv", index_col=0)
+    obs.columns = ["batch", "group"]
+    return pd.read_csv(source / "counts.csv", index_col=0), obs
+
+
+def clr(counts):
+    """Centred log-ratios of counts plus a half."""
+    y = np.log(counts + 0.5)
+    return y.sub(y.mean(axis=1), axis=0)
 
 
 def load_real(folder, name):
@@ -126,7 +161,12 @@ def load_real(folder, name):
         d = db.load_dataset("serrf", cache=folder / "sf")
         x = d.analysis()
         return x.loc[:, x.notna().all()], d.obs.assign(sample=d.obs.type)[["batch", "sample", "order", "reference"]]
-    if name == "mouse":
+    if name in EXTRA and name != "atac":
+        counts, obs = load_counts(folder, name)
+        return clr(counts), obs
+    if name == "atac":
+        x, obs = load_counts(folder, name)
+    elif name == "mouse":
         x = pd.read_csv(folder / "pb_x.csv", index_col=0).T
         obs = pd.read_csv(folder / "pb_a.csv").set_index("FullRunName").loc[x.index]
         obs = obs.assign(batch=obs.MS_batch, group=obs.Diet, sample=obs.EarTag)[["batch", "group", "sample"]]
@@ -134,7 +174,7 @@ def load_real(folder, name):
         x = pd.read_csv(folder / "heldout" / f"{name}_x.csv.gz", index_col=0).T
         obs = pd.read_csv(folder / "heldout" / f"{name}_obs.csv", index_col=0).loc[x.index]
         x.columns = x.columns.astype(str)
-    p = db.prepare(x, obs, (DEVELOPMENT | HELD_OUT)[name][0])
+    p = db.prepare(x, obs, (DEVELOPMENT | HELD_OUT | EXTRA)[name][0])
     y = p.matrix
     if y.shape[1] > 2000:  # Keeps the slow methods affordable.
         y = y.iloc[:, np.sort(np.random.default_rng(0).choice(y.shape[1], 2000, replace=False))]
@@ -157,7 +197,7 @@ def unbalanced(obs, groups, rng):
 def real_jobs(folder, sets, seeds):
     for name, (_, protected, scores) in sets.items():
         x, obs = load_real(folder, name)
-        methods = GENERAL + (WITH_QC if "reference" in obs else ["waveica"])
+        methods = GENERAL + (WITH_QC if "reference" in obs else ["waveica"]) + (["conqur"] if name in ("crc", "digestion") else [])
         for m in methods:
             for score, detail in scores.items():
                 for seed in seeds if score == "effect" else [0]:
@@ -227,10 +267,10 @@ def main():
     a.add_argument("--minutes", type=float, default=20)
     a.add_argument("--limit", type=int)
     a.add_argument("--real")
-    a.add_argument("--sets", choices=("development", "held_out"), default="development")
+    a.add_argument("--sets", choices=("development", "held_out", "extra"), default="development")
     a.add_argument("--check", action="store_true", help="only load the real sets and print their shapes")
     a = a.parse_args()
-    sets = DEVELOPMENT if a.sets == "development" else HELD_OUT
+    sets = {"development": DEVELOPMENT, "held_out": HELD_OUT, "extra": EXTRA}[a.sets]
     if a.check:
         for name in sets:
             x, obs = load_real(a.real, name)

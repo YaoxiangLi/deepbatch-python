@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
+from scipy.sparse.linalg import svds
 
 from .model import _matrix
 
@@ -50,7 +51,11 @@ def _filter(x, keep, steps, text):
 
 
 def _components(y, k):
-    u, s, _ = np.linalg.svd(y, full_matrices=False)
+    if min(y.shape) > max(1000, 10 * k):  # The first components alone, which is much faster for many cells.
+        u, s, _ = svds(y, k, v0=np.random.default_rng(0).normal(size=min(y.shape)))
+        u, s = u[:, ::-1], s[::-1]
+    else:
+        u, s, _ = np.linalg.svd(y, full_matrices=False)
     k = min(k, int((s > s[0] * 1e-10).sum()))
     sign = np.sign(u[np.abs(u[:, :k]).argmax(0), np.arange(k)])
     return u[:, :k] * s[:k] * sign

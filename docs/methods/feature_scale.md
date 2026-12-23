@@ -1,6 +1,6 @@
 # Per-feature Brown-Forsythe variance tests
 
-Suits finding features whose spread differs between batches. Needs three samples in every batch and ignores the protected covariates.
+Suits finding features whose spread differs between batches. Raises false alarms with fewer than ten samples in a batch, and ignores the protected covariates.
 
 - **Id:** `feature_scale`
 - **Data:** any

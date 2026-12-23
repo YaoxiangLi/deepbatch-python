@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deepbatch"
-version = "0.4.0"
+version = "0.4.1"
 description = "Detect, correct and report batch effects in all kinds of omics data"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Artistic-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 keywords = ["batch effects", "omics", "ComBat", "quality control", "single-cell"]
 dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10"]
 

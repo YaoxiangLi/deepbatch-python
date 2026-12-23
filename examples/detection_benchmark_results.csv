@@ -1,0 +1,504 @@
+part,setting,method,value,datasets
+"false alarms, simulated",balanced,adaptive,0.0417,120
+"false alarms, simulated",related to group,adaptive,0.0417,120
+"power, simulated",dense,adaptive,0.9931,720
+"separation, simulated",dense,adaptive,0.9993,720
+"power, simulated",noise,adaptive,0.0528,360
+"separation, simulated",noise,adaptive,0.4742,360
+"power, simulated",random,adaptive,0.9944,360
+"separation, simulated",random,adaptive,0.9989,360
+"power, simulated",scale,adaptive,0.5111,720
+"separation, simulated",scale,adaptive,0.844,720
+"power, simulated",sparse,adaptive,0.5417,720
+"separation, simulated",sparse,adaptive,0.8406,720
+power by strength,0.25,adaptive,0.6517,600
+power by strength,0.5,adaptive,0.8017,600
+power by strength,1.0,adaptive,0.985,600
+"false alarms, simulated",balanced,anosim,0.0167,120
+"false alarms, simulated",related to group,anosim,0.6083,120
+"power, simulated",dense,anosim,0.9181,720
+"separation, simulated",dense,anosim,0.9744,720
+"power, simulated",noise,anosim,0.5333,360
+"separation, simulated",noise,anosim,0.6575,360
+"power, simulated",random,anosim,0.9444,360
+"separation, simulated",random,anosim,0.9792,360
+"power, simulated",scale,anosim,0.5042,720
+"separation, simulated",scale,anosim,0.7513,720
+"power, simulated",sparse,anosim,0.4667,720
+"separation, simulated",sparse,anosim,0.7054,720
+power by strength,0.25,anosim,0.6083,600
+power by strength,0.5,anosim,0.7417,600
+power by strength,1.0,anosim,0.8783,600
+"false alarms, simulated",balanced,classifier,0.0167,120
+"false alarms, simulated",related to group,classifier,0.1417,120
+"power, simulated",dense,classifier,0.9514,720
+"separation, simulated",dense,classifier,0.9842,720
+"power, simulated",noise,classifier,0.1167,360
+"separation, simulated",noise,classifier,0.5585,360
+"power, simulated",random,classifier,0.9833,360
+"separation, simulated",random,classifier,0.9954,360
+"power, simulated",scale,classifier,0.3792,720
+"separation, simulated",scale,classifier,0.7331,720
+"power, simulated",sparse,classifier,0.4736,720
+"separation, simulated",sparse,classifier,0.7738,720
+power by strength,0.25,classifier,0.62,600
+power by strength,0.5,classifier,0.76,600
+power by strength,1.0,classifier,0.92,600
+"false alarms, simulated",balanced,dispersion,0.0667,120
+"false alarms, simulated",related to group,dispersion,0.0833,120
+"power, simulated",dense,dispersion,0.0931,720
+"separation, simulated",dense,dispersion,0.4821,720
+"power, simulated",noise,dispersion,0.9944,360
+"separation, simulated",noise,dispersion,1.0,360
+"power, simulated",random,dispersion,0.1056,360
+"separation, simulated",random,dispersion,0.5272,360
+"power, simulated",scale,dispersion,0.5139,720
+"separation, simulated",scale,dispersion,0.7369,720
+"power, simulated",sparse,dispersion,0.1083,720
+"separation, simulated",sparse,dispersion,0.4744,720
+power by strength,0.25,dispersion,0.0867,600
+power by strength,0.5,dispersion,0.11,600
+power by strength,1.0,dispersion,0.1083,600
+"false alarms, simulated",balanced,energy,0.0,120
+"false alarms, simulated",related to group,energy,0.5417,120
+"power, simulated",dense,energy,0.9153,720
+"separation, simulated",dense,energy,0.9775,720
+"power, simulated",noise,energy,0.5528,360
+"separation, simulated",noise,energy,0.7772,360
+"power, simulated",random,energy,0.9333,360
+"separation, simulated",random,energy,0.9831,360
+"power, simulated",scale,energy,0.4764,720
+"separation, simulated",scale,energy,0.741,720
+"power, simulated",sparse,energy,0.4417,720
+"separation, simulated",sparse,energy,0.7171,720
+power by strength,0.25,energy,0.58,600
+power by strength,0.5,energy,0.7383,600
+power by strength,1.0,energy,0.87,600
+"false alarms, simulated",balanced,feature_f,0.0333,120
+"false alarms, simulated",related to group,feature_f,0.0417,120
+"power, simulated",dense,feature_f,0.8097,720
+"separation, simulated",dense,feature_f,0.9007,720
+"power, simulated",noise,feature_f,0.0556,360
+"separation, simulated",noise,feature_f,0.5112,360
+"power, simulated",random,feature_f,0.9306,360
+"separation, simulated",random,feature_f,0.9644,360
+"power, simulated",scale,feature_f,0.3486,720
+"separation, simulated",scale,feature_f,0.6607,720
+"power, simulated",sparse,feature_f,0.4972,720
+"separation, simulated",sparse,feature_f,0.7385,720
+power by strength,0.25,feature_f,0.3967,600
+power by strength,0.5,feature_f,0.7533,600
+power by strength,1.0,feature_f,0.9767,600
+"false alarms, simulated",balanced,feature_scale,0.0167,120
+"false alarms, simulated",related to group,feature_scale,0.05,120
+"power, simulated",dense,feature_scale,0.0292,720
+"separation, simulated",dense,feature_scale,0.4985,720
+"power, simulated",noise,feature_scale,0.4972,360
+"separation, simulated",noise,feature_scale,0.7386,360
+"power, simulated",random,feature_scale,0.05,360
+"separation, simulated",random,feature_scale,0.5049,360
+"power, simulated",scale,feature_scale,0.5764,720
+"separation, simulated",scale,feature_scale,0.781,720
+"power, simulated",sparse,feature_scale,0.0319,720
+"separation, simulated",sparse,feature_scale,0.5001,720
+power by strength,0.25,feature_scale,0.0333,600
+power by strength,0.5,feature_scale,0.0367,600
+power by strength,1.0,feature_scale,0.0333,600
+"false alarms, simulated",balanced,gpca,0.0083,120
+"false alarms, simulated",related to group,gpca,0.5917,120
+"power, simulated",dense,gpca,0.4528,720
+"separation, simulated",dense,gpca,0.5579,720
+"power, simulated",noise,gpca,0.3028,360
+"separation, simulated",noise,gpca,0.3408,360
+"power, simulated",random,gpca,0.225,360
+"separation, simulated",random,gpca,0.4047,360
+"power, simulated",scale,gpca,0.2694,720
+"separation, simulated",scale,gpca,0.4432,720
+"power, simulated",sparse,gpca,0.2319,720
+"separation, simulated",sparse,gpca,0.4096,720
+power by strength,0.25,gpca,0.2167,600
+power by strength,0.5,gpca,0.22,600
+power by strength,1.0,gpca,0.52,600
+"separation, simulated",dense,knn_rejection,0.9099,720
+"separation, simulated",noise,knn_rejection,0.8939,360
+"separation, simulated",random,knn_rejection,0.9201,360
+"separation, simulated",scale,knn_rejection,0.7789,720
+"separation, simulated",sparse,knn_rejection,0.646,720
+"false alarms, simulated",balanced,kruskal,0.0083,120
+"false alarms, simulated",related to group,kruskal,0.175,120
+"power, simulated",dense,kruskal,0.7792,720
+"separation, simulated",dense,kruskal,0.8872,720
+"power, simulated",noise,kruskal,0.0806,360
+"separation, simulated",noise,kruskal,0.4811,360
+"power, simulated",random,kruskal,0.8694,360
+"separation, simulated",random,kruskal,0.9294,360
+"power, simulated",scale,kruskal,0.2625,720
+"separation, simulated",scale,kruskal,0.5992,720
+"power, simulated",sparse,kruskal,0.5139,720
+"separation, simulated",sparse,kruskal,0.7273,720
+power by strength,0.25,kruskal,0.395,600
+power by strength,0.5,kruskal,0.725,600
+power by strength,1.0,kruskal,0.9533,600
+"separation, simulated",dense,lisi,0.9593,720
+"separation, simulated",noise,lisi,0.9997,360
+"separation, simulated",random,lisi,0.9714,360
+"separation, simulated",scale,lisi,0.7635,720
+"separation, simulated",sparse,lisi,0.6731,720
+"false alarms, simulated",balanced,mmd,0.0,120
+"false alarms, simulated",related to group,mmd,0.55,120
+"power, simulated",dense,mmd,0.9153,720
+"separation, simulated",dense,mmd,0.9769,720
+"power, simulated",noise,mmd,0.5472,360
+"separation, simulated",noise,mmd,0.7589,360
+"power, simulated",random,mmd,0.9333,360
+"separation, simulated",random,mmd,0.9825,360
+"power, simulated",scale,mmd,0.4778,720
+"separation, simulated",scale,mmd,0.7412,720
+"power, simulated",sparse,mmd,0.4431,720
+"separation, simulated",sparse,mmd,0.7158,720
+power by strength,0.25,mmd,0.5817,600
+power by strength,0.5,mmd,0.7383,600
+power by strength,1.0,mmd,0.87,600
+"separation, simulated",dense,pcr,0.9975,720
+"separation, simulated",noise,pcr,0.4792,360
+"separation, simulated",random,pcr,0.9989,360
+"separation, simulated",scale,pcr,0.8308,720
+"separation, simulated",sparse,pcr,0.8367,720
+"false alarms, simulated",balanced,permanova,0.0583,120
+"false alarms, simulated",related to group,permanova,0.0667,120
+"power, simulated",dense,permanova,0.9931,720
+"separation, simulated",dense,permanova,0.9986,720
+"power, simulated",noise,permanova,0.0333,360
+"separation, simulated",noise,permanova,0.4619,360
+"power, simulated",random,permanova,0.9972,360
+"separation, simulated",random,permanova,0.9989,360
+"power, simulated",scale,permanova,0.5583,720
+"separation, simulated",scale,permanova,0.8461,720
+"power, simulated",sparse,permanova,0.5611,720
+"separation, simulated",sparse,permanova,0.8425,720
+power by strength,0.25,permanova,0.66,600
+power by strength,0.5,permanova,0.8183,600
+power by strength,1.0,permanova,0.985,600
+"separation, simulated",dense,pvca,0.9994,720
+"separation, simulated",noise,pvca,0.7088,360
+"separation, simulated",random,pvca,0.9994,360
+"separation, simulated",scale,pvca,0.6896,720
+"separation, simulated",sparse,pvca,0.823,720
+"separation, simulated",dense,silhouette,0.9611,720
+"separation, simulated",noise,silhouette,0.3164,360
+"separation, simulated",random,silhouette,0.9814,360
+"separation, simulated",scale,silhouette,0.5754,720
+"separation, simulated",sparse,silhouette,0.7114,720
+"separation, simulated",dense,sva_factors,0.9941,720
+"separation, simulated",noise,sva_factors,0.4656,360
+"separation, simulated",random,sva_factors,0.9938,360
+"separation, simulated",scale,sva_factors,0.854,720
+"separation, simulated",sparse,sva_factors,0.7996,720
+"separation, simulated",dense,variance,0.9986,720
+"separation, simulated",noise,variance,0.4619,360
+"separation, simulated",random,variance,0.9989,360
+"separation, simulated",scale,variance,0.8461,720
+"separation, simulated",sparse,variance,0.8425,720
+"power, real",atac,adaptive,0.2029,69
+"power, real",crc,adaptive,0.4773,88
+"power, real",digestion,adaptive,0.6556,90
+"power, real",ecoli,adaptive,0.8667,90
+"power, real",ff4,adaptive,0.5556,90
+"power, real",mouse,adaptive,0.6591,88
+"power, real",mtbls79,adaptive,0.6444,90
+"power, real",quartet,adaptive,0.6629,89
+"power, real",seqc,adaptive,0.6333,90
+"power, real",serrf,adaptive,0.9333,90
+"power, real",threebatch,adaptive,0.9667,90
+"power, real, by samples per batch",4,adaptive,0.3387,11
+"power, real, by samples per batch",6,adaptive,0.7599,11
+"power, real, by samples per batch",10,adaptive,0.8762,11
+"false alarms, real",atac,adaptive,0.0333,60
+"false alarms, real",crc,adaptive,0.0222,90
+"false alarms, real",digestion,adaptive,0.0889,90
+"false alarms, real",ecoli,adaptive,0.0333,90
+"false alarms, real",ff4,adaptive,0.0333,30
+"false alarms, real",mouse,adaptive,0.0333,90
+"false alarms, real",mtbls79,adaptive,0.0444,90
+"false alarms, real",quartet,adaptive,0.0,60
+"false alarms, real",seqc,adaptive,0.0167,60
+"false alarms, real",serrf,adaptive,0.0,90
+"false alarms, real",threebatch,adaptive,0.0444,90
+"false alarms, real, by samples per batch",4,adaptive,0.0364,11
+"false alarms, real, by samples per batch",6,adaptive,0.03,10
+"false alarms, real, by samples per batch",10,adaptive,0.0333,7
+"power, real",atac,anosim,0.1159,69
+"power, real",crc,anosim,0.7,90
+"power, real",digestion,anosim,0.7667,90
+"power, real",ecoli,anosim,0.9778,90
+"power, real",ff4,anosim,0.0889,90
+"power, real",mouse,anosim,0.7222,90
+"power, real",mtbls79,anosim,0.4778,90
+"power, real",quartet,anosim,0.9667,90
+"power, real",seqc,anosim,0.1,90
+"power, real",serrf,anosim,0.9333,90
+"power, real",threebatch,anosim,0.9778,90
+"power, real, by samples per batch",4,anosim,0.5252,11
+"power, real, by samples per batch",6,anosim,0.6513,11
+"power, real, by samples per batch",10,anosim,0.6855,11
+"false alarms, real",atac,anosim,0.0,60
+"false alarms, real",crc,anosim,0.0556,90
+"false alarms, real",digestion,anosim,0.0333,90
+"false alarms, real",ecoli,anosim,0.0,90
+"false alarms, real",ff4,anosim,0.0667,30
+"false alarms, real",mouse,anosim,0.0778,90
+"false alarms, real",mtbls79,anosim,0.0,90
+"false alarms, real",quartet,anosim,0.0,60
+"false alarms, real",seqc,anosim,0.0,60
+"false alarms, real",serrf,anosim,0.0111,90
+"false alarms, real",threebatch,anosim,0.0556,90
+"false alarms, real, by samples per batch",4,anosim,0.0182,11
+"false alarms, real, by samples per batch",6,anosim,0.0367,10
+"false alarms, real, by samples per batch",10,anosim,0.0286,7
+"power, real",atac,classifier,0.1875,16
+"power, real",crc,classifier,0.65,60
+"power, real",digestion,classifier,0.9,60
+"power, real",ecoli,classifier,1.0,60
+"power, real",ff4,classifier,0.4667,60
+"power, real",mouse,classifier,0.85,60
+"power, real",mtbls79,classifier,0.6167,60
+"power, real",quartet,classifier,1.0,60
+"power, real",seqc,classifier,0.15,60
+"power, real",serrf,classifier,1.0,60
+"power, real",threebatch,classifier,1.0,60
+"power, real, by samples per batch",6,classifier,0.6598,11
+"power, real, by samples per batch",10,classifier,0.7621,11
+"false alarms, real",atac,classifier,0.0,23
+"false alarms, real",crc,classifier,0.0,60
+"false alarms, real",digestion,classifier,0.0333,60
+"false alarms, real",ecoli,classifier,0.0167,60
+"false alarms, real",mouse,classifier,0.0333,60
+"false alarms, real",mtbls79,classifier,0.0,60
+"false alarms, real",quartet,classifier,0.0,29
+"false alarms, real",seqc,classifier,0.0,30
+"false alarms, real",serrf,classifier,0.0667,60
+"false alarms, real",threebatch,classifier,0.0333,60
+"false alarms, real, by samples per batch",6,classifier,0.0133,10
+"false alarms, real, by samples per batch",10,classifier,0.0333,7
+"power, real",atac,dispersion,0.0,20
+"power, real",crc,dispersion,0.284,81
+"power, real",digestion,dispersion,0.2674,86
+"power, real",ecoli,dispersion,0.3253,83
+"power, real",ff4,dispersion,0.0667,90
+"power, real",mouse,dispersion,0.2,85
+"power, real",mtbls79,dispersion,0.1406,64
+"power, real",quartet,dispersion,0.7381,42
+"power, real",seqc,dispersion,0.5227,44
+"power, real",serrf,dispersion,0.0556,90
+"power, real",threebatch,dispersion,0.4556,90
+"power, real, by samples per batch",4,dispersion,0.104,11
+"power, real, by samples per batch",6,dispersion,0.2115,11
+"power, real, by samples per batch",10,dispersion,0.3576,11
+"false alarms, real",crc,dispersion,0.1111,90
+"false alarms, real",digestion,dispersion,0.1,90
+"false alarms, real",ecoli,dispersion,0.1111,90
+"false alarms, real",ff4,dispersion,0.3,30
+"false alarms, real",mouse,dispersion,0.1222,90
+"false alarms, real",mtbls79,dispersion,0.2222,72
+"false alarms, real",seqc,dispersion,0.2308,13
+"false alarms, real",serrf,dispersion,0.1111,90
+"false alarms, real",threebatch,dispersion,0.1333,90
+"false alarms, real, by samples per batch",4,dispersion,0.175,11
+"false alarms, real, by samples per batch",6,dispersion,0.1622,10
+"false alarms, real, by samples per batch",10,dispersion,0.0905,7
+"power, real",atac,energy,0.1304,69
+"power, real",crc,energy,0.7222,90
+"power, real",digestion,energy,0.7889,90
+"power, real",ecoli,energy,0.9778,90
+"power, real",ff4,energy,0.0444,90
+"power, real",mouse,energy,0.7444,90
+"power, real",mtbls79,energy,0.4778,90
+"power, real",quartet,energy,0.9778,90
+"power, real",seqc,energy,0.0556,90
+"power, real",serrf,energy,0.9222,90
+"power, real",threebatch,energy,0.9778,90
+"power, real, by samples per batch",4,energy,0.5261,11
+"power, real, by samples per batch",6,energy,0.6482,11
+"power, real, by samples per batch",10,energy,0.6855,11
+"false alarms, real",atac,energy,0.0,60
+"false alarms, real",crc,energy,0.0333,90
+"false alarms, real",digestion,energy,0.0222,90
+"false alarms, real",ecoli,energy,0.0,90
+"false alarms, real",ff4,energy,0.0667,30
+"false alarms, real",mouse,energy,0.0556,90
+"false alarms, real",mtbls79,energy,0.0,90
+"false alarms, real",quartet,energy,0.0,60
+"false alarms, real",seqc,energy,0.0,60
+"false alarms, real",serrf,energy,0.0222,90
+"false alarms, real",threebatch,energy,0.0667,90
+"false alarms, real, by samples per batch",4,energy,0.0182,11
+"false alarms, real, by samples per batch",6,energy,0.03,10
+"false alarms, real, by samples per batch",10,energy,0.0238,7
+"power, real",atac,feature_f,0.5942,69
+"power, real",crc,feature_f,0.5455,88
+"power, real",digestion,feature_f,0.8333,90
+"power, real",ecoli,feature_f,1.0,90
+"power, real",ff4,feature_f,0.6667,90
+"power, real",mouse,feature_f,0.5795,88
+"power, real",mtbls79,feature_f,0.7889,90
+"power, real",quartet,feature_f,1.0,89
+"power, real",seqc,feature_f,0.9333,90
+"power, real",serrf,feature_f,1.0,90
+"power, real",threebatch,feature_f,1.0,90
+"power, real, by samples per batch",4,feature_f,0.7465,11
+"power, real, by samples per batch",6,feature_f,0.8084,11
+"power, real, by samples per batch",10,feature_f,0.8817,11
+"false alarms, real",atac,feature_f,0.0333,60
+"false alarms, real",crc,feature_f,0.0111,90
+"false alarms, real",digestion,feature_f,0.1,90
+"false alarms, real",ecoli,feature_f,0.0222,90
+"false alarms, real",ff4,feature_f,0.1,30
+"false alarms, real",mouse,feature_f,0.0222,90
+"false alarms, real",mtbls79,feature_f,0.0111,90
+"false alarms, real",quartet,feature_f,0.0167,60
+"false alarms, real",seqc,feature_f,0.0333,60
+"false alarms, real",serrf,feature_f,0.0111,90
+"false alarms, real",threebatch,feature_f,0.0889,90
+"false alarms, real, by samples per batch",4,feature_f,0.0636,11
+"false alarms, real, by samples per batch",6,feature_f,0.03,10
+"false alarms, real, by samples per batch",10,feature_f,0.0095,7
+"power, real",atac,feature_scale,0.971,69
+"power, real",crc,feature_scale,0.7111,90
+"power, real",digestion,feature_scale,0.7667,90
+"power, real",ecoli,feature_scale,0.7111,90
+"power, real",ff4,feature_scale,0.0889,90
+"power, real",mouse,feature_scale,0.7889,90
+"power, real",mtbls79,feature_scale,0.8778,90
+"power, real",quartet,feature_scale,0.9778,90
+"power, real",seqc,feature_scale,0.1778,90
+"power, real",serrf,feature_scale,0.3444,90
+"power, real",threebatch,feature_scale,1.0,90
+"power, real, by samples per batch",4,feature_scale,0.7697,11
+"power, real, by samples per batch",6,feature_scale,0.6567,11
+"power, real, by samples per batch",10,feature_scale,0.596,11
+"false alarms, real",atac,feature_scale,0.2453,53
+"false alarms, real",crc,feature_scale,0.3889,90
+"false alarms, real",digestion,feature_scale,0.4444,90
+"false alarms, real",ecoli,feature_scale,0.2444,90
+"false alarms, real",ff4,feature_scale,0.5,30
+"false alarms, real",mouse,feature_scale,0.4222,90
+"false alarms, real",mtbls79,feature_scale,0.5444,90
+"false alarms, real",quartet,feature_scale,0.9,60
+"false alarms, real",seqc,feature_scale,0.0333,60
+"false alarms, real",serrf,feature_scale,0.1222,90
+"false alarms, real",threebatch,feature_scale,0.6333,90
+"false alarms, real, by samples per batch",4,feature_scale,0.6046,11
+"false alarms, real, by samples per batch",6,feature_scale,0.4,10
+"false alarms, real, by samples per batch",10,feature_scale,0.0857,7
+"power, real",atac,gpca,0.058,69
+"power, real",crc,gpca,0.6667,90
+"power, real",digestion,gpca,0.6444,90
+"power, real",ecoli,gpca,0.9333,90
+"power, real",ff4,gpca,0.0,90
+"power, real",mouse,gpca,0.5111,90
+"power, real",mtbls79,gpca,0.3333,90
+"power, real",quartet,gpca,0.9444,90
+"power, real",seqc,gpca,0.0111,90
+"power, real",serrf,gpca,0.8556,90
+"power, real",threebatch,gpca,0.9778,90
+"power, real, by samples per batch",4,gpca,0.4655,11
+"power, real, by samples per batch",6,gpca,0.5564,11
+"power, real, by samples per batch",10,gpca,0.597,11
+"false alarms, real",atac,gpca,0.0,60
+"false alarms, real",crc,gpca,0.0444,90
+"false alarms, real",digestion,gpca,0.0111,90
+"false alarms, real",ecoli,gpca,0.0,90
+"false alarms, real",ff4,gpca,0.1,30
+"false alarms, real",mouse,gpca,0.0667,90
+"false alarms, real",mtbls79,gpca,0.0,90
+"false alarms, real",quartet,gpca,0.0,60
+"false alarms, real",seqc,gpca,0.0,60
+"false alarms, real",serrf,gpca,0.0222,90
+"false alarms, real",threebatch,gpca,0.0889,90
+"false alarms, real, by samples per batch",4,gpca,0.0273,11
+"false alarms, real, by samples per batch",6,gpca,0.0233,10
+"false alarms, real, by samples per batch",10,gpca,0.0381,7
+"power, real",atac,kruskal,0.0,69
+"power, real",crc,kruskal,0.4222,90
+"power, real",digestion,kruskal,0.4,90
+"power, real",ecoli,kruskal,1.0,90
+"power, real",ff4,kruskal,0.4111,90
+"power, real",mouse,kruskal,0.3778,90
+"power, real",mtbls79,kruskal,0.4667,90
+"power, real",quartet,kruskal,0.8222,90
+"power, real",seqc,kruskal,0.3,90
+"power, real",serrf,kruskal,0.6778,90
+"power, real",threebatch,kruskal,0.9778,90
+"power, real, by samples per batch",4,kruskal,0.2697,11
+"power, real, by samples per batch",6,kruskal,0.5485,11
+"power, real, by samples per batch",10,kruskal,0.7788,11
+"false alarms, real",atac,kruskal,0.0,60
+"false alarms, real",crc,kruskal,0.0,90
+"false alarms, real",digestion,kruskal,0.0222,90
+"false alarms, real",ecoli,kruskal,0.0,90
+"false alarms, real",ff4,kruskal,0.0333,30
+"false alarms, real",mouse,kruskal,0.0111,90
+"false alarms, real",mtbls79,kruskal,0.0,90
+"false alarms, real",quartet,kruskal,0.0,60
+"false alarms, real",seqc,kruskal,0.0,60
+"false alarms, real",serrf,kruskal,0.0,90
+"false alarms, real",threebatch,kruskal,0.0,90
+"false alarms, real, by samples per batch",4,kruskal,0.0061,11
+"false alarms, real, by samples per batch",6,kruskal,0.0033,10
+"false alarms, real, by samples per batch",10,kruskal,0.0048,7
+"power, real",atac,mmd,0.1304,69
+"power, real",crc,mmd,0.7222,90
+"power, real",digestion,mmd,0.7889,90
+"power, real",ecoli,mmd,0.9778,90
+"power, real",ff4,mmd,0.0556,90
+"power, real",mouse,mmd,0.7556,90
+"power, real",mtbls79,mmd,0.4889,90
+"power, real",quartet,mmd,0.9778,90
+"power, real",seqc,mmd,0.0556,90
+"power, real",serrf,mmd,0.9222,90
+"power, real",threebatch,mmd,0.9778,90
+"power, real, by samples per batch",4,mmd,0.5291,11
+"power, real, by samples per batch",6,mmd,0.6543,11
+"power, real, by samples per batch",10,mmd,0.6855,11
+"false alarms, real",atac,mmd,0.0,60
+"false alarms, real",crc,mmd,0.0333,90
+"false alarms, real",digestion,mmd,0.0222,90
+"false alarms, real",ecoli,mmd,0.0,90
+"false alarms, real",ff4,mmd,0.0667,30
+"false alarms, real",mouse,mmd,0.0556,90
+"false alarms, real",mtbls79,mmd,0.0,90
+"false alarms, real",quartet,mmd,0.0,60
+"false alarms, real",seqc,mmd,0.0,60
+"false alarms, real",serrf,mmd,0.0222,90
+"false alarms, real",threebatch,mmd,0.0778,90
+"false alarms, real, by samples per batch",4,mmd,0.0182,11
+"false alarms, real, by samples per batch",6,mmd,0.0333,10
+"false alarms, real, by samples per batch",10,mmd,0.0238,7
+"power, real",atac,permanova,0.2029,69
+"power, real",crc,permanova,0.6364,88
+"power, real",digestion,permanova,0.7111,90
+"power, real",ecoli,permanova,0.8667,90
+"power, real",ff4,permanova,0.0222,90
+"power, real",mouse,permanova,0.6136,88
+"power, real",mtbls79,permanova,0.5333,90
+"power, real",quartet,permanova,0.6629,89
+"power, real",seqc,permanova,0.6444,90
+"power, real",serrf,permanova,0.9222,90
+"power, real",threebatch,permanova,0.9778,90
+"power, real, by samples per batch",4,permanova,0.3334,11
+"power, real, by samples per batch",6,permanova,0.7144,11
+"power, real, by samples per batch",10,permanova,0.8004,11
+"false alarms, real",atac,permanova,0.0,60
+"false alarms, real",crc,permanova,0.0444,90
+"false alarms, real",digestion,permanova,0.0556,90
+"false alarms, real",ecoli,permanova,0.0333,90
+"false alarms, real",ff4,permanova,0.1,30
+"false alarms, real",mouse,permanova,0.0556,90
+"false alarms, real",mtbls79,permanova,0.0444,90
+"false alarms, real",quartet,permanova,0.0333,60
+"false alarms, real",seqc,permanova,0.05,60
+"false alarms, real",serrf,permanova,0.0333,90
+"false alarms, real",threebatch,permanova,0.0778,90
+"false alarms, real, by samples per batch",4,permanova,0.0364,11
+"false alarms, real, by samples per batch",6,permanova,0.0567,10
+"false alarms, real, by samples per batch",10,permanova,0.0476,7
