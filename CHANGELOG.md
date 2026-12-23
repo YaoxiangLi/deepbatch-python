@@ -16,6 +16,10 @@
   The report uses those that fit the data.
 - `ruv3` (RUV-III) learns what to remove from samples that were measured again in other batches, and `ruvseq` now runs in
   Python with the same counts as RUVSeq.
+- Guides in `docs/`: which method to use, a page for every method, why ComBat is the default, and tutorials on public data.
+- `combat` says how many features it left alone, because they have the same value in all samples of some batch.
+- `prepare` takes the name of the batch column. A `reference` column about something else, such as a genome, no longer
+  stops `correct` and `report`, and blank subjects or replicates no longer count as one.
 - A `deepbatch` command: `report`, `detect`, `correct` and `methods`.
 - Study planning: `plan_batches`, `design_efficiency`, `group_power` and `plot_layout`.
 - Detection: ANOSIM, MMD and native PVCA in `detect`; `missing_by_batch`, `outlier_samples`, `count_batch_tests` and `plot_pvca`. Reports name

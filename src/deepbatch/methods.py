@@ -10,7 +10,7 @@ from . import (_general, _combat, _wrapped, _qc, _factors, _ruv, _shrinkage, _st
 from ._shrinkage import worth_correcting
 from ._table import CORRECT_METHODS, Study
 from .design import CONFOUNDED, check_design
-from .model import _flags, _labels
+from .model import _labels, _marked
 
 
 @dataclass
@@ -33,7 +33,8 @@ class CorrectionResult:
 def _choose(s):
     """The automatic choice and the reason for it."""
     if s.design.status == "confounded":
-        if s.reference in s.obs and _flags(s.obs, s.reference).groupby(s.batch).sum().min() >= 2:
+        shared = _marked(s.obs, s.reference)
+        if shared is not None and shared.groupby(s.batch).sum().min() >= 2:
             return "ratio", "Batch and biology are confounded, but every batch has shared reference samples."
         raise ValueError(CONFOUNDED)
     varied = np.logical_and.reduce([np.ptp(s.x[s.codes == i], axis=0) > 0 for i in np.unique(s.codes)])
@@ -99,8 +100,9 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
                            "noise than it removes. Compare the result with method='none'. If samples differ in known "
                            "ways, such as material or tissue, protect those columns too: undeclared differences count "
                            "as noise and can hide a batch effect.")
-        if reference in obs and order in obs and pd.api.types.is_numeric_dtype(obs[order]):
-            qc = obs[order].where(_flags(obs, reference)).groupby(b).nunique()
+        shared = _marked(obs, reference)
+        if shared is not None and order in obs and pd.api.types.is_numeric_dtype(obs[order]):
+            qc = obs[order].where(shared).groupby(b).nunique()
             if qc.min() >= 4:
                 s.notes.append("Shared QC samples and run order are available, so 'qc_drift' may also remove drift "
                                "within batches; compare the two.")

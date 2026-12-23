@@ -9,7 +9,7 @@ from pandas.api.types import is_bool_dtype, is_numeric_dtype
 
 from ._table import COUNT_METHODS, INTEGRATION_METHODS
 from .design import CONFOUNDED, check_design
-from .model import _flags, fit_batch
+from .model import _marked, fit_batch
 from .registry import DATA_TYPES, _shipped
 
 INTEGRATED = ("scrna", "scatac", "spatial")  # Cells whose batches are joined without looking at the sample table.
@@ -119,7 +119,8 @@ def _facts(obs, batch, protected, reference, order, sample, controls, standards=
     """What the rules look at. Counts are those of the batch that has the fewest."""
     b = obs[batch]
     design = check_design(b, obs[protected] if protected else None)
-    ref = _flags(obs, reference) if reference in obs else pd.Series(False, obs.index)
+    ref = _marked(obs, reference)
+    ref = pd.Series(False, obs.index) if ref is None else ref
     run = obs[order] if order in obs else pd.Series(np.nan, obs.index)
     ordered = is_numeric_dtype(run) and run.notna().all()
     numeric = [p for p in protected if is_numeric_dtype(obs[p]) and not is_bool_dtype(obs[p])]

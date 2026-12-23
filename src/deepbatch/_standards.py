@@ -9,6 +9,7 @@ def _split(s, method, standards, least=1):
     """Columns of the standards and of all other features."""
     if standards is None or not len(standards):
         raise ValueError(f"'{method}' needs `standards`: the names of the internal standards.")
+    standards = [standards] if isinstance(standards, str) else standards
     found = s.data.columns.get_indexer(pd.Index(standards).unique())
     if (found < 0).any():
         raise ValueError("Some internal standards are not in the data.")
@@ -49,15 +50,15 @@ def _run_nomis(s, standards=None):
 def _run_ccmn(s, standards=None, components=1):
     found, rest = _split(s, "ccmn", standards, 2)
     model = s.biology("ccmn", "variation of the standards")
-    most = min(len(s.x) - np.linalg.matrix_rank(model) - 1, len(found))
-    if components != int(components) or not 1 <= components <= most:
-        raise ValueError(f"components must be a whole number between 1 and {most} for this study.")
     y, z = s.x.copy(), s.x[:, found]
     spread = z.std(axis=0, ddof=1)
     if (spread == 0).any():
         raise ValueError("An internal standard has the same value in all samples. Remove it from `standards`.")
     z = (z - z.mean(axis=0)) / spread
     z = z - model @ np.linalg.lstsq(model, z, rcond=None)[0]
+    most = min(len(s.x) - np.linalg.matrix_rank(model) - 1, np.linalg.matrix_rank(z, tol=1e-8 * np.sqrt(z.size)))
+    if components != int(components) or not 1 <= components <= most:
+        raise ValueError(f"components must be a whole number between 1 and {most} for this study.")
     u, d, _ = np.linalg.svd(z, full_matrices=False)
     y[:, rest] -= _explained(u[:, :components] * d[:components], y[:, rest] - y[:, rest].mean(axis=0))
     return y

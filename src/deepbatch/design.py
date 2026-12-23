@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from .model import _align, _labels
+from .model import _align, _dummies, _labels
 
 CONFOUNDED = ("Batch and the protected covariates are fully confounded and there are no shared reference samples in "
               "every batch. No method can separate them. Add bridging samples, or analyse each batch separately and "
@@ -34,7 +34,7 @@ def cramers_v(a, b):
 def _encode(cov):
     if cov is None or cov.shape[1] == 0:
         return np.empty((0 if cov is None else len(cov), 0))
-    return pd.get_dummies(cov, drop_first=True, dtype=float).to_numpy(dtype=float)
+    return _dummies(cov).to_numpy(dtype=float)
 
 
 def check_design(batch, protected=None):

@@ -62,8 +62,15 @@ def _fitted(s, name, protected=(), settings=None, **columns):
 @CORRECT_METHODS.add("combat", "Empirical Bayes location and scale (ComBat)")
 def _run_combat(s, reference_batch=None, mean_only=False, parametric=True):
     """The settings are explained in fit_correction."""
-    return _fitted(s, "combat", s.protected, dict(reference_batch=reference_batch, mean_only=mean_only,
-                                                  parametric=parametric))
+    out = _fitted(s, "combat", s.protected, dict(reference_batch=reference_batch, mean_only=mean_only,
+                                                 parametric=parametric))
+    same = abs(out - s.x).max(axis=0) <= 1e-12 * abs(s.x).max(axis=0)  # Up to rounding.
+    left = (same & (np.ptp(s.x, axis=0) > 0)).sum()
+    if left:
+        s.notes.append(f"ComBat left {left} of {s.x.shape[1]} features as they were, because each has the same value in "
+                       "all samples of some batch, and their batch effect stays. Leave out features that are rarely "
+                       "detected, or use 'limma', which corrects them too.")
+    return out
 
 
 @CORRECT_METHODS.add("ratio", "Offsets from a shared reference material in every batch")

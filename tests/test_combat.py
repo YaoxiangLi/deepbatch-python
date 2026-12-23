@@ -185,6 +185,15 @@ class CombatTests(unittest.TestCase):
             np.testing.assert_allclose(y[still], self.x[still], atol=1e-12)
             self.assertTrue(np.isfinite(y).all(axis=None))
 
+    def test_features_left_alone_are_reported(self):
+        d = db.simulate({"batches": 2, "features": 20}, seed=1).observed
+        x = d.matrix.copy()
+        x.loc[d.obs.batch == d.obs.batch.iloc[0], x.columns[:3]] = 0.0
+        got = db.correct(x, d.obs, method="combat", protected="group")
+        self.assertIn("ComBat left 3 of 20 features", " ".join(got.warnings))
+        pd.testing.assert_frame_equal(got.matrix.iloc[:, :3], x.iloc[:, :3])
+        self.assertNotIn("ComBat left", " ".join(db.correct(d.matrix, d.obs, method="combat").warnings))
+
 
 if __name__ == "__main__":
     unittest.main()

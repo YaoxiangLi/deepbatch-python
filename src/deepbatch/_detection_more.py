@@ -7,7 +7,7 @@ import pandas as pd
 from scipy.spatial.distance import cdist
 from scipy.stats import chi2, rankdata, t as t_dist
 
-from .model import _labels, _matrix
+from .model import _align, _labels, _matrix
 
 
 def _permuted(statistic, codes, permutations, seed):
@@ -129,6 +129,8 @@ def pvca(data, obs, *, batch="batch", protected=(), threshold=0.6, interactions=
     lost = set(names) - set(obs)
     if lost:
         raise ValueError(f"Columns not found in obs: {', '.join(sorted(lost))}.")
+    if "residual" in names:
+        raise ValueError("Rename the column 'residual', because the result uses this name.")
     x, n = _matrix(data), len(data)
     groups = {}
     for name in names:
@@ -172,10 +174,10 @@ def missing_by_batch(data, obs, *, batch="batch", protected=(), permutations=999
     codes, levels = pd.factorize(_labels(obs[batch], data.index))
     if len(levels) < 2 or permutations < 1:
         raise ValueError("Supply at least two batches and a positive permutation count.")
-    gone = data.isna().to_numpy(float)
+    gone = np.isnan(_matrix(data, allow_missing=True)).astype(float)
     if not gone.any():
         raise ValueError("The table has no missing values. Supply the values before imputation.")
-    strata = _strata(obs.loc[data.index, protected] if protected else None, data.index)
+    strata = _strata(_align(obs[protected], data.index) if protected else None, data.index)
     member = [np.flatnonzero(strata == g) for g in np.unique(strata)]
     member = [i for i in member if len(np.unique(codes[i])) > 1]
     if not member:
@@ -219,14 +221,14 @@ def outlier_samples(data, obs, *, batch="batch", protected=(), alpha=0.05):
     """
     from .detection import _strata
     protected = [protected] if isinstance(protected, str) else list(protected)
-    codes, x = pd.factorize(_labels(obs[batch], data.index))[0], data.to_numpy(float)
+    codes, x = pd.factorize(_labels(obs[batch], data.index))[0], _matrix(data, allow_missing=True)
     if np.bincount(codes).min() < 5:
         raise ValueError("Every batch needs at least five samples to tell what is usual in it.")
-    if np.isinf(x).any() or (np.isfinite(x).sum(axis=1) < 10).any():
-        raise ValueError("Every sample needs at least ten measured values, none of them infinite.")
+    if (np.isfinite(x).sum(axis=1) < 10).any():
+        raise ValueError("Every sample needs at least ten measured values.")
     cell = codes * 0
     if protected:
-        cell = _strata(obs.loc[data.index, protected], data.index)
+        cell = _strata(_align(obs[protected], data.index), data.index)
     cell = pd.factorize(pd.Series(codes * (cell.max() + 1) + cell))[0]
     if np.bincount(cell).min() < 5:
         cell = codes
@@ -298,6 +300,8 @@ def count_batch_tests(counts, obs, *, batch="batch", protected=()):
     base = np.ones((len(x), 1)) if cov is None else np.column_stack((np.ones(len(x)), _encode(cov)))
     codes = pd.factorize(b)[0]
     design = np.column_stack((base, codes[:, None] == np.arange(1, codes.max() + 1))).astype(float)
+    if np.linalg.matrix_rank(design) < design.shape[1]:
+        raise ValueError("Some protected covariates say the same thing. Leave one of them out.")
     keep = x.sum(axis=0) > 0
     offset = np.log(_tmm(x))
     y, matrix = counts.loc[:, keep].T.astype(float), patsy.DesignMatrix(design)

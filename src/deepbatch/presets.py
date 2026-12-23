@@ -80,7 +80,8 @@ def _variable(raw, groups, count):
 
 
 def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", normalize=None, min_cpm=1.0,
-            variable_features=2000, components=30, cofactor=5):
+            variable_features=2000, components=30, cofactor=5,
+            batch="batch"):
     """Turn raw measurements into a matrix ready for detect() and correct().
 
     data_type: a key of PRESETS.
@@ -92,6 +93,7 @@ def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", no
     cofactor: cytometry only. Values well below it stay on a linear scale, larger
       ones on a log scale. 5 suits mass cytometry, about 150 flow cytometry and
       about 6,000 spectral flow cytometry.
+    batch: name of the batch column, if there is one.
     """
     if data_type not in PRESETS:
         raise ValueError(f"Unknown data type '{data_type}'. Choose from: {', '.join(PRESETS)}.")
@@ -124,9 +126,9 @@ def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", no
             x = np.log1p(x.div(size, axis=0) * 1e4)
             steps.append("Natural log of counts per 10,000, plus one.")
             if x.shape[1] > variable_features:
-                groups = obs["batch"].to_numpy() if "batch" in obs else np.zeros(len(x))
+                groups = obs[batch].to_numpy() if batch in obs else np.zeros(len(x))
                 top = _variable(np.expm1(x.to_numpy()), groups, variable_features)
-                x = _filter(x, top, steps, "Most variable features" + (" within batches" if "batch" in obs else ""))
+                x = _filter(x, top, steps, "Most variable features" + (" within batches" if batch in obs else ""))
             y = x.to_numpy() - x.to_numpy().mean(0)
             sd = y.std(0, ddof=1)
             y = np.clip(y / np.where(sd > 0, sd, 1), -10, 10)
@@ -180,9 +182,9 @@ def prepare(matrix, obs, data_type, *, max_missing=0.2, impute="feature_min", no
             else:
                 raise ValueError("impute must be 'feature_min', 'knn' or 'none'.")
             steps.append(f"Imputed {missing.to_numpy().mean():.1%} of values ({impute}).")
-            flag = "batch" in obs
+            flag = batch in obs
             if flag:
-                by = missing.mean(axis=1).groupby(obs["batch"].to_numpy()).mean()
+                by = missing.mean(axis=1).groupby(obs[batch].to_numpy()).mean()
                 if by.max() - by.min() > 0.05:
                     steps.append(f"Warning: missingness differs between batches ({by.min():.0%} to {by.max():.0%}), "
                                  "so imputed values can themselves look like a batch effect.")

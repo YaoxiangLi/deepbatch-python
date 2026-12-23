@@ -4,7 +4,7 @@ import pandas as pd
 from scipy.special import digamma, polygamma
 
 from ._table import CORRECT_METHODS
-from .model import _labels, _matrix, fit_batch
+from .model import _dummies, _labels, _matrix, fit_batch
 
 
 def shrunken_offsets(data, batch, protected=None):
@@ -47,7 +47,7 @@ def _shrink(data, batch, protected=None, new=None):
     if protected is None:
         base, base_new = design(data), design(target)
     else:
-        both = pd.get_dummies(pd.concat([protected, target_cov], ignore_index=True), drop_first=True, dtype=float)
+        both = _dummies(pd.concat([protected, target_cov], ignore_index=True))
         base, base_new = design(both.to_numpy()[:n]), design(both.to_numpy()[n:])
     codes, codes_new = (levels.get_indexer(_labels(v, d.index)) for v, d in ((batch, data), (target_batch, target)))
     x, x_new = (np.column_stack((b, (c[:, None] == np.arange(1, len(levels))).astype(float)))

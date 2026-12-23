@@ -7,6 +7,7 @@ import pandas as pd
 from scipy.stats import nct, t as t_dist
 
 from .design import _encode
+from .model import _marked, _own_sets
 
 
 def _qcs(samples, every):
@@ -82,7 +83,7 @@ def plan_batches(samples, *, size=None, batches=None, balance=(), subject=None, 
             raise ValueError("A batch of this size has no room for a sample next to its QC samples.")
         k = math.ceil(n / most)
     rng = np.random.default_rng(seed)
-    unit = np.arange(n) if subject is None else pd.factorize(samples[subject], use_na_sentinel=False)[0]
+    unit = np.arange(n) if subject is None else _own_sets(samples[subject])
     marks = _indicators(samples, balance)
     units = np.array([marks[unit == u].sum(axis=0) for u in range(unit.max() + 1)])
     if units[:, 0].max() > most:
@@ -118,19 +119,28 @@ def plan_batches(samples, *, size=None, batches=None, balance=(), subject=None, 
                        order=np.arange(1, len(b) + 1), reference=qc)
 
 
+def _scaled(x):
+    """Columns with mean 0 and spread 1, so that large numbers do not hide small ones, and the spreads."""
+    spread = x.std(axis=0)
+    spread = np.where(spread > 0, spread, 1)
+    return (x - x.mean(axis=0)) / spread, spread
+
+
 def _contrasts(obs, batch, group, protected):
     """Variance factor of each group comparison without and with batch in the model, and the residual df."""
     protected = [protected] if isinstance(protected, str) else list(protected)
     lost = {batch, group, *protected} - set(obs)
     if lost:
         raise ValueError(f"Columns not found in obs: {', '.join(sorted(lost))}.")
-    if "reference" in obs and pd.api.types.is_bool_dtype(obs["reference"]):
-        obs = obs[~obs.reference]
+    shared = _marked(obs)
+    if shared is not None:
+        obs = obs[~shared]
     if obs[[batch, group, *protected]].isna().any().any():
         raise ValueError("Batch and group columns have missing values.")
-    g, n = obs[group], len(obs)
+    g, n, unit = obs[group], len(obs), 1.0
     if pd.api.types.is_numeric_dtype(g) and not pd.api.types.is_bool_dtype(g):
-        marks, pairs = g.to_numpy(float)[:, None], [(f"{group}, per unit", np.array([1.0]))]
+        marks, unit = _scaled(g.to_numpy(float)[:, None])
+        unit, pairs = unit[0], [(f"{group}, per unit", np.array([1.0]))]
     else:
         levels = list(pd.unique(g))
         if len(levels) < 2:
@@ -138,14 +148,14 @@ def _contrasts(obs, batch, group, protected):
         marks = np.column_stack([(g == v).to_numpy(float) for v in levels])
         pairs = [(f"{levels[j]} - {levels[i]}", np.eye(len(levels))[j] - np.eye(len(levels))[i])
                  for i, j in itertools.combinations(range(len(levels)), 2)]
-    other = np.column_stack([np.ones(n), *([_encode(obs[protected])] if protected else [])])
+    other = np.column_stack([np.ones(n), *([_scaled(_encode(obs[protected]))[0]] if protected else [])])
     out = []
     for base in (other, np.column_stack((other, pd.get_dummies(obs[batch].astype(str), dtype=float)))):
         x = np.column_stack((marks, base))
         inverse, rank = np.linalg.pinv(x.T @ x, hermitian=True, rcond=1e-10), np.linalg.matrix_rank(x)
         rows = [np.append(c, np.zeros(base.shape[1])) for _, c in pairs]
         seen = [np.allclose(c @ inverse @ (x.T @ x), c, atol=1e-6) for c in rows]
-        out.append([c @ inverse @ c if s else np.inf for c, s in zip(rows, seen)])
+        out.append([c @ inverse @ c / unit ** 2 if s else np.inf for c, s in zip(rows, seen)])
         df = n - rank
     return [name for name, _ in pairs], np.array(out[0]), np.array(out[1]), df, n
 
@@ -189,6 +199,8 @@ def group_power(obs, effect, sd, *, batch="batch", group="group", protected=(), 
     for name, v in zip(names, factor):
         for e in effect:
             shift = abs(e) / (sd * np.sqrt(v))
-            power = 0.0 if np.isinf(v) else alpha if shift == 0 else nct.sf(cut, df, shift) + nct.cdf(-cut, df, shift)
+            # The far tail is not a number for large shifts, where it is practically zero.
+            power = 0.0 if np.isinf(v) else alpha if shift == 0 else min(
+                1.0, np.nan_to_num(nct.sf(cut, df, shift), nan=1.0) + np.nan_to_num(nct.cdf(-cut, df, shift)))
             rows.append((name, e, power))
     return pd.DataFrame(rows, columns=["comparison", "effect", "power"])

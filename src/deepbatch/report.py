@@ -13,7 +13,7 @@ from .compare import compare_methods
 from ._detection_more import missing_by_batch, outlier_samples
 from .detection import detect
 from .methods import CORRECT_METHODS, correct
-from .model import _flags
+from .model import _marked
 from .registry import _papers, _shipped
 
 CSS = """:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f9f9f9;color:#191919;
@@ -63,7 +63,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
     """Detect, correct, compare and write one HTML file. Returns the CorrectionResult.
 
     steps: preparation notes to print, such as Prepared.steps.
-    raw: optional measured values before imputation, for a map of missing values.
+    raw: optional measured values before imputation, for a map of missing values. Zeros that mean missing must be NaN.
     options: settings of the correction method, as in `correct`.
     """
     protected = [protected] if isinstance(protected, str) else list(protected)
@@ -72,6 +72,8 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
     b = obs[batch]
     messages = list(found.design.messages)
     result, scores = None, None
+    if not callable(method) and "seed" in (CORRECT_METHODS.options(method) if method in CORRECT_METHODS else ()):
+        options = {"seed": seed, **options}
     try:
         result = correct(data, obs, method=method, batch=batch, protected=protected, reference=reference, order=order,
                          **options)
@@ -152,7 +154,8 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
                 "biology, points in the right panel lie on the line.",
                 lambda name=name: plots.plot_contrast(data, obs, batch, name, after, protected=protected))
     timed = order in obs and pd.api.types.is_numeric_dtype(obs[order])
-    refs = int(_flags(obs, reference).sum()) if reference in obs else 0
+    shared = _marked(obs, reference)
+    refs = 0 if shared is None else int(shared.sum())
     if timed and refs >= 5:
         add("Control chart", "Shared reference samples should stay near the centre line. Steps between batches or "
             "slopes within them are technical.",

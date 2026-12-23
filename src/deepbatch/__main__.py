@@ -1,11 +1,11 @@
 """The `deepbatch` command: check, correct and report from a terminal."""
 import argparse
-from pathlib import Path
 import sys
 import warnings
 
 import pandas as pd
 
+from ._table import CORRECT_METHODS
 from .detection import DETECT_ALL, detect
 from .methods import correct
 from .presets import PRESETS, prepare
@@ -44,9 +44,17 @@ def _parser():
     return p
 
 
+def _write(table, path, **options):
+    name = path.lower().removesuffix(".gz")
+    if name.endswith(".xlsx"):
+        table.to_excel(path, **options)
+    else:
+        table.to_csv(path, sep="\t" if name.endswith((".tsv", ".txt")) else ",", **options)
+
+
 def _show(table, out):
     if out:
-        table.to_csv(out, index=False)
+        _write(table, out, index=False)
     else:
         with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", 200,
                                "display.max_colwidth", 80):
@@ -58,7 +66,7 @@ def _run(a):
         t = list_methods(a.task, a.data)
         return _show(t[["id", "title", "task", "python", "r"]], a.out)
     study = read_table(a.table, a.samples, samples="rows" if a.rows else "columns")
-    ready = prepare(study.matrix, study.obs, a.type)
+    ready = prepare(study.matrix, study.obs, a.type, batch=a.batch)
     x, obs, common = ready.matrix, ready.obs, dict(batch=a.batch, protected=a.protect)
     for step in ready.steps:
         print(step, file=sys.stderr)
@@ -70,12 +78,14 @@ def _run(a):
         return _show(found.table.fillna({"metric": ""}), a.out)
     common.update(method=a.method, reference=a.reference, order=a.order)
     if a.command == "correct":
-        got = correct(x, obs, **common)
-        out = got.matrix if a.rows else got.matrix.T
-        out.to_csv(a.out, sep="\t" if Path(a.out).suffix in (".tsv", ".txt") else ",")
+        seeded = a.method in CORRECT_METHODS and "seed" in CORRECT_METHODS.options(a.method)
+        got = correct(x, obs, **common, **({"seed": a.seed} if seeded else {}))
+        _write(got.matrix if a.rows else got.matrix.T, a.out)
         print(f"Corrected with '{got.method}'. {got.reason}", *got.warnings, sep="\n", file=sys.stderr)
     else:
-        report(x, obs, a.out, seed=a.seed, steps=ready.steps, raw=study.matrix.reindex(columns=x.columns), **common)
+        raw = study.matrix[x.columns]
+        raw = raw.where(raw > 0) if a.type in ("proteomics", "metabolomics") else raw
+        report(x, obs, a.out, seed=a.seed, steps=ready.steps, raw=raw, **common)
     print(f"Wrote {a.out}", file=sys.stderr)
 
 

@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from ._table import CORRECT_METHODS
+from .model import _dummies
 
 
 def _neuroharmonize(x, batch, cov, seed):
@@ -20,7 +21,7 @@ def _neuroharmonize(x, batch, cov, seed):
     except ImportError as exc:
         raise ImportError("'neuroharmonize' needs the neuroHarmonize package: pip install 'deepbatch[imaging]'. It "
                           "asks for NumPy below 2, so a separate environment is safest.") from exc
-    table = pd.get_dummies(cov.reset_index(drop=True), drop_first=True, dtype=float)
+    table = _dummies(cov.reset_index(drop=True))
     smooth = [f"c{i}" for i, c in enumerate(table) if c in curved]
     table.columns = [f"c{i}" for i in range(table.shape[1])]
     table.insert(0, "SITE", batch.astype(str).to_numpy())

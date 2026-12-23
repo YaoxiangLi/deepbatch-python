@@ -10,7 +10,7 @@ from scipy.stats import chi2, f as f_dist, kruskal, rankdata
 from ._detection_more import anosim_test, mmd_test, pvca
 from .design import check_design
 from .evaluation import feature_batch_tests, guided_pca, pc_batch_share, silhouette
-from .model import _labels, _matrix, fit_batch
+from .model import _dummies, _labels, _matrix, fit_batch
 
 
 def bh(p):
@@ -370,7 +370,7 @@ def hidden_factors(data, batch, protected=None, *, permutations=20, seed=0):
     codes, levels = pd.factorize(_labels(batch, data.index))
     model = np.ones((len(x), 1))
     if protected is not None and protected.shape[1]:
-        model = np.column_stack((model, pd.get_dummies(protected, drop_first=True, dtype=float).to_numpy()))
+        model = np.column_stack((model, _dummies(protected).to_numpy()))
     resid = x - model @ (np.linalg.pinv(model) @ x)
     k = _hidden_count(resid, model, permutations, np.random.default_rng(seed))
     if k == 0:

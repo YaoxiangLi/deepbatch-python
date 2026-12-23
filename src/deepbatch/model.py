@@ -35,13 +35,36 @@ def _labels(series, index):
     return _align(series, index)
 
 
+_FLAGS = {"true": True, "false": False, "1": True, "0": False, "1.0": True, "0.0": False}
+
+
 def _flags(obs, name):
     """A True/False column, which may also hold 1/0 or the words as text."""
-    known = {"true": True, "false": False, "1": True, "0": False, "1.0": True, "0.0": False}
-    out = obs[name].astype(str).str.lower().map(known)
+    out = obs[name].astype(str).str.lower().map(_FLAGS)
     if out.isna().any():
         raise ValueError(f"Column '{name}' must hold True or False for every sample.")
     return out.astype(bool)
+
+
+def _marked(obs, name="reference"):
+    """The flags, or None without such a column. A `reference` column about something else, such as a genome, counts as
+    none."""
+    if name not in obs or (name == "reference" and not obs[name].astype(str).str.lower().isin(_FLAGS).any()):
+        return None
+    return _flags(obs, name)
+
+
+def _own_sets(v):
+    """Number of the set of each sample. A sample with a missing or blank value is a set of its own."""
+    code = pd.factorize(v.where(v.astype(str).str.strip() != ""))[0]
+    code[code < 0] = code.max() + 1 + np.arange((code < 0).sum())
+    return code
+
+
+def _dummies(cov):
+    """Indicators of the categories that occur, without the first one, next to the numeric columns."""
+    cov = cov.apply(lambda v: v.cat.remove_unused_categories() if isinstance(v.dtype, pd.CategoricalDtype) else v)
+    return pd.get_dummies(cov, drop_first=True, dtype=float)
 
 
 @dataclass
@@ -120,7 +143,7 @@ def fit_batch(data, batch, protected=None):
         if not isinstance(protected, pd.DataFrame) or not protected.columns.is_unique:
             raise ValueError("protected must be a DataFrame with unique column names.")
         cov = _align(protected, data.index)
-        encoded = pd.get_dummies(cov, drop_first=True, dtype=float)
+        encoded = _dummies(cov)
         reduced = np.column_stack((reduced, encoded.to_numpy(dtype=float)))
     indicators = (codes[:, None] == np.arange(1, len(levels))).astype(float)
     design = np.column_stack((reduced, indicators))

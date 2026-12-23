@@ -3,12 +3,14 @@ import numpy as np
 import pandas as pd
 
 from ._table import CORRECT_METHODS, COUNT_METHODS
+from .model import _own_sets
 
 
 def _find_controls(s, method, controls):
     """Column numbers of the control features."""
     if controls is None or not len(controls):
         raise ValueError(f"'{method}' needs `controls`: features that should not differ between biological groups.")
+    controls = [controls] if isinstance(controls, str) else controls
     found = s.data.columns.get_indexer(pd.Index(controls).unique())
     if (found < 0).any():
         raise ValueError("Some control features are not in the data.")
@@ -19,9 +21,7 @@ def _replicate_sets(s, method, replicates):
     """Number of the replicate set of each sample. A sample without a value is a set of its own."""
     if replicates not in s.obs:
         raise ValueError(f"Column not found in obs: {replicates}.")
-    v = s.obs[replicates]
-    code = pd.factorize(v)[0]
-    code[code < 0] = code.max() + 1 + np.arange((code < 0).sum())
+    code = _own_sets(s.obs[replicates])
     if np.bincount(code).max() < 2:
         raise ValueError(f"'{method}' needs replicates, but every sample has its own value in '{replicates}'.")
     return code
