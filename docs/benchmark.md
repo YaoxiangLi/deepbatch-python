@@ -161,8 +161,9 @@ are few, so compare the methods on your own data.
 ![Seconds for one correction](figures/benchmark_time.png)
 
 Most corrections take a fraction of a second. For 100 samples and 20,000 features, `shrink` takes about a second and ComBat
-a third of one. For 1,000 features, `qc_rfsc` takes 13 seconds and WaveICA 26. SERRF takes almost six minutes for 200
-features. Fewer trees and more processor cores make it faster: `trees=20, jobs=4`.
+a third of one. For 1,000 features, `qc_rfsc` takes 13 seconds, WaveICA 26, and SERRF 26 minutes on one core. Fewer trees and
+more processor cores make SERRF faster: `trees=20, jobs=4`. We measured on a busy computer, so compare the methods with each
+other and not with your own times.
 
 ### What came before
 

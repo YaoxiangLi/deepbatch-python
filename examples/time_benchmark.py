@@ -1,7 +1,7 @@
 """Processor time of one correction on one core: 128 samples in 4 batches, with 200 and 1,000 features.
 
 Usage: OMP_NUM_THREADS=1 python time_benchmark.py OUT.csv [a,b]    a,b: only these methods
-Medians of nine runs. Methods that take longer than a second run once or three times. 'serrf' takes about 20 minutes.
+Medians of nine runs, or of fewer once 20 seconds are used. 'serrf' takes about half an hour.
 """
 import sys
 import time
