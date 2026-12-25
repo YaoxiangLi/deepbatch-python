@@ -3,8 +3,8 @@
 Rules, fixed before any new dataset was scored:
 - Seeds below 1000 and the sets of correction_benchmark.py are for development. The SEALED sets are only checked for
   loading, size and design until the deciding run, which uses seeds from 1000.
-- Every property of a simulated study is drawn on its own. Shifts follow the noise of a feature in half of the studies and
-  ignore it in the other half, because methods differ in what they assume.
+- Every property of a simulated study is drawn on its own. Shifts follow the noise of a feature in half of the studies
+  and ignore it in the other half, because methods differ in what they assume.
 - Hidden biology is part of the truth. A method that removes it makes an error.
 - Planted studies are one real batch, split at random, with the shifts and the spread of the batches of another dataset.
 - Errors are relative to no correction, on a log scale. A method that refuses or fails counts as no correction.
@@ -17,6 +17,8 @@ Usage: python bulk_benchmark.py OUT.jsonl --real DIR [--sets development|sealed]
 import argparse
 import json
 import multiprocessing as mp
+import subprocess
+import tempfile
 import time
 import warnings
 import zlib
@@ -31,6 +33,10 @@ import deepbatch as db
 from deepbatch.model import fit_batch
 
 METHODS = ["none", "limma", "combat", "shrink", "center_mean", "center_median", "zscore", "quantile", "eigenms", "sva"]
+# Run only where they suit the data, see suits(). Those IN_R go through competitors.R.
+TOOLS = Path.home() / ".cache/deepbatch/benchmark/tools"
+IN_R = ["combat_seq", "combat_ref", "harman", "mmuphin"]
+EXTRA_METHODS = ["drift", "recombat", "conqur", "ratio", "qc_drift", "qc_spline", "qc_rfsc", *IN_R]
 DEVELOPMENT = cb.DEVELOPMENT | cb.HELD_OUT | cb.EXTRA
 # Data type, protected columns and scores. The scripts sealed_data.R and sealed_data.py say where each set comes from.
 SEALED = {
@@ -50,6 +56,54 @@ SEALED = {
     "bowel": ("microbiome", ["group"], {"effect": ("IBD", "control")})}
 
 
+def suits(method, x, obs, names):
+    """Whether a method is made for this kind of data and design."""
+    if method in ("combat_seq", "combat_ref"):
+        return "counts" in x.attrs
+    if method in ("mmuphin", "conqur"):
+        return "taxa" in x.attrs
+    if method == "drift":
+        return "order" in obs
+    if method == "harman":
+        return bool(names) and not {"counts", "taxa"} & set(x.attrs)
+    return method not in cb.WITH_QC or {"reference", "order"} <= set(obs)
+
+
+def attempt(method, x, obs, names, plain=cb.attempt):
+    """Like cb.attempt, and also for methods that run in R."""
+    if method not in IN_R:
+        return plain(method, x, obs, names)
+    start, note = time.perf_counter(), ""
+    values, back = x.to_numpy(), np.asarray
+    if "counts" in x.attrs and method != "harman":  # Values are log2((count + b) / a).
+        a, b = (np.array([x.attrs["counts"][s][i] for s in x.index])[:, None] for i in (0, 1))
+        values = np.rint(2 ** values * a - b).clip(0)
+
+        def back(y):
+            return np.log2((y + b) / a)
+    elif method == "mmuphin":  # As for ConQuR in cb.attempt.
+        values = np.rint(0.5 * np.exp(values - values.min(axis=1, keepdims=True)) - 0.5)
+
+        def back(y):
+            return cb.clr(pd.DataFrame(y)).to_numpy()
+    with tempfile.TemporaryDirectory() as folder:
+        values.astype(float).tofile(Path(folder) / "x")  # Sample after sample, as R expects features by samples.
+        group = obs[names[0]].astype(str) if names else "all"
+        info = pd.DataFrame({"batch": "b" + obs.batch.astype(str), "group": group})
+        info.to_csv(Path(folder) / "obs.csv", index=False)
+        script = Path(__file__).with_name("competitors.R")
+        done = subprocess.run(["Rscript", script, method, folder, TOOLS], capture_output=True, text=True)
+        if done.returncode == 0:
+            y = pd.DataFrame(back(np.fromfile(Path(folder) / "y").reshape(x.shape)), x.index, x.columns)
+        else:
+            y, note = x, " ".join(done.stderr.split())[-200:]
+    seconds = time.perf_counter() - start
+    return y, {"method": method, "used": "none" if note else method, "note": note, "seconds": seconds}
+
+
+cb.attempt = attempt
+
+
 def setting(seed):
     """The design of one simulated study."""
     r = np.random.default_rng([seed, 1])
@@ -58,8 +112,9 @@ def setting(seed):
         return values[r.integers(len(values))]
     return dict(seed=seed, scale=pick("continuous", "continuous", "counts"),
                 effect=pick("null", "few", "all", "spread", "drift"), strength=pick(0.25, 0.5, 1.0, 2.0),
-                units=pick("own", "raw"), batches=pick(2, 3, 4, 8), size=pick("tiny", "medium"), link=pick(0.0, 0.5, 0.9),
-                features=pick(100, 500), uneven_noise=pick(0.0, 0.5, 1.0), hidden=pick(0.0, 0.3, 0.6),
+                units=pick("own", "raw"), batches=pick(2, 3, 4, 8), size=pick("tiny", "medium"),
+                link=pick(0.0, 0.5, 0.9), features=pick(100, 500), uneven_noise=pick(0.0, 0.5, 1.0),
+                hidden=pick(0.0, 0.3, 0.6),
                 share=round(float(np.exp(r.uniform(np.log(0.01), np.log(0.5)))), 3), tails=pick("normal", "heavy"),
                 common=pick(0.0, 0.5), missing=pick(0.0, 0.1), order_link=pick(False, False, True))
 
@@ -111,9 +166,11 @@ def simulate(c):
     index, columns = [f"s{i}" for i in range(n)], [f"f{i}" for i in range(p)]
     if c["scale"] == "counts":
         u, depth = np.maximum(r.random((n, p)), 1e-12), r.integers(5e5, 15e5, n)[:, None]
-        clean, observed = (np.log2(nbinom.ppf(u, 6, 6 / (6 + np.exp(z.clip(-9, 9)) * 12 * depth / 1e6)) / depth * 1e6 + 1)
-                           for z in (clean, observed))
+        clean, observed = (np.exp(z.clip(-9, 9)) * 12 * depth / 1e6 for z in (clean, observed))
+        clean, observed = (np.log2(nbinom.ppf(u, 6, 6 / (6 + z)) / depth * 1e6 + 1) for z in (clean, observed))
     x, truth = pd.DataFrame(observed, index, columns), pd.DataFrame(clean, index, columns)
+    if c["scale"] == "counts":
+        x.attrs["counts"] = {s: (d / 1e6, d / 1e6) for s, d in zip(index, depth[:, 0])}
     if c["missing"] and c["scale"] == "continuous":  # Low values are lost more often; then as in the intensity presets.
         rank = rankdata(observed).reshape(n, p) / (n * p)
         x = x.mask(r.random((n, p)) < 2 * c["missing"] * (1 - rank))
@@ -158,18 +215,34 @@ def scores(y, truth, case, differs=None):
     return {k: float(v) for k, v in out.items()}
 
 
+def depths(counts):
+    """What turns the values of the RNA-seq preset, log2((count + b) / a), back into counts: a and b per sample."""
+    size = counts.sum(axis=1)
+    b = 2 * size / size.mean()
+    return dict(zip(counts.index, zip((size + 2 * b) / 1e6, b)))
+
+
 def load(folder, name):
     if name not in SEALED:
-        return cb.load_real(folder, name)
+        x, obs = cb.load_real(folder, name)
+        if name == "seqc":
+            x.attrs["counts"] = depths(pd.read_csv(Path(folder) / "heldout/seqc_x.csv.gz", index_col=0).T)
+        elif name in ("crc", "digestion"):
+            x.attrs["taxa"] = True
+        return x, obs
     x = pd.read_csv(Path(folder) / "sealed" / f"{name}_x.csv.gz", index_col=0).T
     obs = pd.read_csv(Path(folder) / "sealed" / f"{name}_obs.csv", index_col=0, dtype={"batch": str, "group": str})
     x.columns = x.columns.astype(str)
     kind = SEALED[name][0]
     if kind == "microbiome":
         x, obs = cb.clr(x), obs.loc[x.index]
+        x.attrs["taxa"] = True
     elif kind:
         ready = db.prepare(x, obs.loc[x.index], kind)
+        counts = depths(x) if kind == "rnaseq" else None
         x, obs = ready.matrix, ready.obs
+        if counts:
+            x.attrs["counts"] = counts
     if x.shape[1] > 2000:
         x = x.iloc[:, np.sort(np.random.default_rng(0).choice(x.shape[1], 2000, replace=False))]
     return x, obs
@@ -195,7 +268,7 @@ def plant(target, donor, seed):
     spread = resid.groupby(dobs.batch).std()
     big = [b for b, m in dobs.batch.value_counts().items() if m >= 8]
     use = r.permutation(big)[:k]
-    # Features keep the link between noise and shift: each takes the shifts of a donor feature with a like rank of noise.
+    # Features keep the link between noise and shift: each takes the shifts of a donor feature with like rank of noise.
     place = rankdata(x.std(), method="ordinal") / x.shape[1] + r.normal(0, 0.03, x.shape[1])
     donor_order = np.argsort(fit._noise)
     pick = donor_order[(place.clip(0, 0.9999) * dx.shape[1]).astype(int)]
@@ -203,7 +276,8 @@ def plant(target, donor, seed):
     move, stretch = fit.offsets.loc[use].to_numpy()[:, pick], ratio.loc[use].to_numpy()[:, pick]
     centre = x.groupby(obs.group.to_numpy()).transform("mean") if case is not None else x.mean()
     y = centre + (x - centre) * stretch[batch] + move[batch]
-    info = pd.DataFrame({"batch": batch.astype(str), "group": obs.group.to_numpy() if case is not None else "all"}, x.index)
+    group = obs.group.to_numpy() if case is not None else "all"
+    info = pd.DataFrame({"batch": batch.astype(str), "group": group}, x.index)
     return y, x, info, case
 
 
@@ -263,15 +337,16 @@ def run(job):
         c = setting(what[0])
         x, truth, obs, differs = simulate(c)
         labels = {"kind": kind, **c}
-        for m in methods:
-            y, note = cb.attempt(m, x, obs, ["group"])
+        for m in [m for m in methods if suits(m, x, obs, ["group"])]:
+            y, note = attempt(m, x, obs, ["group"])
             add(y, note, **scores(y, truth, (obs.group == "case").to_numpy(), differs))
     elif kind == "planted":
         target, donor, seed = what
         x, truth, obs, case = plant(data(folder, target, sets), data(folder, donor, sets), seed)
         labels = {"kind": kind, "dataset": target, "donor": donor, "seed": seed, "samples": len(x)}
-        for m in methods:
-            y, note = cb.attempt(m, x, obs, ["group"] if case is not None else [])
+        names = ["group"] if case is not None else []
+        for m in [m for m in methods if suits(m, x, obs, names)]:
+            y, note = attempt(m, x, obs, names)
             add(y, note, **scores(y, truth, case))
     elif kind == "real":
         name, score, detail, seed = what
@@ -282,12 +357,13 @@ def run(job):
             if made is None:
                 return rows
             x, obs, case = made
-        for m in methods:
+        told = {"false_positives": ["group"], "predict": []}.get(score, protected)
+        for m in [m for m in methods if suits(m, x, obs, told)]:
             if score == "false_positives":
-                y, note = cb.attempt(m, x, obs, ["group"])
+                y, note = attempt(m, x, obs, told)
                 add(y, note, value=float(np.mean(t_test(y.to_numpy(), case) < 0.05)))
             elif score == "predict":
-                y, note = cb.attempt(m, x, obs, [])
+                y, note = attempt(m, x, obs, told)
                 add(y, note, value=predict(y, obs, detail))
             else:
                 rows.append(cb.real((name, x, obs, protected, score, detail, seed, m)))
@@ -327,7 +403,7 @@ def main():
     p.add_argument("--seeds", default="0:200")
     p.add_argument("--planted", default="0:4", help="seeds for everything that uses real data")
     p.add_argument("--workers", type=int, default=8)
-    p.add_argument("--methods", default=",".join(METHODS))
+    p.add_argument("--methods", default=",".join(METHODS), help=f"also available: {', '.join(EXTRA_METHODS)}")
     p.add_argument("--check", action="store_true", help="only load the sets and print their designs")
     a = p.parse_args()
     sets = {"development": DEVELOPMENT, "sealed": SEALED}[a.sets]

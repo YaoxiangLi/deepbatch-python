@@ -902,6 +902,32 @@
   "avoid_when": "Assumes that QC and study samples drift alike, and passes on the noise of the QC samples."
  },
  {
+  "id": "drift",
+  "title": "Drift along the run order, without QC samples",
+  "task": "correct",
+  "data": [
+   "any"
+  ],
+  "needs": [
+   "batch",
+   "order"
+  ],
+  "python": {
+   "status": "native",
+   "package": null
+  },
+  "r": {
+   "status": "absent",
+   "package": null
+  },
+  "licence": "",
+  "note": "Experimental. Followed by 'shrink' for the batches.",
+  "cite": "deepbatch",
+  "doi": "",
+  "use_when": "Suits runs with a known order but without QC samples, to remove slow patterns that many features share and that follow the run beyond chance.",
+  "avoid_when": "Is experimental, and leaves drift in place in small batches or where the run order follows the groups."
+ },
+ {
   "id": "ruvg",
   "title": "RUVg on a log scale",
   "task": "correct",

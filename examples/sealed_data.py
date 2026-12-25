@@ -61,8 +61,9 @@ sex = pd.read_csv(RAW / "bioheart/BioHEART_clinical_metadata.csv", dtype=str).se
 pool = head.type == "QC"
 group = patient.map(sex[~sex.index.duplicated()]).where(~pool, "pool")
 keep = group.notna().to_numpy()
-save("bioheart", x.loc[:, keep].mask(x.loc[:, keep] <= 0), pd.DataFrame({
-    "batch": "b" + head.batch, "group": group, "sample": patient, "order": head.order.astype(int), "reference": pool})[keep])
+info = pd.DataFrame({"batch": "b" + head.batch, "group": group, "sample": patient, "order": head.order.astype(int),
+                     "reference": pool})
+save("bioheart", x.loc[:, keep].mask(x.loc[:, keep] <= 0), info[keep])
 
 tables = {}
 with zipfile.ZipFile(RAW / "quartet-met/m.zip") as z:

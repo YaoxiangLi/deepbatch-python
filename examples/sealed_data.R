@@ -29,7 +29,8 @@ save_set("ovarian", do.call(cbind, lapply(sets, function(s) exprs(s)[genes, ])),
     batch = rep(seq_along(sets), vapply(sets, ncol, 1L)), group = unlist(lapply(sets, function(s) s$summarygrade))))
 load(a[2])
 load(sub("signature_data", "batch_indicator", a[2]))
-save_set("gfrn", signature_data, data.frame(batch = batch_indicator$batch, sample = paste0("c", batch_indicator$condition)))
+save_set("gfrn", signature_data, data.frame(batch = batch_indicator$batch,
+                                            sample = paste0("c", batch_indicator$condition)))
 hub <- ExperimentHub(ask = FALSE)
 get_hub <- function(title) suppressMessages(hub[[tail(which(hub$title == title), 1)]])
 sets <- lapply(paste0("GSE", c("107991", "107992", "107994", "101705", "84076")), function(g) {
