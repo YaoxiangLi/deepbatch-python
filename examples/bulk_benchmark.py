@@ -13,6 +13,13 @@ Rules, fixed before any new dataset was scored:
 
 Usage: python bulk_benchmark.py OUT.jsonl --real DIR [--sets development|sealed] [--seeds 0:200] [--planted 0:4]
        [--workers 8] [--methods a,b] [--check]
+
+The deciding run, once and with the code of the commit that added this line:
+  python bulk_benchmark.py deciding.jsonl --real DIR --sets sealed --seeds 1000:2000 --planted 0:8
+         --methods none,limma,combat,shrink,drift,center_mean,center_median,zscore,quantile,eigenms,sva
+Methods that suit only some data (EXTRA_METHODS) run apart, with --seeds 1000:1300 --planted 0:2, and decide nothing.
+Candidates: 'shrink' as the default; test_groups() and 'drift' as options. A method for single cells was tried on the
+three known sets of cell_benchmark.py and dropped, because its mean total was 0.675 against 0.688 for Harmony.
 """
 import argparse
 import json
