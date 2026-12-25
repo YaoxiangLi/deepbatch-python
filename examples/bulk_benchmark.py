@@ -30,9 +30,11 @@ from scipy.stats import nbinom, rankdata, t as student
 
 import correction_benchmark as cb
 import deepbatch as db
+from deepbatch._shrinkage import _moderate
 from deepbatch.model import fit_batch
 
 METHODS = ["none", "limma", "combat", "shrink", "center_mean", "center_median", "zscore", "quantile", "eigenms", "sva"]
+TEST_SEEDS = 40  # Invented groups for each real set. Their false positives vary a lot, because features are correlated.
 # Run only where they suit the data, see suits(). Those IN_R go through competitors.R.
 TOOLS = Path.home() / ".cache/deepbatch/benchmark/tools"
 IN_R = ["combat_seq", "combat_ref", "harman", "mmuphin"]
@@ -192,6 +194,22 @@ def t_test(y, case):
     return 2 * student.sf(np.abs(np.nan_to_num(stat)), df)
 
 
+def group_tests(x, obs):
+    """P-values of tests that use the uncorrected values and know the batches: ours, and batches as fixed effects."""
+    case, codes = (obs.group == "case").to_numpy(float), pd.factorize(obs.batch)[0]
+    design = np.column_stack((case, codes[:, None] == np.arange(codes.max() + 1))).astype(float)
+    y, df, fixed = x.to_numpy(), len(x) - design.shape[1], np.ones(x.shape[1])
+    if df > 0 and np.linalg.matrix_rank(design) == design.shape[1]:
+        q, r = np.linalg.qr(design)
+        noise = ((y - q @ (q.T @ y)) ** 2).sum(0) / df
+        ok, back = noise > 1e-14, np.linalg.inv(r)
+        steady, added = _moderate(noise[ok], df)
+        stat = (back[0] @ (q.T @ y))[ok] / np.sqrt(steady * (back[0] ** 2).sum())
+        fixed[ok] = 2 * student.sf(np.abs(stat), df + added)
+    ours = db.test_groups(x, obs, contrast=("case", "control")).p_value.fillna(1).to_numpy()
+    return {"test_groups": ours, "fixed_batches": fixed}
+
+
 def auc(score, positive):
     ranks, m = rankdata(score), positive.sum()
     return (ranks[positive].sum() - m * (m + 1) / 2) / (m * (~positive).sum())
@@ -340,6 +358,10 @@ def run(job):
         for m in [m for m in methods if suits(m, x, obs, ["group"])]:
             y, note = attempt(m, x, obs, ["group"])
             add(y, note, **scores(y, truth, (obs.group == "case").to_numpy(), differs))
+        labels = {**labels, "kind": "simulated test"}
+        for m, p in group_tests(x, obs).items():
+            add(x, {"method": m, "note": ""}, false_positives=float(np.mean(p[~differs] < 0.05)),
+                power=float(np.mean(p[differs] < 0.05)) if differs.any() else None)
     elif kind == "planted":
         target, donor, seed = what
         x, truth, obs, case = plant(data(folder, target, sets), data(folder, donor, sets), seed)
@@ -367,6 +389,11 @@ def run(job):
                 add(y, note, value=predict(y, obs, detail))
             else:
                 rows.append(cb.real((name, x, obs, protected, score, detail, seed, m)))
+    elif kind == "real test":
+        _, x, obs, protected = data(folder, what[0], sets)
+        labels, made = {"kind": kind, "dataset": what[0], "seed": what[1]}, fake_groups(x, obs, protected, what[1])
+        for m, p in group_tests(*made[:2]).items() if made else ():
+            add(x, {"method": m, "note": ""}, value=float(np.mean(p < 0.05)))
     return rows
 
 
@@ -383,6 +410,8 @@ def jobs(a, sets, methods):
             yield "real", *head, name, "false_positives", None, seed
             if protected:
                 yield "real", *head, name, "null", None, seed
+        for seed in range(TEST_SEEDS):
+            yield "real test", *head, name, seed
     fit = {n: DATA[n][2].batch.value_counts() for n in sets}
     donors = [n for n in sets if (fit[n] >= 8).sum() >= 3]
     for name in sets:

@@ -15,7 +15,9 @@ y <- switch(a[1],
         for (f in c("helper_seq.R", "Combat_ref.R")) source(file.path(a[3], f), local = TRUE)
         ComBat_ref(x, obs$batch, group)
     },
-    harman = Harman::reconstructData(Harman::harman(x, obs$group, obs$batch, limit = 0.95, printInfo = FALSE)),
+    # The default of 100,000 repeats takes minutes for a large table.
+    harman = Harman::reconstructData(Harman::harman(x, obs$group, obs$batch, limit = 0.95, numrepeats = 10000L,
+                                                    printInfo = FALSE)),
     mmuphin = MMUPHin::adjust_batch(x, "batch", if (length(group)) "group",
                                     data = data.frame(obs, row.names = colnames(x)),
                                     control = list(verbose = FALSE, diagnostic_plot = NULL))$feature_abd_adj)

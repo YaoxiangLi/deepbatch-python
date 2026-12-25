@@ -47,7 +47,8 @@ def _moderate(noise, df):
 def _independent(resid, df):
     """Number of independent features whose average would vary as much as that of these correlated ones."""
     f = resid.shape[1]
-    total = ((resid @ resid.T / df) ** 2).sum() * df / (df + 1) - f ** 2 / df
+    gram = resid @ resid.T if len(resid) < f else resid.T @ resid
+    total = ((gram / df) ** 2).sum() * df / (df + 1) - f ** 2 / df
     return f ** 2 / max(f, total) if df > 1 else f
 
 

@@ -1,4 +1,4 @@
-"""Summarise bulk_benchmark.py and apply the rules for the default method.
+"""Summarise bulk_benchmark.py and apply the rules, all fixed before the sealed sets were scored.
 
 The candidate replaces ComBat only if all of these hold:
 1. its mean error on simulated studies with a batch effect is lower than that of ComBat;
@@ -6,6 +6,15 @@ The candidate replaces ComBat only if all of these hold:
    the mean of its scores (effect, replicate, rsd, planted), and the interval is a t interval over sets;
 3. it changes data without a batch effect by less than 5% of the spread, on average, simulated and real;
 4. for no type of data is its mean error more than 10% above that of ComBat.
+
+test_groups() is kept as an option only if both hold:
+1. its false positives at 0.05 are between 4% and 6%, on average, in simulated studies without drift and in real sets;
+2. it has at least the power of the same test with batches as fixed effects, as in limma.
+
+The drift method is kept as an option only if all of these hold, each compared with 'shrink', which it builds on:
+1. in simulated studies with drift, the upper end of the 95% interval of its error is below 1;
+2. in simulated studies without drift, its mean error is at most 1% higher;
+3. on the real sets with a run order, its mean error is not higher.
 
 Usage: python bulk_decide.py RESULTS.jsonl [CANDIDATE] [SUMMARY.csv]
 """
@@ -69,9 +78,52 @@ def some_only(d):
     return d[~d.method.isin(part)]
 
 
+def verdict(name, checks):
+    print(f"\n{name}\n", "\n ".join(f"{k}: {'yes' if v else 'NO'}" for k, v in checks.items()))
+    print("Result:", "passes" if all(checks.values()) else "fails", "\n")
+
+
+def judge_tests(d):
+    if not len(d):
+        return
+    s = d[d.kind == "simulated test"]
+    plain, real = s[s.effect != "drift"], d[d.kind == "real test"].groupby(["dataset", "method"]).value.mean().unstack()
+    print("Tests of a group difference on uncorrected data, simulated without drift\n",
+          plain.groupby(["link", "method"])[["false_positives", "power"]].mean().unstack(0).round(3))
+    drift = s[s.effect == "drift"].groupby(["order_link", "method"])[["false_positives", "power"]].mean()
+    print("\nWith drift; order_link: the run order follows the group\n", drift.unstack(0).round(3))
+    print("\nReal sets, false positives with invented groups\n", real.round(3))
+    fp, power = (plain.groupby("method")[c].mean() for c in ("false_positives", "power"))
+    both, gain = (fp.test_groups, real.test_groups.mean()), power.test_groups - power.fixed_batches
+    verdict("test_groups", {
+        f"1. false positives {both[0]:.3f} simulated, {both[1]:.3f} real": all(0.04 <= v <= 0.06 for v in both),
+        f"2. power {power.test_groups:.3f}, fixed batches {power.fixed_batches:.3f}": gain >= 0})
+
+
+def judge_drift(d):
+    if "drift" not in set(d.method):
+        return
+    pair = d[d.method.isin(["none", "shrink", "drift"])]
+    s = pair[(pair.kind == "simulated") & (pair.effect != "null")]
+    w = relative(s, "seed", "rmse")
+    ratio, slow = w.drift - w["shrink"], s.drop_duplicates("seed").set_index("seed").effect == "drift"
+    ordered = pair[pair.dataset.isin(pair[pair.method == "drift"].dataset.dropna())]
+    sets = by_set(ordered)
+    print("Real sets with a run order\n", np.exp(sets).round(3))
+    real = (sets.drift - sets["shrink"]).groupby("dataset").mean()
+    verdict("drift", {
+        f"1. with drift, relative to shrink {interval(ratio[slow])}": interval(ratio[slow])[2] < 1,
+        f"2. without drift {np.exp(ratio[~slow].mean()):.3f}": np.exp(ratio[~slow].mean()) <= 1.01,
+        f"3. real sets with a run order {np.exp(real.mean()):.3f}": real.mean() <= 0})
+
+
 def main(path, candidate="shrink", save=None):
     pd.set_option("display.width", 200, "display.max_columns", 30, "display.max_rows", 200)
     d = pd.read_json(path, lines=True, dtype={"dataset": str})
+    tests = d[d.kind.str.endswith(" test")]
+    d = d[~d.kind.str.endswith(" test")]
+    judge_tests(tests)
+    judge_drift(d)
     d = some_only(d)
     order = [m for m in d.method.unique()]
     s = d[d.kind == "simulated"]
