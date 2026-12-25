@@ -30,11 +30,14 @@ class TestingTests(unittest.TestCase):
         self.assertGreater(np.mean(corrected), 0.07)  # What the function is there to avoid.
 
     def test_more_power_than_fixed_batches_when_groups_are_uneven(self):
-        import statsmodels.api as sm
+        from scipy.stats import t
         x, obs = study(3, sizes=((8, 1), (1, 8), (7, 2)), shift=0.3, effect=1.5, changed=100)
-        design = sm.add_constant(pd.get_dummies(obs.batch, drop_first=True, dtype=float).assign(
-            case=(obs.group == "case").astype(float)))
-        fixed = np.array([sm.OLS(x[c], design).fit().pvalues["case"] for c in x.columns[:100]])
+        design = pd.get_dummies(obs.batch, dtype=float).assign(case=(obs.group == "case").astype(float)).to_numpy()
+        y, df = x.iloc[:, :100].to_numpy(), len(x) - design.shape[1]
+        inverse = np.linalg.inv(design.T @ design)
+        coefficients = inverse @ design.T @ y
+        noise = ((y - design @ coefficients) ** 2).sum(axis=0) / df
+        fixed = 2 * t.sf(np.abs(coefficients[-1]) / np.sqrt(noise * inverse[-1, -1]), df)
         found = db.test_groups(x, obs, contrast=("case", "control"))
         self.assertGreater((found.p_value[:100] < 0.05).sum(), (fixed < 0.05).sum())
         self.assertLess((found.p_value[100:] < 0.05).mean(), 0.09)
