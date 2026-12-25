@@ -59,3 +59,7 @@ __all__ += ["MissingTest", "anosim_test", "count_batch_tests", "missing_by_batch
 from .planning import design_efficiency, group_power, plan_batches
 
 __all__ += ["design_efficiency", "group_power", "plan_batches"]
+
+from ._testing import test_groups
+
+__all__ += ["test_groups"]

@@ -17,7 +17,7 @@ from scipy.stats import t
 
 import bulk_benchmark as bb
 
-TYPES = {"quartet": "rnaseq", "crc": "microbiome", "digestion": "microbiome", "serrf": "metabolomics"}
+TYPES = {"quartet": "rnaseq", "gfrn": "rnaseq", "crc": "microbiome", "digestion": "microbiome", "serrf": "metabolomics"}
 
 
 def relative(d, key, value, base="none"):

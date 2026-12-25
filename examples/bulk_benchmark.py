@@ -32,7 +32,22 @@ from deepbatch.model import fit_batch
 
 METHODS = ["none", "limma", "combat", "shrink", "center_mean", "center_median", "zscore", "quantile", "eigenms", "sva"]
 DEVELOPMENT = cb.DEVELOPMENT | cb.HELD_OUT | cb.EXTRA
-SEALED = {}
+# Data type, protected columns and scores. The scripts sealed_data.R and sealed_data.py say where each set comes from.
+SEALED = {
+    "bladder": ("microarray", ["group"], {"effect": ("Cancer", "Normal")}),
+    "olf": ("microarray", [], {"replicate": True}),
+    "ovarian": ("microarray", ["group"], {"effect": ("high", "low")}),
+    "gfrn": (None, [], {"replicate": True}),  # RNA-seq, already on a log scale.
+    "tuberculosis": ("rnaseq", ["group"], {"effect": ("PTB", "LTBI")}),
+    "sister": ("methylation", [], {"replicate": True}),
+    "aging": ("methylation", ["group"], {"effect": ("F", "M")}),
+    "multipro_dia": ("proteomics", ["group"], {"effect": ("A549", "K562"), "replicate": True}),
+    "multipro_dda": ("proteomics", ["group"], {"effect": ("HCC1806", "HS578T"), "replicate": True}),
+    "quartet_metabolites": ("metabolomics", ["group"], {"effect": ("D5", "F7")}),  # Related to "quartet".
+    "bioheart": ("metabolomics", ["group"], {"effect": ("F", "M"), "replicate": True, "rsd": ["Pool"]}),
+    "sacurine": ("metabolomics", ["group"], {"effect": ("Female", "Male"), "rsd": ["pool"]}),
+    "diabetes": ("microbiome", ["group"], {"effect": ("T2D", "control")}),
+    "bowel": ("microbiome", ["group"], {"effect": ("IBD", "control")})}
 
 
 def setting(seed):

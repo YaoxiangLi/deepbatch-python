@@ -162,8 +162,8 @@ def _shrink(data, batch, protected=None, new=None):
 def shrunken_offsets(data, batch, protected=None):
     """Batch offsets shrunk towards zero, feature by feature (experimental).
 
-    Offsets are compared with the noise of their own feature. How many features have a batch effect, and how large it is,
-    is learned from all features. Without a sign of any batch effect, all offsets are zero. Returns the offsets and
+    Offsets are compared with the noise of their own feature. How many features have a batch effect, and how large it
+    is, is learned from all features. Without a sign of any batch effect, all offsets are zero. Returns the offsets and
     their ratio to the estimated ones, above 1 where an offset is pulled up to the average of its batch.
     """
     fit_batch(data, batch, protected)
@@ -178,7 +178,7 @@ def worth_correcting(data, batch, protected=None):
     """Whether subtracting estimated batch offsets should reduce error.
 
     Subtraction trades the true shift for the error of its estimate. In units of the noise of each feature, the mean
-    squared true shift is estimated by offset^2 - error, so correcting pays off only when offset^2 exceeds twice the error.
+    squared true shift is estimated by offset^2 - error, so correcting pays off when offset^2 exceeds twice the error.
     """
     fit = fit_batch(data, batch, protected)
     ok = fit._noise > np.finfo(float).eps * np.maximum(1, data.var(ddof=0).to_numpy())
