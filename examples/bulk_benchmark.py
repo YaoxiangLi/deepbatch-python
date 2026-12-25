@@ -80,9 +80,11 @@ def attempt(method, x, obs, names, plain=cb.attempt):
     if "counts" in x.attrs and method != "harman":  # Values are log2((count + b) / a).
         a, b = (np.array([x.attrs["counts"][s][i] for s in x.index])[:, None] for i in (0, 1))
         values = np.rint(2 ** values * a - b).clip(0)
+        # The methods take the library size from the table, so all other genes are added up in one more row.
+        values = np.column_stack((values, (np.rint(a[:, 0] * 1e6 - 2 * b[:, 0]) - values.sum(axis=1)).clip(0)))
 
         def back(y):
-            return np.log2((y + b) / a)
+            return np.log2((y[:, :-1] + b) / a)
     elif method == "mmuphin":  # As for ConQuR in cb.attempt.
         values = np.rint(0.5 * np.exp(values - values.min(axis=1, keepdims=True)) - 0.5)
 
@@ -96,7 +98,7 @@ def attempt(method, x, obs, names, plain=cb.attempt):
         script = Path(__file__).with_name("competitors.R")
         done = subprocess.run(["Rscript", script, method, folder, TOOLS], capture_output=True, text=True)
         if done.returncode == 0:
-            y = pd.DataFrame(back(np.fromfile(Path(folder) / "y").reshape(x.shape)), x.index, x.columns)
+            y = pd.DataFrame(back(np.fromfile(Path(folder) / "y").reshape(values.shape)), x.index, x.columns)
         else:
             y, note = x, " ".join(done.stderr.split())[-200:]
     seconds = time.perf_counter() - start

@@ -7,7 +7,7 @@ RAW_DIR holds, unchanged:
   aging.txt.gz, aging_samples.txt      first 20,000 sites and sample lines of GEO GSE40279
   bioheart/                            github.com/SydneyBioX/BioHEART_metabolomics
   quartet-met/m.zip                    OMIX002260-02 of ngdc.cncb.ac.cn
-  m_MTBLS404_sacurine_v2_maf.tsv, s_MTBLS404.txt    MetaboLights MTBLS404
+  m_MTBLS404_sacurine_v2_maf.tsv, s_MTBLS404.txt, a_MTBLS404.txt    MetaboLights MTBLS404
   multipro_dia.tsv, multipro_dda.tsv   protein tables in the search results of PRIDE PXD041421 and PXD041391
 """
 import csv
@@ -84,17 +84,19 @@ who = {c: c.replace("_neg", "").removesuffix("_b2") for c in x}
 x = x[[c for c in x if who[c] in info.index and "Blanc" not in c]]
 info = info.loc[[who[c] for c in x]]
 pool = info["Factor Value[Material type]"].eq("pool").to_numpy()
+order = pd.read_csv(RAW / "a_MTBLS404.txt", sep="\t").set_index("MS Assay Name")["Factor Value[Injection order]"]
 save("sacurine", x.mask(x <= 0), pd.DataFrame({
     "batch": np.where(x.columns.str.endswith("_b2"), "b2", "b1"), "sample": np.where(pool, "pool", x.columns),
-    "group": np.where(pool, "pool", info["Factor Value[Gender]"]), "reference": pool}))
+    "group": np.where(pool, "pool", info["Factor Value[Gender]"]), "reference": pool,
+    "order": order.loc[list(x)].astype(int).to_numpy()}))
 
-for name, columns in (("multipro_dia", r"(CAD|N)\d.*DIA_60min_(A549|K562)_(rep\d)"),
-                      ("multipro_dda", r"(CAD|N)\d.*(HCC1806|HS578T)_(rep\d).*MaxLFQ Intensity")):
+for name, columns in (("multipro_dia", r"(CAD|N)\d.*DIA_60min_(A549|K562)_(rep\d).*_(\d+)\.d$"),
+                      ("multipro_dda", r"(CAD|N)\d.*(HCC1806|HS578T)_(rep\d).*_(\d+) MaxLFQ Intensity")):
     if not (RAW / f"{name}.tsv").exists():
         print(name, "missing")
         continue
     x = pd.read_csv(RAW / f"{name}.tsv", sep="\t", index_col=0, low_memory=False)
     found = {c: re.search(columns, c) for c in x}
     found = {c: m.groups() for c, m in found.items() if m}
-    save(name, x[list(found)].where(lambda v: v > 0), pd.DataFrame([dict(batch=b, group=g, sample=g + r)
-                                                                  for b, g, r in found.values()]))
+    save(name, x[list(found)].where(lambda v: v > 0), pd.DataFrame([dict(batch=b, group=g, sample=g + r, order=int(n))
+                                                                  for b, g, r, n in found.values()]))
