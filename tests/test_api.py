@@ -144,6 +144,47 @@ class ApiTests(unittest.TestCase):
                   for m in ("limma", "shrink")}
         self.assertLess(change["shrink"], 0.35 * change["limma"])
 
+    def test_shrinkage_is_not_misled_by_a_few_noisy_features(self):
+        from deepbatch._shrinkage import worth_correcting
+        r = np.random.default_rng(0)
+        obs = pd.DataFrame({"batch": np.repeat(list("abcd"), 8)}, [f"s{i}" for i in range(32)])
+        truth = pd.DataFrame(r.normal(0, 0.1, (32, 60)), obs.index, [f"f{i}" for i in range(60)])
+        truth.iloc[:, :5] *= 100
+        x = truth + r.normal(0, 0.5, (4, 60)).repeat(8, axis=0)
+        y = db.correct(x, obs, method="shrink").matrix
+        def error(d):
+            return ((d - d.mean() - truth + truth.mean()).iloc[:, 5:] ** 2).to_numpy().mean() ** 0.5
+        self.assertLess(error(y), 0.15 * error(x))
+        self.assertTrue(worth_correcting(x, obs.batch))
+        self.assertFalse(worth_correcting(truth, obs.batch))
+        # Units hardly matter: a feature in other units gets nearly the same correction in these units.
+        scaled = db.correct(x * np.arange(1, 61), obs, method="shrink").matrix / np.arange(1, 61)
+        self.assertLess((scaled - y).abs().to_numpy().max(), 0.05 * x.to_numpy().std())
+
+    def test_shrinkage_leaves_unaffected_features_alone(self):
+        r = np.random.default_rng(1)
+        obs = pd.DataFrame({"batch": np.repeat(list("ab"), 20), "group": list("xy") * 20}, [f"s{i}" for i in range(40)])
+        x = pd.DataFrame(r.normal(size=(40, 300)), obs.index, [f"f{i}" for i in range(300)])
+        x.iloc[20:, :15] += 3
+        change = (db.correct(x, obs, method="shrink", protected="group").matrix - x).iloc[20:].mean().abs()
+        self.assertGreater(change[:15].min(), 0.8)
+        self.assertLess(change[15:].mean(), 0.05)
+        combat = (db.correct(x, obs, method="combat", protected="group").matrix - x).iloc[20:].mean().abs()
+        self.assertGreater(combat[15:].mean(), 0.1)
+
+    def test_shrinkage_copes_with_tiny_batches_and_constant_features(self):
+        r = np.random.default_rng(2)
+        obs = pd.DataFrame({"batch": list("aabbbc"), "group": list("xyxyxx")}, [f"s{i}" for i in range(6)])
+        x = pd.DataFrame(r.normal(size=(6, 30)), obs.index, [f"f{i}" for i in range(30)])
+        x["f3"] = 7.0
+        y = db.correct(x, obs, method="shrink", protected="group").matrix
+        self.assertTrue(np.isfinite(y).all().all() and (y.f3 == 7).all())
+        moved = x + 9 * (obs.batch == "a").to_numpy()[:, None]
+        shift, _ = db.shrunken_offsets(moved, obs.batch, obs[["group"]])
+        self.assertTrue((shift.loc["a"].drop("f3") > 3).all())
+        with self.assertRaises(ValueError):
+            db.correct(x, obs.assign(group=obs.batch), method="shrink", protected="group")
+
     def test_auto_uses_combat_and_warns_without_a_batch_effect(self):
         def run(effect, seed):
             d = db.simulate({"effect": effect, "batches": 3, "features": 100}, seed=seed).observed
