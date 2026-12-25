@@ -27,20 +27,23 @@ plots.plot_drift(x, obs, worst)
 # ## What fits this study?
 #
 # `suggest_methods` reads the sample table and says which methods the design allows, and why.
-db.suggest_methods(obs, "metabolomics").head(5)[["id", "reason"]].to_string(index=False)
+db.suggest_methods(obs, "metabolomics").head(8)[["id", "reason"]].to_string(index=False)
 # %%
 # ## Correct and check with samples the methods did not use
 #
 # The methods learn from the QC samples, so these cannot judge them fairly. The validation samples can: they are the same
 # material each time, and their relative standard deviation (RSD) should be low. SERRF grows a random forest for every
-# lipid and batch. 20 trees are enough for a first look; the default of 200 takes much longer.
+# lipid and batch. 20 trees are enough for a first look; the default of 200 takes much longer. `shrink` and `drift` are not
+# told which samples are QC samples.
 keep = obs.test
 rows = {}
-for method, settings in {"none": {}, "combat": {}, "qc_drift": {}, "serrf": {"trees": 20, "jobs": 4}}.items():
+for method, settings in {"none": {}, "shrink": {}, "drift": {}, "qc_drift": {}, "serrf": {"trees": 20, "jobs": 4}}.items():
     fixed = db.correct(x, obs, method=method, **settings).matrix
     rsd = 100 * (2 ** fixed[keep]).std() / (2 ** fixed[keep]).mean()
     rows[method] = {"median RSD of validation samples (%)": rsd.median(), "lipids below 20%": (rsd < 20).mean()}
 pd.DataFrame(rows).T.round(2)
 # %%
-# A method that only knows batches cannot remove drift within them. The next figure shows the same lipid after SERRF.
+# `shrink`, the default, only knows batches and cannot remove drift within them. `drift` also uses the run order and comes
+# close to `qc_drift`, so it helps when a study has no QC samples. With QC samples, SERRF is best here. The next figure shows
+# the same lipid after SERRF.
 plots.plot_drift(x, obs, worst, after=fixed)

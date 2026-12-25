@@ -1,9 +1,12 @@
+import contextlib
 import importlib.util
+import io
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -61,6 +64,22 @@ class CommandTests(unittest.TestCase):
             said = self.run_command(*args, code=1).stderr
             self.assertRegex(said.strip().splitlines()[-1], f"^deepbatch: .*{message}")
         self.run_command("detect", "x.csv", code=2)
+
+
+HAS_MPL = importlib.util.find_spec("matplotlib") is not None
+README = Path(__file__).parents[1] / "README.md"
+
+
+@unittest.skipUnless(HAS_MPL and README.exists(), "needs matplotlib and the README")
+class ReadmeTests(unittest.TestCase):
+    def test_first_steps_run_as_printed(self):
+        code = README.read_text().split("```python\n")[1].split("```")[0]
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as said:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                exec(code.replace("report.html", f"{folder}/report.html"), {})
+            self.assertTrue((Path(folder) / "report.html").exists())
+        self.assertIn("shrink", said.getvalue())
 
 
 if __name__ == "__main__":

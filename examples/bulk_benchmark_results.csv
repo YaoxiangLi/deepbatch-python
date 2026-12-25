@@ -1,0 +1,678 @@
+part,setting,type,method,value,low,high,studies
+error,simulated,,center_mean,1.1803,,,793
+error,simulated,,center_median,1.3072,,,793
+error,simulated,,combat,0.972,,,793
+error,simulated,,eigenms,1.6934,,,793
+error,simulated,,limma,1.227,,,793
+error,simulated,,none,1.0,,,793
+error,simulated,,quantile,1.4647,,,793
+error,simulated,,shrink,0.7156,,,793
+error,simulated,,sva,1.6478,,,793
+error,simulated,,zscore,1.3084,,,793
+error,real,,center_mean,0.5306,,,14
+error,real,,center_median,0.6141,,,14
+error,real,,combat,0.4914,,,14
+error,real,,eigenms,0.8953,,,14
+error,real,,limma,0.4996,,,14
+error,real,,none,1.0,,,14
+error,real,,quantile,1.0215,,,14
+error,real,,shrink,0.4684,,,14
+error,real,,sva,0.8504,,,14
+error,real,,zscore,0.5258,,,14
+change without a batch effect,simulated,,center_mean,0.2857,,,207
+change without a batch effect,simulated,,center_median,0.3267,,,207
+change without a batch effect,simulated,,combat,0.1863,,,207
+change without a batch effect,simulated,,eigenms,0.4239,,,207
+change without a batch effect,simulated,,limma,0.3055,,,207
+change without a batch effect,simulated,,none,0.0,,,207
+change without a batch effect,simulated,,quantile,0.2381,,,207
+change without a batch effect,simulated,,shrink,0.0397,,,207
+change without a batch effect,simulated,,sva,0.4142,,,207
+change without a batch effect,simulated,,zscore,0.3404,,,207
+change without a batch effect,real,,center_mean,0.1178,,,11
+change without a batch effect,real,,center_median,0.1526,,,11
+change without a batch effect,real,,combat,0.074,,,11
+change without a batch effect,real,,eigenms,0.5621,,,11
+change without a batch effect,real,,limma,0.1178,,,11
+change without a batch effect,real,,none,0.0,,,11
+change without a batch effect,real,,quantile,0.307,,,11
+change without a batch effect,real,,shrink,0.0338,,,11
+change without a batch effect,real,,sva,0.4962,,,11
+change without a batch effect,real,,zscore,0.163,,,11
+simulated error by effect,all,,center_mean,0.6401,,,207
+simulated error by effect,all,,center_median,0.7157,,,207
+simulated error by effect,all,,combat,0.5748,,,207
+simulated error by effect,all,,eigenms,1.1664,,,207
+simulated error by effect,all,,limma,0.6574,,,207
+simulated error by effect,all,,none,1.0,,,207
+simulated error by effect,all,,quantile,1.1459,,,207
+simulated error by effect,all,,shrink,0.4896,,,207
+simulated error by effect,all,,sva,1.1485,,,207
+simulated error by effect,all,,zscore,0.7501,,,207
+simulated error by effect,drift,,center_mean,0.8818,,,172
+simulated error by effect,drift,,center_median,0.9642,,,172
+simulated error by effect,drift,,combat,0.8021,,,172
+simulated error by effect,drift,,eigenms,1.2447,,,172
+simulated error by effect,drift,,limma,0.9098,,,172
+simulated error by effect,drift,,none,1.0,,,172
+simulated error by effect,drift,,quantile,1.1418,,,172
+simulated error by effect,drift,,shrink,0.7072,,,172
+simulated error by effect,drift,,sva,1.2355,,,172
+simulated error by effect,drift,,zscore,0.9745,,,172
+simulated error by effect,few,,center_mean,2.7863,,,213
+simulated error by effect,few,,center_median,3.1806,,,213
+simulated error by effect,few,,combat,2.0159,,,213
+simulated error by effect,few,,eigenms,3.4368,,,213
+simulated error by effect,few,,limma,2.9118,,,213
+simulated error by effect,few,,none,1.0,,,213
+simulated error by effect,few,,quantile,2.8297,,,213
+simulated error by effect,few,,shrink,0.9254,,,213
+simulated error by effect,few,,sva,3.2231,,,213
+simulated error by effect,few,,zscore,3.2967,,,213
+simulated error by effect,spread,,center_mean,1.1449,,,201
+simulated error by effect,spread,,center_median,1.2293,,,201
+simulated error by effect,spread,,combat,0.9084,,,201
+simulated error by effect,spread,,eigenms,1.5282,,,201
+simulated error by effect,spread,,limma,1.2061,,,201
+simulated error by effect,spread,,none,1.0,,,201
+simulated error by effect,spread,,quantile,1.1615,,,201
+simulated error by effect,spread,,shrink,0.8136,,,201
+simulated error by effect,spread,,sva,1.502,,,201
+simulated error by effect,spread,,zscore,1.1216,,,201
+simulated error by size,medium,,center_mean,0.9541,,,393
+simulated error by size,medium,,center_median,1.0404,,,393
+simulated error by size,medium,,combat,0.7896,,,393
+simulated error by size,medium,,eigenms,1.5914,,,393
+simulated error by size,medium,,limma,0.9681,,,393
+simulated error by size,medium,,none,1.0,,,393
+simulated error by size,medium,,quantile,1.494,,,393
+simulated error by size,medium,,shrink,0.623,,,393
+simulated error by size,medium,,sva,1.5852,,,393
+simulated error by size,medium,,zscore,1.0258,,,393
+simulated error by size,tiny,,center_mean,1.4548,,,400
+simulated error by size,tiny,,center_median,1.6358,,,400
+simulated error by size,tiny,,combat,1.1922,,,400
+simulated error by size,tiny,,eigenms,1.8001,,,400
+simulated error by size,tiny,,limma,1.5486,,,400
+simulated error by size,tiny,,none,1.0,,,400
+simulated error by size,tiny,,quantile,1.4364,,,400
+simulated error by size,tiny,,shrink,0.82,,,400
+simulated error by size,tiny,,sva,1.7118,,,400
+simulated error by size,tiny,,zscore,1.6619,,,400
+simulated error by strength,0.25,,center_mean,2.7174,,,188
+simulated error by strength,0.25,,center_median,3.0703,,,188
+simulated error by strength,0.25,,combat,1.9855,,,188
+simulated error by strength,0.25,,eigenms,3.219,,,188
+simulated error by strength,0.25,,limma,2.8726,,,188
+simulated error by strength,0.25,,none,1.0,,,188
+simulated error by strength,0.25,,quantile,2.5609,,,188
+simulated error by strength,0.25,,shrink,1.1182,,,188
+simulated error by strength,0.25,,sva,3.1223,,,188
+simulated error by strength,0.25,,zscore,3.1697,,,188
+simulated error by strength,0.5,,center_mean,1.4673,,,201
+simulated error by strength,0.5,,center_median,1.6325,,,201
+simulated error by strength,0.5,,combat,1.1684,,,201
+simulated error by strength,0.5,,eigenms,2.303,,,201
+simulated error by strength,0.5,,limma,1.5481,,,201
+simulated error by strength,0.5,,none,1.0,,,201
+simulated error by strength,0.5,,quantile,1.5216,,,201
+simulated error by strength,0.5,,shrink,0.8598,,,201
+simulated error by strength,0.5,,sva,2.2283,,,201
+simulated error by strength,0.5,,zscore,1.6465,,,201
+simulated error by strength,1,,center_mean,0.8874,,,220
+simulated error by strength,1,,center_median,0.981,,,220
+simulated error by strength,1,,combat,0.7609,,,220
+simulated error by strength,1,,eigenms,1.3497,,,220
+simulated error by strength,1,,limma,0.912,,,220
+simulated error by strength,1,,none,1.0,,,220
+simulated error by strength,1,,quantile,1.198,,,220
+simulated error by strength,1,,shrink,0.6219,,,220
+simulated error by strength,1,,sva,1.3343,,,220
+simulated error by strength,1,,zscore,0.9704,,,220
+simulated error by strength,2,,center_mean,0.5583,,,184
+simulated error by strength,2,,center_median,0.6041,,,184
+simulated error by strength,2,,combat,0.5135,,,184
+simulated error by strength,2,,eigenms,0.8236,,,184
+simulated error by strength,2,,limma,0.569,,,184
+simulated error by strength,2,,none,1.0,,,184
+simulated error by strength,2,,quantile,1.0095,,,184
+simulated error by strength,2,,shrink,0.4389,,,184
+simulated error by strength,2,,sva,0.7938,,,184
+simulated error by strength,2,,zscore,0.5893,,,184
+simulated error by link,0,,center_mean,1.1178,,,285
+simulated error by link,0,,center_median,1.237,,,285
+simulated error by link,0,,combat,0.8848,,,285
+simulated error by link,0,,eigenms,1.5662,,,285
+simulated error by link,0,,limma,1.1243,,,285
+simulated error by link,0,,none,1.0,,,285
+simulated error by link,0,,quantile,1.4396,,,285
+simulated error by link,0,,shrink,0.6835,,,285
+simulated error by link,0,,sva,1.532,,,285
+simulated error by link,0,,zscore,1.2546,,,285
+simulated error by link,0.5,,center_mean,1.176,,,274
+simulated error by link,0.5,,center_median,1.3088,,,274
+simulated error by link,0.5,,combat,0.9175,,,274
+simulated error by link,0.5,,eigenms,1.7692,,,274
+simulated error by link,0.5,,limma,1.1723,,,274
+simulated error by link,0.5,,none,1.0,,,274
+simulated error by link,0.5,,quantile,1.4878,,,274
+simulated error by link,0.5,,shrink,0.701,,,274
+simulated error by link,0.5,,sva,1.7112,,,274
+simulated error by link,0.5,,zscore,1.3078,,,274
+simulated error by link,0.9,,center_mean,1.2668,,,234
+simulated error by link,0.9,,center_median,1.396,,,234
+simulated error by link,0.9,,combat,1.1659,,,234
+simulated error by link,0.9,,eigenms,1.7694,,,234
+simulated error by link,0.9,,limma,1.4396,,,234
+simulated error by link,0.9,,none,1.0,,,234
+simulated error by link,0.9,,quantile,1.4687,,,234
+simulated error by link,0.9,,shrink,0.7752,,,234
+simulated error by link,0.9,,sva,1.723,,,234
+simulated error by link,0.9,,zscore,1.378,,,234
+simulated error by hidden,0,,center_mean,1.278,,,274
+simulated error by hidden,0,,center_median,1.411,,,274
+simulated error by hidden,0,,combat,1.0366,,,274
+simulated error by hidden,0,,eigenms,1.0416,,,274
+simulated error by hidden,0,,limma,1.3306,,,274
+simulated error by hidden,0,,none,1.0,,,274
+simulated error by hidden,0,,quantile,1.5625,,,274
+simulated error by hidden,0,,shrink,0.7081,,,274
+simulated error by hidden,0,,sva,0.9822,,,274
+simulated error by hidden,0,,zscore,1.4252,,,274
+simulated error by hidden,0.3,,center_mean,1.0582,,,261
+simulated error by hidden,0.3,,center_median,1.1766,,,261
+simulated error by hidden,0.3,,combat,0.872,,,261
+simulated error by hidden,0.3,,eigenms,1.8392,,,261
+simulated error by hidden,0.3,,limma,1.0882,,,261
+simulated error by hidden,0.3,,none,1.0,,,261
+simulated error by hidden,0.3,,quantile,1.3612,,,261
+simulated error by hidden,0.3,,shrink,0.6673,,,261
+simulated error by hidden,0.3,,sva,1.798,,,261
+simulated error by hidden,0.3,,zscore,1.1699,,,261
+simulated error by hidden,0.6,,center_mean,1.2115,,,258
+simulated error by hidden,0.6,,center_median,1.3406,,,258
+simulated error by hidden,0.6,,combat,1.013,,,258
+simulated error by hidden,0.6,,eigenms,2.6101,,,258
+simulated error by hidden,0.6,,limma,1.2712,,,258
+simulated error by hidden,0.6,,none,1.0,,,258
+simulated error by hidden,0.6,,quantile,1.4727,,,258
+simulated error by hidden,0.6,,shrink,0.7766,,,258
+simulated error by hidden,0.6,,sva,2.6138,,,258
+simulated error by hidden,0.6,,zscore,1.3381,,,258
+real error by dataset,aging,methylation,center_mean,0.4838,,,1
+real error by dataset,aging,methylation,center_median,0.5367,,,1
+real error by dataset,aging,methylation,combat,0.4472,,,1
+real error by dataset,aging,methylation,eigenms,0.7445,,,1
+real error by dataset,aging,methylation,limma,0.5064,,,1
+real error by dataset,aging,methylation,none,1.0,,,1
+real error by dataset,aging,methylation,quantile,1.0156,,,1
+real error by dataset,aging,methylation,shrink,0.4455,,,1
+real error by dataset,aging,methylation,sva,0.6586,,,1
+real error by dataset,aging,methylation,zscore,0.4588,,,1
+real error by dataset,bioheart,metabolomics,center_mean,0.531,,,1
+real error by dataset,bioheart,metabolomics,center_median,0.5381,,,1
+real error by dataset,bioheart,metabolomics,combat,0.6851,,,1
+real error by dataset,bioheart,metabolomics,eigenms,1.0123,,,1
+real error by dataset,bioheart,metabolomics,limma,0.5367,,,1
+real error by dataset,bioheart,metabolomics,none,1.0,,,1
+real error by dataset,bioheart,metabolomics,quantile,1.1385,,,1
+real error by dataset,bioheart,metabolomics,shrink,0.5291,,,1
+real error by dataset,bioheart,metabolomics,sva,1.0566,,,1
+real error by dataset,bioheart,metabolomics,zscore,0.5422,,,1
+real error by dataset,bladder,microarray,center_mean,0.5486,,,1
+real error by dataset,bladder,microarray,center_median,0.5882,,,1
+real error by dataset,bladder,microarray,combat,0.5091,,,1
+real error by dataset,bladder,microarray,eigenms,0.9227,,,1
+real error by dataset,bladder,microarray,limma,0.5442,,,1
+real error by dataset,bladder,microarray,none,1.0,,,1
+real error by dataset,bladder,microarray,quantile,1.1282,,,1
+real error by dataset,bladder,microarray,shrink,0.5091,,,1
+real error by dataset,bladder,microarray,sva,0.971,,,1
+real error by dataset,bladder,microarray,zscore,0.5899,,,1
+real error by dataset,bowel,microbiome,center_mean,0.975,,,1
+real error by dataset,bowel,microbiome,center_median,1.2493,,,1
+real error by dataset,bowel,microbiome,combat,0.7948,,,1
+real error by dataset,bowel,microbiome,eigenms,1.4953,,,1
+real error by dataset,bowel,microbiome,limma,0.9789,,,1
+real error by dataset,bowel,microbiome,none,1.0,,,1
+real error by dataset,bowel,microbiome,quantile,1.2744,,,1
+real error by dataset,bowel,microbiome,shrink,0.7954,,,1
+real error by dataset,bowel,microbiome,sva,1.4727,,,1
+real error by dataset,bowel,microbiome,zscore,0.8771,,,1
+real error by dataset,diabetes,microbiome,center_mean,0.8811,,,1
+real error by dataset,diabetes,microbiome,center_median,1.0178,,,1
+real error by dataset,diabetes,microbiome,combat,0.757,,,1
+real error by dataset,diabetes,microbiome,eigenms,1.445,,,1
+real error by dataset,diabetes,microbiome,limma,0.912,,,1
+real error by dataset,diabetes,microbiome,none,1.0,,,1
+real error by dataset,diabetes,microbiome,quantile,1.1729,,,1
+real error by dataset,diabetes,microbiome,shrink,0.7576,,,1
+real error by dataset,diabetes,microbiome,sva,1.3654,,,1
+real error by dataset,diabetes,microbiome,zscore,0.7845,,,1
+real error by dataset,gfrn,rnaseq,center_mean,0.2045,,,1
+real error by dataset,gfrn,rnaseq,center_median,0.2311,,,1
+real error by dataset,gfrn,rnaseq,combat,0.303,,,1
+real error by dataset,gfrn,rnaseq,eigenms,1.0,,,1
+real error by dataset,gfrn,rnaseq,limma,0.2045,,,1
+real error by dataset,gfrn,rnaseq,none,1.0,,,1
+real error by dataset,gfrn,rnaseq,quantile,0.9335,,,1
+real error by dataset,gfrn,rnaseq,shrink,0.2028,,,1
+real error by dataset,gfrn,rnaseq,sva,1.0,,,1
+real error by dataset,gfrn,rnaseq,zscore,0.2003,,,1
+real error by dataset,multipro_dda,proteomics,center_mean,0.6691,,,1
+real error by dataset,multipro_dda,proteomics,center_median,1.0659,,,1
+real error by dataset,multipro_dda,proteomics,combat,0.4485,,,1
+real error by dataset,multipro_dda,proteomics,eigenms,0.5811,,,1
+real error by dataset,multipro_dda,proteomics,limma,0.4452,,,1
+real error by dataset,multipro_dda,proteomics,none,1.0,,,1
+real error by dataset,multipro_dda,proteomics,quantile,1.0327,,,1
+real error by dataset,multipro_dda,proteomics,shrink,0.4413,,,1
+real error by dataset,multipro_dda,proteomics,sva,0.6137,,,1
+real error by dataset,multipro_dda,proteomics,zscore,0.6344,,,1
+real error by dataset,multipro_dia,proteomics,center_mean,0.651,,,1
+real error by dataset,multipro_dia,proteomics,center_median,1.1519,,,1
+real error by dataset,multipro_dia,proteomics,combat,0.4271,,,1
+real error by dataset,multipro_dia,proteomics,eigenms,0.5591,,,1
+real error by dataset,multipro_dia,proteomics,limma,0.4195,,,1
+real error by dataset,multipro_dia,proteomics,none,1.0,,,1
+real error by dataset,multipro_dia,proteomics,quantile,1.0044,,,1
+real error by dataset,multipro_dia,proteomics,shrink,0.4236,,,1
+real error by dataset,multipro_dia,proteomics,sva,0.5797,,,1
+real error by dataset,multipro_dia,proteomics,zscore,0.6631,,,1
+real error by dataset,olf,microarray,center_mean,0.6991,,,1
+real error by dataset,olf,microarray,center_median,0.7386,,,1
+real error by dataset,olf,microarray,combat,0.7051,,,1
+real error by dataset,olf,microarray,eigenms,1.0,,,1
+real error by dataset,olf,microarray,limma,0.6991,,,1
+real error by dataset,olf,microarray,none,1.0,,,1
+real error by dataset,olf,microarray,quantile,0.9914,,,1
+real error by dataset,olf,microarray,shrink,0.7171,,,1
+real error by dataset,olf,microarray,sva,1.0,,,1
+real error by dataset,olf,microarray,zscore,0.6973,,,1
+real error by dataset,ovarian,microarray,center_mean,0.4483,,,1
+real error by dataset,ovarian,microarray,center_median,0.4714,,,1
+real error by dataset,ovarian,microarray,combat,0.412,,,1
+real error by dataset,ovarian,microarray,eigenms,0.8345,,,1
+real error by dataset,ovarian,microarray,limma,0.455,,,1
+real error by dataset,ovarian,microarray,none,1.0,,,1
+real error by dataset,ovarian,microarray,quantile,0.9657,,,1
+real error by dataset,ovarian,microarray,shrink,0.412,,,1
+real error by dataset,ovarian,microarray,sva,0.7483,,,1
+real error by dataset,ovarian,microarray,zscore,0.4293,,,1
+real error by dataset,quartet_metabolites,metabolomics,center_mean,0.3155,,,1
+real error by dataset,quartet_metabolites,metabolomics,center_median,0.3385,,,1
+real error by dataset,quartet_metabolites,metabolomics,combat,0.2595,,,1
+real error by dataset,quartet_metabolites,metabolomics,eigenms,0.8391,,,1
+real error by dataset,quartet_metabolites,metabolomics,limma,0.2665,,,1
+real error by dataset,quartet_metabolites,metabolomics,none,1.0,,,1
+real error by dataset,quartet_metabolites,metabolomics,quantile,0.8249,,,1
+real error by dataset,quartet_metabolites,metabolomics,shrink,0.2609,,,1
+real error by dataset,quartet_metabolites,metabolomics,sva,0.5365,,,1
+real error by dataset,quartet_metabolites,metabolomics,zscore,0.3598,,,1
+real error by dataset,sacurine,metabolomics,center_mean,0.7043,,,1
+real error by dataset,sacurine,metabolomics,center_median,0.722,,,1
+real error by dataset,sacurine,metabolomics,combat,0.6798,,,1
+real error by dataset,sacurine,metabolomics,eigenms,0.8625,,,1
+real error by dataset,sacurine,metabolomics,limma,0.7127,,,1
+real error by dataset,sacurine,metabolomics,none,1.0,,,1
+real error by dataset,sacurine,metabolomics,quantile,0.9437,,,1
+real error by dataset,sacurine,metabolomics,shrink,0.6817,,,1
+real error by dataset,sacurine,metabolomics,sva,0.8422,,,1
+real error by dataset,sacurine,metabolomics,zscore,0.705,,,1
+real error by dataset,sister,methylation,center_mean,0.4905,,,1
+real error by dataset,sister,methylation,center_median,0.5035,,,1
+real error by dataset,sister,methylation,combat,0.4681,,,1
+real error by dataset,sister,methylation,eigenms,1.0,,,1
+real error by dataset,sister,methylation,limma,0.4905,,,1
+real error by dataset,sister,methylation,none,1.0,,,1
+real error by dataset,sister,methylation,quantile,0.9247,,,1
+real error by dataset,sister,methylation,shrink,0.4692,,,1
+real error by dataset,sister,methylation,sva,1.0,,,1
+real error by dataset,sister,methylation,zscore,0.5109,,,1
+real error by dataset,tuberculosis,rnaseq,center_mean,0.3805,,,1
+real error by dataset,tuberculosis,rnaseq,center_median,0.4135,,,1
+real error by dataset,tuberculosis,rnaseq,combat,0.3662,,,1
+real error by dataset,tuberculosis,rnaseq,eigenms,0.7207,,,1
+real error by dataset,tuberculosis,rnaseq,limma,0.4043,,,1
+real error by dataset,tuberculosis,rnaseq,none,1.0,,,1
+real error by dataset,tuberculosis,rnaseq,quantile,1.0344,,,1
+real error by dataset,tuberculosis,rnaseq,shrink,0.3627,,,1
+real error by dataset,tuberculosis,rnaseq,sva,0.6334,,,1
+real error by dataset,tuberculosis,rnaseq,zscore,0.3735,,,1
+shrink relative to combat,real,,shrink,0.953,0.888,1.024,14
+"false_positives, simulated",0,,center_mean,0.0475,,,296
+"false_positives, simulated",0,,center_median,0.0457,,,296
+"false_positives, simulated",0,,combat,0.0713,,,296
+"false_positives, simulated",0,,drift,0.0529,,,296
+"false_positives, simulated",0,,eigenms,0.104,,,296
+"false_positives, simulated",0,,fixed_batches,0.0469,,,296
+"false_positives, simulated",0,,limma,0.0691,,,296
+"false_positives, simulated",0,,none,0.0464,,,296
+"false_positives, simulated",0,,quantile,0.0566,,,296
+"false_positives, simulated",0,,shrink,0.0527,,,296
+"false_positives, simulated",0,,sva,0.0691,,,296
+"false_positives, simulated",0,,test_groups,0.0473,,,296
+"false_positives, simulated",0,,zscore,0.0494,,,296
+"false_positives, simulated",0.5,,center_mean,0.031,,,278
+"false_positives, simulated",0.5,,center_median,0.0389,,,278
+"false_positives, simulated",0.5,,combat,0.0883,,,278
+"false_positives, simulated",0.5,,drift,0.0624,,,278
+"false_positives, simulated",0.5,,eigenms,0.1371,,,278
+"false_positives, simulated",0.5,,fixed_batches,0.0498,,,278
+"false_positives, simulated",0.5,,limma,0.0965,,,278
+"false_positives, simulated",0.5,,none,0.0801,,,278
+"false_positives, simulated",0.5,,quantile,0.0851,,,278
+"false_positives, simulated",0.5,,shrink,0.0622,,,278
+"false_positives, simulated",0.5,,sva,0.0884,,,278
+"false_positives, simulated",0.5,,test_groups,0.0481,,,278
+"false_positives, simulated",0.5,,zscore,0.0315,,,278
+"false_positives, simulated",0.9,,center_mean,0.0089,,,254
+"false_positives, simulated",0.9,,center_median,0.0231,,,254
+"false_positives, simulated",0.9,,combat,0.1779,,,254
+"false_positives, simulated",0.9,,drift,0.0897,,,254
+"false_positives, simulated",0.9,,eigenms,0.1945,,,254
+"false_positives, simulated",0.9,,fixed_batches,0.0531,,,254
+"false_positives, simulated",0.9,,limma,0.2138,,,254
+"false_positives, simulated",0.9,,none,0.1299,,,254
+"false_positives, simulated",0.9,,quantile,0.1249,,,254
+"false_positives, simulated",0.9,,shrink,0.0892,,,254
+"false_positives, simulated",0.9,,sva,0.1552,,,254
+"false_positives, simulated",0.9,,test_groups,0.0494,,,254
+"false_positives, simulated",0.9,,zscore,0.009,,,254
+"false_positives, simulated",drift follows the group,,center_mean,0.1486,,,49
+"false_positives, simulated",drift follows the group,,center_median,0.1506,,,49
+"false_positives, simulated",drift follows the group,,combat,0.2425,,,49
+"false_positives, simulated",drift follows the group,,drift,0.2036,,,49
+"false_positives, simulated",drift follows the group,,eigenms,0.2985,,,49
+"false_positives, simulated",drift follows the group,,fixed_batches,0.1757,,,49
+"false_positives, simulated",drift follows the group,,limma,0.2398,,,49
+"false_positives, simulated",drift follows the group,,none,0.1947,,,49
+"false_positives, simulated",drift follows the group,,quantile,0.1874,,,49
+"false_positives, simulated",drift follows the group,,shrink,0.2089,,,49
+"false_positives, simulated",drift follows the group,,sva,0.2326,,,49
+"false_positives, simulated",drift follows the group,,test_groups,0.1739,,,49
+"false_positives, simulated",drift follows the group,,zscore,0.1483,,,49
+"power, simulated",0,,center_mean,0.4357,,,296
+"power, simulated",0,,center_median,0.4258,,,296
+"power, simulated",0,,combat,0.4853,,,296
+"power, simulated",0,,drift,0.4566,,,296
+"power, simulated",0,,eigenms,0.4976,,,296
+"power, simulated",0,,fixed_batches,0.4387,,,296
+"power, simulated",0,,limma,0.4689,,,296
+"power, simulated",0,,none,0.4303,,,296
+"power, simulated",0,,quantile,0.4161,,,296
+"power, simulated",0,,shrink,0.4564,,,296
+"power, simulated",0,,sva,0.4809,,,296
+"power, simulated",0,,test_groups,0.4475,,,296
+"power, simulated",0,,zscore,0.4409,,,296
+"power, simulated",0.5,,center_mean,0.3838,,,278
+"power, simulated",0.5,,center_median,0.3776,,,278
+"power, simulated",0.5,,combat,0.5092,,,278
+"power, simulated",0.5,,drift,0.4801,,,278
+"power, simulated",0.5,,eigenms,0.5204,,,278
+"power, simulated",0.5,,fixed_batches,0.4252,,,278
+"power, simulated",0.5,,limma,0.4976,,,278
+"power, simulated",0.5,,none,0.4632,,,278
+"power, simulated",0.5,,quantile,0.4543,,,278
+"power, simulated",0.5,,shrink,0.48,,,278
+"power, simulated",0.5,,sva,0.5076,,,278
+"power, simulated",0.5,,test_groups,0.4542,,,278
+"power, simulated",0.5,,zscore,0.3873,,,278
+"power, simulated",0.9,,center_mean,0.1906,,,254
+"power, simulated",0.9,,center_median,0.197,,,254
+"power, simulated",0.9,,combat,0.5261,,,254
+"power, simulated",0.9,,drift,0.4728,,,254
+"power, simulated",0.9,,eigenms,0.5348,,,254
+"power, simulated",0.9,,fixed_batches,0.3281,,,254
+"power, simulated",0.9,,limma,0.5238,,,254
+"power, simulated",0.9,,none,0.4683,,,254
+"power, simulated",0.9,,quantile,0.452,,,254
+"power, simulated",0.9,,shrink,0.4728,,,254
+"power, simulated",0.9,,sva,0.5144,,,254
+"power, simulated",0.9,,test_groups,0.4118,,,254
+"power, simulated",0.9,,zscore,0.186,,,254
+"power, simulated",drift follows the group,,center_mean,0.4261,,,49
+"power, simulated",drift follows the group,,center_median,0.4136,,,49
+"power, simulated",drift follows the group,,combat,0.5571,,,49
+"power, simulated",drift follows the group,,drift,0.5219,,,49
+"power, simulated",drift follows the group,,eigenms,0.5703,,,49
+"power, simulated",drift follows the group,,fixed_batches,0.4693,,,49
+"power, simulated",drift follows the group,,limma,0.5514,,,49
+"power, simulated",drift follows the group,,none,0.4756,,,49
+"power, simulated",drift follows the group,,quantile,0.4752,,,49
+"power, simulated",drift follows the group,,shrink,0.5245,,,49
+"power, simulated",drift follows the group,,sva,0.5402,,,49
+"power, simulated",drift follows the group,,test_groups,0.4805,,,49
+"power, simulated",drift follows the group,,zscore,0.4163,,,49
+"false_positives, real",aging,,center_mean,0.0279,,,1
+"false_positives, real",aging,,center_median,0.0464,,,1
+"false_positives, real",aging,,combat,0.0818,,,1
+"false_positives, real",aging,,eigenms,0.3137,,,1
+"false_positives, real",aging,,fixed_batches,0.0479,,,1
+"false_positives, real",aging,,limma,0.092,,,1
+"false_positives, real",aging,,none,0.1984,,,1
+"false_positives, real",aging,,quantile,0.1718,,,1
+"false_positives, real",aging,,shrink,0.0766,,,1
+"false_positives, real",aging,,sva,0.1051,,,1
+"false_positives, real",aging,,test_groups,0.0484,,,1
+"false_positives, real",aging,,zscore,0.028,,,1
+"false_positives, real",bioheart,,center_mean,0.0232,,,1
+"false_positives, real",bioheart,,center_median,0.0536,,,1
+"false_positives, real",bioheart,,combat,0.1429,,,1
+"false_positives, real",bioheart,,eigenms,0.6643,,,1
+"false_positives, real",bioheart,,fixed_batches,0.035,,,1
+"false_positives, real",bioheart,,limma,0.0875,,,1
+"false_positives, real",bioheart,,none,0.4464,,,1
+"false_positives, real",bioheart,,quantile,0.3929,,,1
+"false_positives, real",bioheart,,shrink,0.1286,,,1
+"false_positives, real",bioheart,,sva,0.5536,,,1
+"false_positives, real",bioheart,,test_groups,0.0361,,,1
+"false_positives, real",bioheart,,zscore,0.0375,,,1
+"false_positives, real",bladder,,center_mean,0.0249,,,1
+"false_positives, real",bladder,,center_median,0.0296,,,1
+"false_positives, real",bladder,,combat,0.0646,,,1
+"false_positives, real",bladder,,eigenms,0.3068,,,1
+"false_positives, real",bladder,,fixed_batches,0.0514,,,1
+"false_positives, real",bladder,,limma,0.0748,,,1
+"false_positives, real",bladder,,none,0.0744,,,1
+"false_positives, real",bladder,,quantile,0.0729,,,1
+"false_positives, real",bladder,,shrink,0.0601,,,1
+"false_positives, real",bladder,,sva,0.1058,,,1
+"false_positives, real",bladder,,test_groups,0.0497,,,1
+"false_positives, real",bladder,,zscore,0.0274,,,1
+"false_positives, real",bowel,,center_mean,0.0323,,,1
+"false_positives, real",bowel,,center_median,0.1624,,,1
+"false_positives, real",bowel,,combat,0.085,,,1
+"false_positives, real",bowel,,eigenms,0.2738,,,1
+"false_positives, real",bowel,,fixed_batches,0.0515,,,1
+"false_positives, real",bowel,,limma,0.1012,,,1
+"false_positives, real",bowel,,none,0.1301,,,1
+"false_positives, real",bowel,,quantile,0.125,,,1
+"false_positives, real",bowel,,shrink,0.0884,,,1
+"false_positives, real",bowel,,sva,0.1156,,,1
+"false_positives, real",bowel,,test_groups,0.0534,,,1
+"false_positives, real",bowel,,zscore,0.0323,,,1
+"false_positives, real",diabetes,,center_mean,0.0376,,,1
+"false_positives, real",diabetes,,center_median,0.1675,,,1
+"false_positives, real",diabetes,,combat,0.0637,,,1
+"false_positives, real",diabetes,,eigenms,0.415,,,1
+"false_positives, real",diabetes,,fixed_batches,0.0526,,,1
+"false_positives, real",diabetes,,limma,0.0694,,,1
+"false_positives, real",diabetes,,none,0.2966,,,1
+"false_positives, real",diabetes,,quantile,0.29,,,1
+"false_positives, real",diabetes,,shrink,0.0662,,,1
+"false_positives, real",diabetes,,sva,0.1242,,,1
+"false_positives, real",diabetes,,test_groups,0.0521,,,1
+"false_positives, real",diabetes,,zscore,0.0376,,,1
+"false_positives, real",gfrn,,center_mean,0.0256,,,1
+"false_positives, real",gfrn,,center_median,0.0345,,,1
+"false_positives, real",gfrn,,combat,0.0802,,,1
+"false_positives, real",gfrn,,eigenms,0.608,,,1
+"false_positives, real",gfrn,,fixed_batches,0.0457,,,1
+"false_positives, real",gfrn,,limma,0.0763,,,1
+"false_positives, real",gfrn,,none,0.1649,,,1
+"false_positives, real",gfrn,,quantile,0.1676,,,1
+"false_positives, real",gfrn,,shrink,0.0839,,,1
+"false_positives, real",gfrn,,sva,0.1467,,,1
+"false_positives, real",gfrn,,test_groups,0.0464,,,1
+"false_positives, real",gfrn,,zscore,0.0283,,,1
+"false_positives, real",multipro_dda,,center_mean,0.0261,,,1
+"false_positives, real",multipro_dda,,center_median,0.0405,,,1
+"false_positives, real",multipro_dda,,combat,0.1407,,,1
+"false_positives, real",multipro_dda,,eigenms,0.525,,,1
+"false_positives, real",multipro_dda,,fixed_batches,0.0528,,,1
+"false_positives, real",multipro_dda,,limma,0.1307,,,1
+"false_positives, real",multipro_dda,,none,0.2975,,,1
+"false_positives, real",multipro_dda,,quantile,0.2876,,,1
+"false_positives, real",multipro_dda,,shrink,0.1294,,,1
+"false_positives, real",multipro_dda,,sva,0.1812,,,1
+"false_positives, real",multipro_dda,,test_groups,0.0525,,,1
+"false_positives, real",multipro_dda,,zscore,0.0274,,,1
+"false_positives, real",multipro_dia,,center_mean,0.0279,,,1
+"false_positives, real",multipro_dia,,center_median,0.039,,,1
+"false_positives, real",multipro_dia,,combat,0.1129,,,1
+"false_positives, real",multipro_dia,,eigenms,0.5178,,,1
+"false_positives, real",multipro_dia,,fixed_batches,0.0497,,,1
+"false_positives, real",multipro_dia,,limma,0.1041,,,1
+"false_positives, real",multipro_dia,,none,0.3288,,,1
+"false_positives, real",multipro_dia,,quantile,0.2948,,,1
+"false_positives, real",multipro_dia,,shrink,0.1057,,,1
+"false_positives, real",multipro_dia,,sva,0.1581,,,1
+"false_positives, real",multipro_dia,,test_groups,0.0502,,,1
+"false_positives, real",multipro_dia,,zscore,0.0289,,,1
+"false_positives, real",ovarian,,center_mean,0.0468,,,1
+"false_positives, real",ovarian,,center_median,0.0564,,,1
+"false_positives, real",ovarian,,combat,0.0974,,,1
+"false_positives, real",ovarian,,eigenms,0.5048,,,1
+"false_positives, real",ovarian,,fixed_batches,0.0577,,,1
+"false_positives, real",ovarian,,limma,0.1179,,,1
+"false_positives, real",ovarian,,none,0.3134,,,1
+"false_positives, real",ovarian,,quantile,0.3041,,,1
+"false_positives, real",ovarian,,shrink,0.0931,,,1
+"false_positives, real",ovarian,,sva,0.1968,,,1
+"false_positives, real",ovarian,,test_groups,0.0572,,,1
+"false_positives, real",ovarian,,zscore,0.0467,,,1
+"false_positives, real",sacurine,,center_mean,0.0062,,,1
+"false_positives, real",sacurine,,center_median,0.0312,,,1
+"false_positives, real",sacurine,,combat,0.0417,,,1
+"false_positives, real",sacurine,,eigenms,0.3573,,,1
+"false_positives, real",sacurine,,fixed_batches,0.0542,,,1
+"false_positives, real",sacurine,,limma,0.0531,,,1
+"false_positives, real",sacurine,,none,0.1344,,,1
+"false_positives, real",sacurine,,quantile,0.1427,,,1
+"false_positives, real",sacurine,,shrink,0.0437,,,1
+"false_positives, real",sacurine,,sva,0.2375,,,1
+"false_positives, real",sacurine,,test_groups,0.0698,,,1
+"false_positives, real",sacurine,,zscore,0.0083,,,1
+"false_positives, real",tuberculosis,,center_mean,0.0286,,,1
+"false_positives, real",tuberculosis,,center_median,0.0461,,,1
+"false_positives, real",tuberculosis,,combat,0.0782,,,1
+"false_positives, real",tuberculosis,,eigenms,0.6303,,,1
+"false_positives, real",tuberculosis,,fixed_batches,0.054,,,1
+"false_positives, real",tuberculosis,,limma,0.0878,,,1
+"false_positives, real",tuberculosis,,none,0.4363,,,1
+"false_positives, real",tuberculosis,,quantile,0.4169,,,1
+"false_positives, real",tuberculosis,,shrink,0.0752,,,1
+"false_positives, real",tuberculosis,,sva,0.1806,,,1
+"false_positives, real",tuberculosis,,test_groups,0.0544,,,1
+"false_positives, real",tuberculosis,,zscore,0.0301,,,1
+drift relative to shrink,values drift,,drift,0.837,0.798,0.878,172
+drift relative to shrink,no drift,,drift,1.001,1.0,1.003,621
+drift relative to shrink,bioheart,,drift,0.7434,,,1
+drift relative to shrink,multipro_dda,,drift,1.0164,,,1
+drift relative to shrink,multipro_dia,,drift,1.0,,,1
+drift relative to shrink,sacurine,,drift,0.8352,,,1
+drift relative to shrink,real sets,,drift,0.8913,,,4
+drift relative to shrink,"real sets, without pooled samples",,drift,0.9257,,,4
+"real error, same studies as conqur",,,combat,0.7766,,,2
+"real error, same studies as conqur",,,conqur,1.2128,,,2
+"real error, same studies as conqur",,,none,1.0,,,2
+"real error, same studies as conqur",,,shrink,0.7729,,,2
+"real error, same studies as qc_drift",,,combat,0.9506,,,2
+"real error, same studies as qc_drift",,,drift,0.5801,,,2
+"real error, same studies as qc_drift",,,none,1.0,,,2
+"real error, same studies as qc_drift",,,qc_drift,0.7889,,,2
+"real error, same studies as qc_drift",,,shrink,0.6824,,,2
+"real error, same studies as qc_rfsc",,,combat,0.9148,,,1
+"real error, same studies as qc_rfsc",,,drift,0.3482,,,1
+"real error, same studies as qc_rfsc",,,none,1.0,,,1
+"real error, same studies as qc_rfsc",,,qc_rfsc,0.5419,,,1
+"real error, same studies as qc_rfsc",,,shrink,0.4791,,,1
+refused,qc_rfsc,,qc_rfsc,4.0,,,13
+"real error, same studies as qc_spline",,,combat,0.9506,,,2
+"real error, same studies as qc_spline",,,drift,0.5801,,,2
+"real error, same studies as qc_spline",,,none,1.0,,,2
+"real error, same studies as qc_spline",,,qc_spline,0.7921,,,2
+"real error, same studies as qc_spline",,,shrink,0.6824,,,2
+"real error, same studies as ratio",,,combat,0.9506,,,2
+"real error, same studies as ratio",,,drift,0.5801,,,2
+"real error, same studies as ratio",,,none,1.0,,,2
+"real error, same studies as ratio",,,ratio,0.7925,,,2
+"real error, same studies as ratio",,,shrink,0.6824,,,2
+"simulated error, same studies as recombat",,,combat,0.9362,,,233
+"simulated error, same studies as recombat",,,drift,0.6911,,,233
+"simulated error, same studies as recombat",,,none,1.0,,,233
+"simulated error, same studies as recombat",,,recombat,0.9325,,,233
+"simulated error, same studies as recombat",,,shrink,0.7124,,,233
+"real error, same studies as recombat",,,combat,0.4717,,,14
+"real error, same studies as recombat",,,none,1.0,,,14
+"real error, same studies as recombat",,,recombat,0.4498,,,14
+"real error, same studies as recombat",,,shrink,0.45,,,14
+"change without a batch effect, same studies as recombat",,,combat,0.1836,,,67
+"change without a batch effect, same studies as recombat",,,drift,0.0486,,,67
+"change without a batch effect, same studies as recombat",,,none,0.0,,,67
+"change without a batch effect, same studies as recombat",,,recombat,0.1837,,,67
+"change without a batch effect, same studies as recombat",,,shrink,0.0466,,,67
+"real error, same studies as serrf",,,combat,0.9506,,,2
+"real error, same studies as serrf",,,drift,0.5801,,,2
+"real error, same studies as serrf",,,none,1.0,,,2
+"real error, same studies as serrf",,,serrf,0.7719,,,2
+"real error, same studies as serrf",,,shrink,0.6824,,,2
+refused,serrf,,serrf,4.0,,,13
+"real error, same studies as waveica",,,combat,0.8514,,,1
+"real error, same studies as waveica",,,drift,0.4091,,,1
+"real error, same studies as waveica",,,none,1.0,,,1
+"real error, same studies as waveica",,,shrink,0.5449,,,1
+"real error, same studies as waveica",,,waveica,0.6716,,,1
+refused,waveica,,waveica,4.0,,,13
+"simulated error, same studies as combat_ref",,,combat,1.0515,,,74
+"simulated error, same studies as combat_ref",,,combat_ref,1.56,,,74
+"simulated error, same studies as combat_ref",,,none,1.0,,,74
+"simulated error, same studies as combat_ref",,,shrink,0.7724,,,74
+"real error, same studies as combat_ref",,,combat,0.3321,,,1
+"real error, same studies as combat_ref",,,combat_ref,0.6522,,,1
+"real error, same studies as combat_ref",,,none,1.0,,,1
+"real error, same studies as combat_ref",,,shrink,0.3285,,,1
+"change without a batch effect, same studies as combat_ref",,,combat,0.148,,,19
+"change without a batch effect, same studies as combat_ref",,,combat_ref,0.3184,,,19
+"change without a batch effect, same studies as combat_ref",,,none,0.0,,,19
+"change without a batch effect, same studies as combat_ref",,,shrink,0.0292,,,19
+"simulated error, same studies as combat_seq",,,combat,1.0515,,,74
+"simulated error, same studies as combat_seq",,,combat_seq,1.4881,,,74
+"simulated error, same studies as combat_seq",,,none,1.0,,,74
+"simulated error, same studies as combat_seq",,,shrink,0.7724,,,74
+"real error, same studies as combat_seq",,,combat,0.3321,,,1
+"real error, same studies as combat_seq",,,combat_seq,0.5845,,,1
+"real error, same studies as combat_seq",,,none,1.0,,,1
+"real error, same studies as combat_seq",,,shrink,0.3285,,,1
+"change without a batch effect, same studies as combat_seq",,,combat,0.148,,,19
+"change without a batch effect, same studies as combat_seq",,,combat_seq,0.2968,,,19
+"change without a batch effect, same studies as combat_seq",,,none,0.0,,,19
+"change without a batch effect, same studies as combat_seq",,,shrink,0.0292,,,19
+"simulated error, same studies as harman",,,combat,0.8868,,,144
+"simulated error, same studies as harman",,,harman,0.8109,,,144
+"simulated error, same studies as harman",,,none,1.0,,,144
+"simulated error, same studies as harman",,,shrink,0.6845,,,144
+"real error, same studies as harman",,,combat,0.4206,,,7
+"real error, same studies as harman",,,harman,0.4685,,,7
+"real error, same studies as harman",,,none,1.0,,,7
+"real error, same studies as harman",,,shrink,0.4164,,,7
+"change without a batch effect, same studies as harman",,,combat,0.2132,,,39
+"change without a batch effect, same studies as harman",,,harman,0.0995,,,39
+"change without a batch effect, same studies as harman",,,none,0.0,,,39
+"change without a batch effect, same studies as harman",,,shrink,0.0548,,,39
+refused,harman,,harman,40.0,,,305
+"real error, same studies as mmuphin",,,combat,0.7766,,,2
+"real error, same studies as mmuphin",,,mmuphin,0.9308,,,2
+"real error, same studies as mmuphin",,,none,1.0,,,2
+"real error, same studies as mmuphin",,,shrink,0.7729,,,2

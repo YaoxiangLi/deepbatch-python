@@ -41,13 +41,14 @@ Every method has its own page. *native* means that the package holds the code, *
 | [No correction](none.md) | native | native | data without a clear batch effect, and serves as the baseline for every comparison. |
 | [Linear-model offsets (removeBatchEffect)](limma.md) | native | limma | batches that differ by a shift in level, including batches with a single sample. |
 | [ComBat](combat.md) | native | sva | most bulk data with known batches, also small ones, because it uses all features together to align level and spread. |
-| [Shrunken batch shifts and spread](shrink.md) | native | native | data with a weak or doubtful batch effect, because it leaves such data nearly unchanged. |
+| [Shrunken batch shifts and spread](shrink.md) | native | native | most bulk data, including tiny batches and batch effects in only a few features, and leaves data without a batch effect nearly unchanged. |
 | [Ratio to shared reference](ratio.md) | native | native | studies with the same reference material in every batch, above all when batch and biology overlap completely. |
 | [Per-batch mean centring](center_mean.md) | native | native | balanced studies in which every batch holds the same mix of groups. |
 | [Per-batch median centring](center_median.md) | native | native | balanced studies with outliers, because the median reacts less to them than the mean. |
 | [Per-batch mean and variance alignment](zscore.md) | native | native | balanced studies in which batches differ in both level and spread. |
 | [Quantile normalisation](quantile.md) | native | native | samples that should share the same overall distribution of values. |
 | [QC local-linear drift correction](qc_drift.md) | native | native | mass spectrometry runs with QC samples at four or more places in every batch, to remove drift within and between batches. |
+| [Drift along the run order, without QC samples](drift.md) | native | – | runs with a known order but without QC samples, to remove slow patterns that many features share and that follow the run beyond chance. |
 | [RUVg on a log scale](ruvg.md) | native | native | data with features that are known not to differ between groups. |
 | [ComBat-seq](combat_seq.md) | inmoose | sva | raw RNA-seq counts when the next tool needs whole-number counts. |
 | [Surrogate variable analysis](sva.md) | native | sva | studies with unrecorded sources of variation and a known biological group. |

@@ -1,6 +1,6 @@
 # Shrunken batch shifts and spread
 
-Suits data with a weak or doubtful batch effect, because it leaves such data nearly unchanged. Is experimental, and corrects too little when shifts are hard to tell from noise.
+Suits most bulk data, including tiny batches and batch effects in only a few features, and leaves data without a batch effect nearly unchanged. Moves whole batches, so it leaves drift within batches in place and is not made for single cells.
 
 - **Id:** `shrink`
 - **Data:** any
@@ -8,7 +8,7 @@ Suits data with a weak or doubtful batch effect, because it leaves such data nea
 - **Python:** native
 - **R:** native
 
-Experimental. Leaves data without a batch effect nearly unchanged.
+The default in Python. Judges every feature against its own noise, and learns from all features how many have a batch effect and how large it is. The R package still holds an earlier version, which gives other results.
 
 ```python
 import deepbatch as db

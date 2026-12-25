@@ -2,7 +2,7 @@
 
 - [Which method should I use?](choosing.md)
 - [All methods](methods/README.md)
-- [Benchmarks, and why ComBat is the default](benchmark.md)
+- [Benchmarks, and why shrink is the default](benchmark.md)
 - [Estimates and benchmarks in detail](diagnostics.md)
 
 Tutorials on public data: [RNA-seq](tutorials/rnaseq.md), [ATAC-seq](tutorials/atac.md),

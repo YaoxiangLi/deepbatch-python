@@ -176,8 +176,8 @@ class AdviceTests(unittest.TestCase):
         self.assertLess(abs(drift.value["no drift"] - 1), 0.01)
         same = bulk[bulk.part.str.contains("error, same studies as")]
         same = np.log(same.pivot(index="part", columns="method", values="value"))
-        for m in set(same) - {"none", "combat", "shrink"}:  # Methods for part of the studies, on these studies.
-            here = same[same[m].notna()].mean()
+        for m in ("recombat", "harman", "combat_seq", "combat_ref", "mmuphin", "conqur"):  # On the studies they suit.
+            here = same.loc[same[m].notna()].mean()
             self.assertLess(here["shrink"], here[m], m)
             self.assertLess(here["combat"], here[m] + 0.03 * (m == "recombat"), m)
         rsd = t[t.part == "RSD of hidden materials (%)"].pivot(index="method", columns="setting", values="value")

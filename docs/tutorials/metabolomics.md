@@ -49,28 +49,32 @@ plots.plot_drift(x, obs, worst)
 `suggest_methods` reads the sample table and says which methods the design allows, and why.
 
 ```python
-db.suggest_methods(obs, "metabolomics").head(5)[["id", "reason"]].to_string(index=False)
+db.suggest_methods(obs, "metabolomics").head(8)[["id", "reason"]].to_string(index=False)
 ```
 
 ```
-     id                                                                                 reason
- combat                                                   Every batch has two or more samples.
-  limma                       A simpler choice when batches differ in level and not in spread.
-waveica                    The run order is known, so drift within batches can be removed too.
-  ratio                                        The same reference was measured in every batch.
-  serrf Every batch has eight or more QC samples, enough to learn drift from related features.
+      id                                                                                  reason
+  shrink                                 Learns from all features how large the batch effect is.
+   drift The run order is known, so drift within batches can be removed too, without QC samples.
+  combat             The most used method, and every batch has the two or more samples it needs.
+   limma                        A simpler choice when batches differ in level and not in spread.
+ waveica                                   Looks for drift at several speeds, from fast to slow.
+   ratio                                         The same reference was measured in every batch.
+   serrf  Every batch has eight or more QC samples, enough to learn drift from related features.
+qc_drift Every batch has QC samples at four or more places in the run, so drift can be followed.
 ```
 
 ## Correct and check with samples the methods did not use
 
 The methods learn from the QC samples, so these cannot judge them fairly. The validation samples can: they are the same
 material each time, and their relative standard deviation (RSD) should be low. SERRF grows a random forest for every
-lipid and batch. 20 trees are enough for a first look; the default of 200 takes much longer.
+lipid and batch. 20 trees are enough for a first look; the default of 200 takes much longer. `shrink` and `drift` are not
+told which samples are QC samples.
 
 ```python
 keep = obs.test
 rows = {}
-for method, settings in {"none": {}, "combat": {}, "qc_drift": {}, "serrf": {"trees": 20, "jobs": 4}}.items():
+for method, settings in {"none": {}, "shrink": {}, "drift": {}, "qc_drift": {}, "serrf": {"trees": 20, "jobs": 4}}.items():
     fixed = db.correct(x, obs, method=method, **settings).matrix
     rsd = 100 * (2 ** fixed[keep]).std() / (2 ** fixed[keep]).mean()
     rows[method] = {"median RSD of validation samples (%)": rsd.median(), "lipids below 20%": (rsd < 20).mean()}
@@ -80,15 +84,18 @@ pd.DataFrame(rows).T.round(2)
 ```
           median RSD of validation samples (%)  lipids below 20%
 none                                     28.49              0.04
-combat                                   16.41              0.78
+shrink                                   16.55              0.78
+drift                                    13.76              0.83
 qc_drift                                 13.33              0.83
 serrf                                    11.72              0.85
 ```
 
-A method that only knows batches cannot remove drift within them. The next figure shows the same lipid after SERRF.
+`shrink`, the default, only knows batches and cannot remove drift within them. `drift` also uses the run order and comes
+close to `qc_drift`, so it helps when a study has no QC samples. With QC samples, SERRF is best here. The next figure shows
+the same lipid after SERRF.
 
 ```python
 plots.plot_drift(x, obs, worst, after=fixed)
 ```
 
-![A method that only knows batches cannot remove drift within them. The next figure shows the same lipid after SERRF.](../figures/metabolomics2.png)
+![`shrink`, the default, only knows batches and cannot remove drift within them. `drift` also uses the run order and comes](../figures/metabolomics2.png)

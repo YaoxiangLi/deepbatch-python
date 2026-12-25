@@ -93,7 +93,7 @@ plots.plot_variance(ready.matrix, ready.obs, "batch", ["group"], result.matrix)
 9    variance           batch_share_remaining  0.2296
 10   variance  adjusted_batch_share_remaining  0.0895
 20  feature_f              features_below_q05  0.0173
-combat - Batch is associated with a protected covariate; keep it in the model. The estimated batch shifts are no larger than their own error, so correcting may add more noise than it removes. Compare the result with method='none'. If samples differ in known ways, such as material or tissue, protect those columns too: undeclared differences count as noise and can hide a batch effect.
+shrink - Batch is associated with a protected covariate; keep it in the model. The estimated batch shifts are no larger than their own error, so the batch effect may be too weak to matter. 'shrink' removes only what stands out from the noise. If samples differ in known ways, such as material or tissue, protect those columns too: undeclared differences count as noise and can hide a batch effect.
 ```
 
 Cell type explains most of the variation, as it should, and the correction leaves it in place. The map below shows

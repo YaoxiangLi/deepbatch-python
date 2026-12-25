@@ -3,12 +3,14 @@
 Find and remove batch effects in any kind of omics data, look at them, and write a report.
 
 - **Detect:** 27 tests and measures, from PERMANOVA and PVCA to classifiers, kBET and single features.
-- **Correct:** 37 methods, such as ComBat, limma, RUV, SERRF, WaveICA, internal standards, Harmony and scVI.
+- **Correct:** 38 methods, such as ComBat, limma, RUV, SERRF, WaveICA, internal standards, Harmony and scVI.
 - **Look:** 37 kinds of figures, and a report in one HTML file that cites what it used.
 - **Plan:** spread samples over batches before you measure, and see what a design can show.
 - **Read:** 18 file formats, from MaxQuant to 10x, and presets for ten kinds of data.
 
-There is an [R package](https://github.com/YaoxiangLi/deepbatch) of the same name, with the same methods. Tests hold both to the same numbers.
+There is an [R package](https://github.com/YaoxiangLi/deepbatch) of the same name. Tests hold the methods in both to the same numbers.
+Three things are new here and come to R later: ComBat is still its default, its `shrink` is an earlier version, and it has no `drift`
+or `test_groups`.
 
 ## Install
 
@@ -32,6 +34,7 @@ x, obs = study.matrix, study.obs
 print(db.detect(x, obs, protected="group"))                    # is there a batch effect?
 result = db.correct(x, obs, protected="group")                 # remove it, keep the group differences
 print(result.method, *result.warnings)
+print(db.test_groups(x, obs, "group", contrast=("case", "control")).head())   # which features differ?
 db.report(x, obs, "report.html", protected="group")            # all of it in one file
 ```
 
@@ -55,7 +58,7 @@ deepbatch report table.csv samples.csv --type proteomics --protect group -o repo
 
 - [Which method should I use?](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/choosing.md)
 - [All methods](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/methods/README.md), one page each, with when to use them, when not to, and the paper
-- [Benchmarks, and why ComBat is the default](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/benchmark.md), and what our benchmark cannot tell
+- [Benchmarks, and why `shrink` is the default](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/benchmark.md), and what our benchmark cannot tell
 - Tutorials on public data: [RNA-seq](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/rnaseq.md), [ATAC-seq](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/atac.md),
   [metabolomics](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/metabolomics.md), [single-cell RNA](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/scrna.md) and
   [single-cell ATAC](https://github.com/YaoxiangLi/deepbatch-python/blob/main/docs/tutorials/scatac.md)
@@ -63,7 +66,11 @@ deepbatch report table.csv samples.csv --type proteomics --protect group -o repo
 
 ## Good to know
 
-Corrected values suit plots, clustering and prediction. To test which features differ between groups, keep the original
-data and put batch in the model: tests on corrected values can look more certain than they are.
+`correct` picks `shrink`, our own method, unless the design asks for another. It removes no more than the data support, so
+data without a batch effect stay nearly as they are. In our benchmark it did as well as ComBat on real data, and better on
+simulated data. `correct(x, obs, method="combat")` gives the classic.
+
+Corrected values suit plots, clustering and prediction. To find features that differ between groups, use `test_groups` on the
+original data: tests on corrected values look more certain than they are.
 
 Licence: Artistic-2.0. Some optional packages behind single methods have other licences, named on the method's page.

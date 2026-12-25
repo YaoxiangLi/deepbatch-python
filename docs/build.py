@@ -221,12 +221,12 @@ def choosing():
     arrow((26, 51.4), (26, 43.6), "no")
     box(76, 30, 38, "bmis, nomis, ccmn", True)
     arrow((46, 38.5), (57, 31.5), "yes", dx=-1, dy=-1.8)
-    box(26, 25, 40, "Does every batch have two or more samples?")
+    box(26, 25, 40, "Is the run order known, and do\nvalues drift along it?")
     arrow((26, 36.4), (26, 28.6), "no")
-    box(76, 18, 38, "limma", True)
-    arrow((46, 23.5), (57, 19.5), "no", dx=-1, dy=-1.8)
-    box(26, 9, 40, "combat, the default\nshrink if you want a gentler correction", True)
-    arrow((26, 21.4), (26, 12.6), "yes")
+    box(76, 18, 38, "drift", True)
+    arrow((46, 23.5), (57, 19.5), "yes", dx=-1, dy=-1.8)
+    box(26, 9, 40, "shrink, the default", True)
+    arrow((26, 21.4), (26, 12.6), "no")
     ax.text(
         57,
         7.5,
@@ -307,51 +307,130 @@ def benchmark():
     cells()
 
 
-def corrections():
-    d, more = results("correction_benchmark_results.csv"), results("correction_benchmark_more.csv")
-    use = {"held-out relative error": "Held-out real data", "simulated relative error": "Simulated data"}
-    r = d[d.part.isin(use) & (d.method != "auto")].assign(
-        group=lambda t: t.part.map(use), criterion=lambda t: t.setting.str.replace("_", " ")
-    )
-    r = r.sort_values("group", kind="stable")
-    # ConQuR ran on two datasets only. Its values are in the text, because they would stretch the colours.
-    later = more[(more.part == "added later, relative error") & (more.method != "conqur")]
-    names = {"atac replicate": "atac cell types", "crc effect": "gut microbiome", "digestion effect": "digester microbiome"}
-    later = later.assign(group="Added later", criterion=later.setting.map(names))
-    families = {m: f for f, members in FAMILIES.items() for m in members}
-    both = pd.concat([r, later])
-    plots.plot_scoreboard(both, lower=list(both.criterion.unique()), families=families).savefig(
-        HERE / "figures" / "benchmark.png", dpi=130
-    )
-    e = r.assign(dataset=r.criterion, criterion="Relative error")
-    plots.plot_ranks(e, lower="Relative error").savefig(HERE / "figures" / "benchmark_ranks.png", dpi=130)
+KINDS = {"microarray": "microarray", "rnaseq": "RNA-seq", "methylation": "methylation", "proteomics": "proteomics",
+         "metabolomics": "metabolomics", "microbiome": "microbiome"}
+SETS = {"bladder": "bladder tumours", "olf": "olfactory cells", "ovarian": "ovarian tumours", "gfrn": "growth factor signals",
+        "tuberculosis": "tuberculosis", "sister": "sister study", "aging": "ageing", "multipro_dia": "cell lines, DIA",
+        "multipro_dda": "cell lines, DDA", "quartet_metabolites": "quartet family", "bioheart": "BioHEART",
+        "sacurine": "sacurine", "diabetes": "diabetes", "bowel": "bowel disease"}
+SHOWN = {"combat": BLUE, "shrink": ORANGE, "limma": "#00b894", "sva": "#6a4ce2", "zscore": "#f2a600"}
 
-    shown = {"combat": BLUE, "shrink": ORANGE, "limma": "#00b894", "sva": "#6a4ce2", "zscore": "#f2a600"}
-    panels = {"strength": "Strength of the batch effect", "batches": "Number of batches",
-              "subjects_per_batch": "Samples per batch", "confounding": "Batch related to biology"}
+
+def corrections():
+    d = results("bulk_benchmark_results.csv")
+    families = {m: f for f, members in FAMILIES.items() for m in members}
+    real, effect = d[d.part == "real error by dataset"], d[d.part == "simulated error by effect"]
+    names = {"all": "all features shift", "few": "few features shift", "spread": "shift and spread", "drift": "drift in the run"}
+    parts = [
+        real.assign(group="Real data", criterion=real.type.map(KINDS), dataset=real.setting),
+        effect.assign(group="Simulated data", criterion=effect.setting.map(names), dataset=effect.setting),
+        d[d.part == "change without a batch effect"].assign(group="No batch effect", dataset=lambda t: t.setting,
+                                                            criterion=lambda t: "change, " + t.setting),
+    ]
+    both = pd.concat(parts)
+    plots.plot_scoreboard(both, lower=list(both.criterion.unique()), families=families).savefig(
+        HERE / "figures" / "benchmark.png", dpi=130)
+    against_combat(d, real)
+    conditions(d)
+    group_tests(d)
+    times()
+
+
+def against_combat(d, real):
+    """Error of shrink and limma relative to ComBat, for every real dataset."""
+    w = np.log(real.pivot(index="setting", columns="method", values="value"))
+    kind = real.drop_duplicates("setting").set_index("setting").type
+    order = [n for k in KINDS for n in sorted(kind.index[kind == k], key=lambda n: w["shrink"][n] - w.combat[n])]
+    fig, ax = plt.subplots(figsize=(7.6, 5.4))
+    ax.axvline(1, color=INK, linewidth=1)
+    for m in ("limma", "shrink"):
+        ax.scatter(np.exp(w[m] - w.combat)[order], range(len(order)), s=52, color=SHOWN[m], label=m, zorder=3,
+                   edgecolor="white", linewidth=0.8)
+    for i, n in enumerate(order):
+        ends = np.exp([w.limma[n] - w.combat[n], w["shrink"][n] - w.combat[n]])
+        ax.plot(ends, [i, i], color="#cccccc", linewidth=1.6, zorder=2)
+        if i and kind[n] != kind[order[i - 1]]:
+            ax.axhline(i - 0.5, color="#e6e6e6", linewidth=0.8)
+    all_sets = d[d.part == "shrink relative to combat"].iloc[0]
+    y = len(order) + 0.5
+    ax.plot([all_sets.low, all_sets.high], [y, y], color=ORANGE, linewidth=2)
+    ax.scatter(all_sets.value, y, marker="D", s=52, color=ORANGE, zorder=3, edgecolor="white", linewidth=0.8)
+    ax.set_yticks([*range(len(order)), y], [*(f"{SETS[n]}  ({KINDS[kind[n]]})" for n in order), "shrink, mean and 95% interval"])
+    ax.set_ylim(y + 0.7, -0.7)
+    ax.set_xscale("log")
+    ticks = [0.35, 0.5, 0.7, 1, 1.4]
+    ax.set_xticks(ticks, [f"{v:g}" for v in ticks])
+    ax.minorticks_off()
+    bare(ax)
+    heading(ax, "Error relative to ComBat, 14 real datasets", "Left of the line is better than ComBat")
+    ax.legend(frameon=False, fontsize=8.5, loc="upper left", bbox_to_anchor=(0, 0.8))
+    keep(fig, "benchmark_sets")
+
+
+def conditions(d):
+    """How the error depends on the study, in simulated data."""
+    panels = {"strength": ("Strength of the batch effect", None), "size": ("Samples per batch", {"tiny": "3 to 11", "medium": "12 or more"}),
+              "link": ("Batch related to biology", {"0": "none", "0.5": "some", "0.9": "strong"}),
+              "hidden": ("Biology nobody declared", {"0": "none", "0.3": "some", "0.6": "much"})}
     fig, axes = plt.subplots(1, 4, figsize=(12, 3.5), sharey=True)
-    for ax, (part, title) in zip(axes, panels.items()):
-        t = more[more.part == f"error by {part}"].assign(setting=lambda t: t.setting.astype(float))
-        t = t.pivot(index="setting", columns="method", values="value").drop(columns="none")
-        for m in sorted(t, key=lambda m: m in shown):
-            ax.plot(range(len(t)), t[m], color=shown.get(m, "#cfcfcf"), linewidth=2 if m in shown else 1.2, marker="o",
-                    markersize=5 if m in shown else 0, label=m if m in shown else None)
+    for ax, (part, (title, names)) in zip(axes, panels.items()):
+        t = d[d.part == f"simulated error by {part}"].pivot(index="setting", columns="method", values="value")
+        t = t.drop(columns="none")
+        t = t.loc[list(names)] if names else t.loc[sorted(t.index, key=float)]
+        for m in sorted(t, key=lambda m: m in SHOWN):
+            ax.plot(range(len(t)), t[m], color=SHOWN.get(m, "#cfcfcf"), linewidth=2 if m in SHOWN else 1.2, marker="o",
+                    markersize=5 if m in SHOWN else 0)
         ax.axhline(1, color=SOFT, linewidth=1, linestyle=(0, (4, 3)))
-        ax.set_xticks(range(len(t)), ["none", "some", "strong"] if part == "confounding" else [f"{v:g}" for v in t.index])
+        ax.set_xticks(range(len(t)), names.values() if names else [f"{float(v):g}" for v in t.index])
         ax.set_xlim(-0.2, len(t) - 0.8)
+        ax.set_yscale("log")
+        ax.set_yticks([0.5, 0.7, 1, 1.5, 2, 3], ["0.5", "0.7", "1", "1.5", "2", "3"])
+        ax.minorticks_off()
         bare(ax, "y")
         heading(ax, title)
     axes[0].set_ylabel("Error relative to no correction", fontsize=8.5, color=SOFT)
-    axes[0].text(1.3, 1.015, "no correction", fontsize=7.5, color=SOFT)
-    handles = [plt.Line2D([], [], color=c, marker="o", linewidth=2, markersize=5, label=m) for m, c in shown.items()]
+    handles = [plt.Line2D([], [], color=c, marker="o", linewidth=2, markersize=5, label=m) for m, c in SHOWN.items()]
     handles.append(plt.Line2D([], [], color="#cfcfcf", linewidth=1.2, label="other methods"))
-    fig.legend(handles=handles, loc="lower center", ncols=6, frameon=False, fontsize=8.5, bbox_to_anchor=(0.5, -0.09))
+    handles.append(plt.Line2D([], [], color=SOFT, linewidth=1, linestyle=(0, (4, 3)), label="no correction"))
+    fig.legend(handles=handles, loc="lower center", ncols=7, frameon=False, fontsize=8.5, bbox_to_anchor=(0.5, -0.09))
     fig.tight_layout()
-    keep(fig, "benchmark_robustness")
+    keep(fig, "benchmark_conditions")
 
-    t = more[more.part == "seconds"].assign(setting=lambda t: t.setting.astype(int))
-    t = t.pivot(index="method", columns="setting", values="value").drop(index=["none", "auto"]).sort_values(1000, ascending=False)
-    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+
+def group_tests(d):
+    """False positives and power of tests between groups."""
+    names = {"test_groups": "test_groups", "fixed_batches": "batch as a fixed effect, as in limma", "none": "t-test, no correction",
+             "shrink": "t-test after shrink", "combat": "t-test after ComBat", "limma": "t-test after limma",
+             "sva": "t-test after SVA", "center_mean": "t-test after centring"}
+    false, power = (d[d.part == f"{s}, simulated"].pivot(index="method", columns="setting", values="value").loc[list(names)]
+                    for s in ("false_positives", "power"))
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9), sharey=True)
+    for ax, t, title, sub in zip(axes, (false, power), ("False positives", "Real differences found"),
+                                 ("Simulated features without a group difference. Dashed: the promised 5%",
+                                  "Of little use where false positives are above 5%")):
+        for i, row in enumerate(t[["0", "0.9"]].to_numpy()):
+            ax.plot(row, [i, i], color="#cccccc", linewidth=2, zorder=1)
+        for c, label, colour in (("0", "groups balanced over batches", BLUE), ("0.9", "groups very uneven", ORANGE)):
+            ax.scatter(t[c], range(len(t)), s=46, color=colour, label=label, zorder=2, edgecolor="white", linewidth=0.6)
+        ax.axhline(1.5, color="#cccccc", linewidth=0.8)
+        ax.set_yticks(range(len(t)), names.values())
+        ax.set_ylim(len(t) - 0.5, -0.5)
+        ax.set_xlim(0, None)
+        ticks = np.arange(0, t.to_numpy().max(), 0.05 if ax is axes[0] else 0.1)
+        ax.set_xticks(ticks, [f"{v:.0%}" for v in ticks])
+        bare(ax)
+        heading(ax, title, sub)
+    axes[0].axvline(0.05, color=INK, linewidth=1, linestyle=(0, (4, 3)))
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncols=2, frameon=False, fontsize=8.5,
+               bbox_to_anchor=(0.5, -0.07))
+    fig.tight_layout()
+    keep(fig, "benchmark_tests")
+
+
+def times():
+    t = results("time_benchmark_results.csv").pivot(index="method", columns="features", values="seconds")
+    t = t.sort_values(1000, ascending=False)
+    fig, ax = plt.subplots(figsize=(6.4, 4.6))
     for i, (small, large) in enumerate(t[[200, 1000]].to_numpy()):
         ax.plot([small, large], [i, i], color="#cccccc", linewidth=2, zorder=1)
     ax.scatter(t[200], range(len(t)), s=42, color="#8dbcf0", label="200 features", zorder=2)

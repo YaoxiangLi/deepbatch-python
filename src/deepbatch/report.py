@@ -225,7 +225,7 @@ def report(data, obs, path, *, batch="batch", protected=(), method="auto", refer
     parts.append("<details class=card><summary>All detection results</summary>" +
                  _table(found.table.fillna({"metric": ""})) + "</details>")
     parts.append(f"<h2>Using the corrected data</h2><p>Corrected values suit plots, clustering and prediction. For "
-                 f"differential testing, use the original data and include batch in the model.</p>"
+                 f"differential testing, use the original data and include batch in the model, as test_groups does.</p>"
                  f"<h2>Methods text</h2><p>{escape(' '.join(methods))}</p>"
                  f"<h2>References</h2>{_references([*tested, *used, *compared])}</main></body></html>")
     Path(path).write_text("".join(parts), encoding="utf-8")

@@ -79,24 +79,21 @@ plots.plot_variance(x, obs, "batch", ["group"], result.matrix)
 ![The omnibus p-value is as small as 999 permutations allow. The next figure shows how much of the variation batch and](../figures/rnaseq1.png)
 
 ```
-combat - Batch can be separated from the protected covariates, and ComBat had the lowest error of the established methods in the deepbatch benchmark.
-ComBat left 33 of 2000 features as they were, because each has the same value in all samples of some batch, and their batch effect stays. Leave out features that are rarely detected, or use 'limma', which corrects them too.
+shrink - Batch can be separated from the protected covariates, and shrink had the lowest average error over simulated and real data in the deepbatch benchmark.
 ```
 
-Batch still explains a good part of the variation, and the message says why. Four batches were
-prepared by enriching messenger RNA and six by removing ribosomal RNA, and some genes are hardly seen with the first
-way. Such a gene has one and the same value in a whole batch, and ComBat does not touch it. Leave these genes out: the
-data cannot tell what their values would have been.
+Before correction, batch explained most of the variation. After it, batch explains almost nothing.
+
+One thing to watch: four batches were prepared by enriching messenger RNA and six by removing ribosomal RNA, and some
+genes are hardly seen with the first way. Such a gene has one and the same value in a whole batch. The correction moves
+it to the level of the other batches, but the data cannot tell what its values would have been, so leave it out.
 
 ```python
 seen = x.groupby(obs.batch).std().min() > 0
 x = x.loc[:, seen]
 result = db.correct(x, obs, protected="group")
 print((~seen).sum(), "genes left out")
-plots.plot_variance(x, obs, "batch", ["group"], result.matrix)
 ```
-
-![Batch still explains a good part of the variation, and the message says why. Four batches were](../figures/rnaseq2.png)
 
 ```
 33 genes left out
@@ -110,7 +107,7 @@ Before correction the samples group by batch. After it, they group by what they 
 plots.plot_pca(x, obs.group, result.matrix, title="group")
 ```
 
-![Before and after](../figures/rnaseq3.png)
+![Before and after](../figures/rnaseq2.png)
 
 ## A correction that uses only the shared sample
 
@@ -126,15 +123,36 @@ db.compare_methods(x, obs, protected="group").round(3)
         batch_left  biology_kept note  rank
 method                                     
 limma        0.139         0.315        1.0
-shrink       0.135         0.300        2.0
+shrink       0.127         0.300        2.0
 combat       0.334         0.331        3.0
 ratio        0.425         0.315        4.0
 none         0.759         0.315        5.0
 ```
 
-Here limma and shrink leave less of the batch effect in new samples than ComBat, the default. The default was chosen
-for its average over many datasets, and it is not the best on each of them. It is worth running this comparison on your
-own data, and `correct(x, obs, method="limma")` is a good choice for this one.
+Here shrink, the default, and limma leave the least of the batch effect in new samples. ComBat keeps a little more of the
+biology, but leaves more than twice as much of the batch effect. The order differs between datasets, so it is worth
+running this comparison on your own data.
+
+## Which genes differ?
+
+Use the original data for this question, not the corrected values: tests on corrected values look more certain than they
+are. `test_groups` keeps batch in the model.
+
+```python
+genes = db.test_groups(x, obs, "group", contrast=("D5", "F7"))
+print((genes.bh_q < 0.05).sum(), "of", len(genes), "genes differ between D5 and F7")
+genes.sort_values("p_value").head(5)[["estimate", "standard_error", "p_value", "bh_q"]].to_string()
+```
+
+```
+1171 of 1967 genes differ between D5 and F7
+                 estimate  standard_error        p_value          bh_q
+ENSG00000114251  2.237717        0.029773  4.227761e-101  8.316005e-98
+ENSG00000124496  3.563977        0.054113   1.586804e-94  1.560622e-91
+ENSG00000157483  1.270013        0.019896   5.667738e-93  3.716147e-90
+ENSG00000265972 -1.407047        0.022793   2.570755e-91  1.264169e-88
+ENSG00000224137  2.001863        0.034059   6.790218e-89  2.671272e-86
+```
 
 ## Your own data
 
@@ -146,5 +164,5 @@ ready = db.prepare(study.matrix, study.obs, "rnaseq")                  # filter,
 db.report(ready.matrix, ready.obs, "report.html", protected="group", steps=ready.steps)
 ```
 
-For differential expression, keep the raw counts and put batch in the model of DESeq2 or edgeR. If a tool needs
-corrected counts, use `correct_counts`.
+For differential expression from raw counts, put batch in the model of DESeq2 or edgeR. If a tool needs corrected counts,
+use `correct_counts`.

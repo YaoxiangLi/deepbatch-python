@@ -56,7 +56,7 @@ def _model_rules(data, s):
     new = "" if data in TESTED else " Your data type is not part of it."
     apart = ", and batch can be separated from the protected covariates." if s.protected else "."
     yield "shrink", "Learns from all features how large the batch effect is" + apart, (
-        BENCHMARK + "the lowest average error of all methods." + new)
+        BENCHMARK + "the lowest average error of the methods that need no QC samples." + new)
     if s.ordered and s.most >= 10:
         yield "drift", "The run order is known, so drift within batches can be removed too, without QC samples.", (
             BENCHMARK + "a lower error than 'shrink' where values drift, and the same elsewhere." + new)
@@ -70,8 +70,8 @@ def _model_rules(data, s):
         return
     if s.least >= 2:
         yield "combat", "The most used method, and every batch has the two or more samples it needs.", COMBAT.get(
-            data, BENCHMARK + "the lowest average error of the established methods, level with its variant "
-                                    "'recombat'." + new)
+            data, BENCHMARK + "the lowest average error of the established methods that need no QC "
+                                    "samples, level with its variant 'recombat'." + new)
     yield "limma", ("A simpler choice when batches differ in level and not in spread." if s.least >= 2 else
                     "Can use a batch with a single sample, which ComBat cannot, but that sample then adds nothing to "
                     "comparisons."), BENCHMARK + "as good as ComBat on the real data, and worse on the simulated data." + new
