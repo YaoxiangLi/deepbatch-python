@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 import warnings
 
+import numpy as np
 import pandas as pd
 
 import deepbatch as db
@@ -16,6 +17,7 @@ from deepbatch.registry import DATA_TYPES, _shipped
 
 HAS_MPL = importlib.util.find_spec("matplotlib") is not None
 RESULTS = Path(__file__).parents[1] / "examples" / "correction_benchmark_results.csv"
+BULK = RESULTS.with_name("bulk_benchmark_results.csv")
 
 
 class RegistryTests(unittest.TestCase):
@@ -119,18 +121,18 @@ class AdviceTests(unittest.TestCase):
                 out = eval(call, {}, dict(x=x, obs=table, controls=controls, correct=db.correct))
                 self.assertEqual((out.method, out.settings["protected"]), (r.id, ["group"]))
                 seen.add(r.id)
-        self.assertEqual(seen, {"combat", "limma", "ruvg", "waveica", "ratio", "qc_drift"})
+        self.assertEqual(seen, {"shrink", "drift", "combat", "limma", "ruvg", "waveica", "ratio", "qc_drift"})
 
     def test_advice_follows_the_design(self):
         def ids(obs, data="metabolomics", **options):
             return list(self.advise(obs, data, **{"protected": "group", **options})[0].id)
         order = range(24)
-        self.assertEqual(ids(self.obs), ["combat", "limma"])
-        self.assertEqual(ids(self.obs.iloc[:13]), ["limma"])
+        self.assertEqual(ids(self.obs), ["shrink", "combat", "limma"])
+        self.assertEqual(ids(self.obs.iloc[:13]), ["shrink", "limma"])
         self.assertEqual(ids(self.tied.assign(reference=self.refs)), ["ratio"])
         self.assertEqual(ids(self.obs.assign(reference=self.refs, order=order)),
-                         ["combat", "limma", "waveica", "ratio", "qc_drift"])
-        self.assertEqual(ids(self.obs, "rnaseq", controls=["g"]), ["combat", "limma", "combat_seq", "ruvseq", "ruvg"])
+                         ["shrink", "drift", "combat", "limma", "waveica", "ratio", "qc_drift"])
+        self.assertEqual(ids(self.obs, "rnaseq", controls=["g"]), ["shrink", "combat", "limma", "combat_seq", "ruvseq", "ruvg"])
         with self.assertRaisesRegex(ValueError, "No method can separate them. Add bridging samples"):
             ids(self.tied)
         self.assertEqual(ids(self.tied.assign(sample=[f"p{i % 20}" for i in range(24)])), ["ruv3"])
@@ -152,7 +154,7 @@ class AdviceTests(unittest.TestCase):
             ours = advice.evidence.str.startswith("deepbatch benchmark")
             self.assertTrue((ours | advice.evidence.str.contains(", not our benchmark: .*https://doi.org/10")).all())
             self.assertFalse(ours.any() and data in suggest.CELLS)
-            other = data not in ("rnaseq", "proteomics", "metabolomics")
+            other = data not in suggest.TESTED
             self.assertTrue((advice.evidence[ours].str.contains("Your data type is not part of it") == other).all())
         advice, hints = self.advise(self.obs.assign(group="x", order=[i % 12 for i in range(24)],
                                                     sample=[i % 12 if i % 12 < 2 else i for i in range(24)]),
@@ -163,15 +165,25 @@ class AdviceTests(unittest.TestCase):
     @unittest.skipUnless(RESULTS.exists(), "benchmark results are not part of the installed package")
     def test_statements_about_our_benchmark_are_true(self):
         t = pd.read_csv(RESULTS)
-        means = t[(t.part == "average relative error") & (t.setting == "both")].set_index("method").value
-        established = means.drop(["none", "auto", "shrink"]).sort_values()
-        self.assertEqual(list(established.index[:2]), ["combat", "limma"])
+        bulk = pd.read_csv(BULK)
+        error = bulk[bulk.part == "error"].pivot(index="method", columns="setting", values="value")
+        both = np.log(error).mean(axis=1).drop("none").sort_values()
+        self.assertEqual(list(both.index[:2]), ["shrink", "combat"])
+        self.assertLess(error.real["limma"], 1.05 * error.real["combat"])
+        self.assertGreater(error.simulated["limma"], 1.1 * error.simulated["combat"])
+        drift = bulk[bulk.part == "drift relative to shrink"].set_index("setting")
+        self.assertLess(drift.high["values drift"], 1)
+        self.assertLess(abs(drift.value["no drift"] - 1), 0.01)
+        same = bulk[bulk.part.str.contains("error, same studies as")]
+        same = np.log(same.pivot(index="part", columns="method", values="value"))
+        for m in set(same) - {"none", "combat", "shrink"}:  # Methods for part of the studies, on these studies.
+            here = same[same[m].notna()].mean()
+            self.assertLess(here["shrink"], here[m], m)
+            self.assertLess(here["combat"], here[m] + 0.03 * (m == "recombat"), m)
         rsd = t[t.part == "RSD of hidden materials (%)"].pivot(index="method", columns="setting", values="value")
         combat = t[(t.method == "combat") & t.setting.isin(["ff4 rsd", "threebatch rsd"])].value.to_numpy()
         self.assertTrue((rsd.loc[["ratio", "qc_drift"]] < rsd.loc["none"]).all(axis=None))
         self.assertTrue((rsd.loc[["ratio", "qc_drift"]] > rsd.loc["none"] * combat).all(axis=None))
-        timed = rsd.loc[["qc_drift", "qc_spline", "qc_rfsc", "serrf", "waveica"]]
-        self.assertEqual(set(timed.idxmin()), {"waveica"})
         self.assertEqual(rsd.threebatch.drop(["none", "waveica"]).idxmin(), "serrf")
         self.assertEqual(rsd.ff4["serrf"], rsd.ff4["none"])  # Too few QC samples there, so it refused.
 

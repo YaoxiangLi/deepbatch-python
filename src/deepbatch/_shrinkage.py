@@ -1,4 +1,4 @@
-"""Batch shifts and spread, shrunk towards no change (experimental).
+"""Batch shifts and spread, shrunk towards no change. The default correction.
 
 Every feature is judged against its own noise. A few noisy features would otherwise hide the batch effect of all others.
 """
@@ -14,6 +14,7 @@ from .model import _dummies, _labels, _matrix, fit_batch
 
 DOUBT = 10  # How many extra features without a batch effect the prior starts with.
 ALPHA = 0.05  # Shifts are corrected only if a test of any batch effect falls below this.
+ENOUGH = 50000  # Shifts from which the prior is learned. Wide data give an even sample of features.
 
 
 def _inverse_trigamma(y):
@@ -60,19 +61,26 @@ def _posterior(shifts, error, rounds=60):
     """
     sizes = np.geomspace(error.min() / 4, max(4 * (shifts ** 2).max(), error.max()), 12)
     sizes = np.concatenate(([0], sizes, sizes))
-    centre = np.where(np.arange(25) < 13, 0, shifts.mean(axis=1)[:, None])[:, None]
-    total = (sizes + error[:, None])[:, None]
-    gap = shifts[:, :, None] - centre
-    fit = -0.5 * np.log(total) - gap ** 2 / (2 * total)
-    fit = np.exp(fit - fit.max(axis=2, keepdims=True))
+    centre = np.where(np.arange(25) < 13, 0, shifts.mean(axis=1)[:, None])
+    total = sizes + error[:, None]
+
+    def likelihood(x, c, t):
+        fit = -0.5 * np.log(t) - (x[..., None] - c) ** 2 / (2 * t)
+        return np.exp(fit - fit.max(axis=-1, keepdims=True))
+
+    some = likelihood(shifts[:, ::-(-shifts.size // ENOUGH)], centre[:, None], total[:, None])
     weight = np.full(25, 1 / 25)
-    for _ in range(rounds):
-        share = fit * weight
+    for _ in range(rounds - 1):
+        share = some * weight
         share /= share.sum(axis=2, keepdims=True)
         weight = share.sum(axis=(0, 1))
         weight[0] += DOUBT
         weight /= weight.sum()
-    return (share * (centre + sizes / total * gap)).sum(axis=2)
+    out = np.empty_like(shifts)
+    for i, (x, c, t) in enumerate(zip(shifts, centre, total)):
+        share = likelihood(x, c, t) * weight
+        out[i] = (share * (c + sizes / t * (x[:, None] - c))).sum(axis=1) / share.sum(axis=1)
+    return out
 
 
 @dataclass
@@ -161,7 +169,7 @@ def _shrink(data, batch, protected=None, new=None):
 
 
 def shrunken_offsets(data, batch, protected=None):
-    """Batch offsets shrunk towards zero, feature by feature (experimental).
+    """Batch offsets shrunk towards zero, feature by feature.
 
     Offsets are compared with the noise of their own feature. How many features have a batch effect, and how large it
     is, is learned from all features. Without a sign of any batch effect, all offsets are zero. Returns the offsets and
@@ -194,6 +202,6 @@ def worth_correcting(data, batch, protected=None):
     return bool(weights @ (shifts ** 2).mean(axis=1) > 2 * weights @ np.diag(centre @ cov @ centre.T))
 
 
-@CORRECT_METHODS.add("shrink", "Experimental: batch shifts and spread, shrunk towards no change")
+@CORRECT_METHODS.add("shrink", "Batch shifts and spread, shrunk towards no change")
 def _run_shrink(s):
     return _shrink(s.data, s.batch, s.cov).to_numpy()

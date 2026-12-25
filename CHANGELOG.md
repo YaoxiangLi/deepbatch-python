@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **`correct` now picks `shrink` instead of ComBat.** It passed four rules that were set before a new benchmark ran on 1,000
+  simulated studies and 14 public datasets. `method="combat"` gives the results of earlier versions.
+- **`shrink` gives other results than before.** It judges every feature against its own noise, learns how many features have a
+  batch effect, and works with batches of a single sample.
+- `test_groups`: which features differ between two groups, tested on the original data with batch as a random effect.
+- `drift`: removes drift along the run order without QC samples, and refuses when the drift could be biology.
+- `correct` warns about batch shifts too small to matter on the scale of each feature, so a few noisy features no longer
+  decide, and mentions `drift` when the run order is known.
+- `suggest_methods` rests on the new benchmark.
+- The R package does not have these changes yet.
+
 ## 0.4.1 (2026-12-23)
 
 - The licences of code from other projects are in `NOTICE`.

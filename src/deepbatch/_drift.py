@@ -87,7 +87,7 @@ def _drift(y, codes, cov, order, *, waves=3, per_wave=5, alpha=0.01, permutation
     return out, note
 
 
-@CORRECT_METHODS.add("drift", "Experimental: drift along the run order without QC samples, then 'shrink'")
+@CORRECT_METHODS.add("drift", "Drift along the run order, found without QC samples, then 'shrink'")
 def _run_drift(s, waves=3, permutations=200, seed=0):
     cov = np.empty((len(s.x), 0)) if s.cov is None else _dummies(s.cov).to_numpy(float)
     found, note = _drift(s.x, s.codes, cov, s.run_order("drift"), waves=waves, permutations=permutations, seed=seed)

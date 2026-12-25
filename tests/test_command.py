@@ -37,7 +37,7 @@ class CommandTests(unittest.TestCase):
     def test_correct_equals_the_function(self):
         want = db.correct(self.x, self.obs, protected="group").matrix
         said = self.run_command("correct", "x.csv", "s.csv", "--protect", "group", "-o", "a.csv").stderr
-        self.assertIn("Corrected with 'combat'", said)
+        self.assertIn("Corrected with 'shrink'", said)
         np.testing.assert_allclose(self.read("a.csv").T.loc[want.index], want)
         self.run_command("correct", "rows.tsv", "s.csv", "--rows", "--protect", "group", "-o", "b.tsv")
         np.testing.assert_allclose(self.read("b.tsv", sep="\t").loc[want.index], want)

@@ -37,12 +37,8 @@ def _choose(s):
         if shared is not None and shared.groupby(s.batch).sum().min() >= 2:
             return "ratio", "Batch and biology are confounded, but every batch has shared reference samples."
         raise ValueError(CONFOUNDED)
-    varied = np.logical_and.reduce([np.ptp(s.x[s.codes == i], axis=0) > 0 for i in np.unique(s.codes)])
-    if s.design.batch_sizes.min() < 2 or varied.sum() < 2:
-        return "limma", ("Batch can be separated from the protected covariates. ComBat, the usual choice, needs two "
-                         "samples in every batch and two features that vary within every batch.")
-    return "combat", ("Batch can be separated from the protected covariates, and ComBat had the lowest error of the "
-                      "established methods in the deepbatch benchmark.")
+    return "shrink", ("Batch can be separated from the protected covariates, and shrink had the lowest average error "
+                      "over simulated and real data in the deepbatch benchmark.")
 
 
 def _supplied(function, s):
@@ -60,10 +56,10 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
 
     method: a key of CORRECT_METHODS, 'auto', or your own function of the data,
     the batch labels and the protected covariates that returns corrected data.
-    Auto picks ComBat when batch can be separated from the protected covariates
-    ('limma' if a batch has a single sample), the shared-reference ratio when only references can separate
-    batch from biology, and stops when neither is possible. It warns when the
-    batch shifts look too small to be worth removing.
+    Auto picks 'shrink' when batch can be separated from the protected covariates,
+    the shared-reference ratio when only references can separate batch from
+    biology, and stops when neither is possible. It warns when the batch shifts
+    look too small to be worth removing.
     options: settings of the chosen method, such as controls for 'ruvg' or jobs
     for 'serrf'. `list_methods` shows them with their defaults. Those of 'combat'
     and 'recombat' are explained in `fit_correction`. 'longcombat' needs subject,
@@ -79,8 +75,8 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     number of components (the original picks it by cross-validation). 'bmis'
     gives each feature the standard that lowers its RSD in the reference samples
     most, if that is by more than min_gain and the RSD was above min_rsd.
-    Corrected values are for exploration, clustering and prediction. For
-    differential testing, model batch directly on the original data.
+    Corrected values are for exploration, clustering and prediction. To test for
+    group differences, use `test_groups` on the original data.
     """
     protected = [protected] if isinstance(protected, str) else list(protected)
     missing = {batch, *protected} - set(obs)
@@ -96,16 +92,18 @@ def correct(data, obs, *, method="auto", batch="batch", protected=(), reference=
     if method == "auto":
         method, reason = _choose(s)
         if method != "ratio" and not worth_correcting(data, b, s.cov):
-            s.notes.append("The estimated batch shifts are no larger than their own error, so correcting may add more "
-                           "noise than it removes. Compare the result with method='none'. If samples differ in known "
-                           "ways, such as material or tissue, protect those columns too: undeclared differences count "
-                           "as noise and can hide a batch effect.")
-        shared = _marked(obs, reference)
-        if shared is not None and order in obs and pd.api.types.is_numeric_dtype(obs[order]):
-            qc = obs[order].where(shared).groupby(b).nunique()
-            if qc.min() >= 4:
+            s.notes.append("The estimated batch shifts are no larger than their own error, so the batch effect may be too "
+                           "weak to matter. 'shrink' removes only what stands out from the noise. If samples differ in "
+                           "known ways, such as material or tissue, protect those columns too: undeclared differences "
+                           "count as noise and can hide a batch effect.")
+        if order in obs and pd.api.types.is_numeric_dtype(obs[order]) and obs[order].notna().all():
+            shared = _marked(obs, reference)
+            if shared is not None and obs[order].where(shared).groupby(b).nunique().min() >= 4:
                 s.notes.append("Shared QC samples and run order are available, so 'qc_drift' may also remove drift "
                                "within batches; compare the two.")
+            elif method == "shrink" and design.batch_sizes.max() >= 10:
+                s.notes.append("The run order is known, so 'drift' may also remove drift within batches; compare the "
+                               "two.")
     if callable(method):
         y, method = _supplied(method, s), getattr(method, "__name__", "custom")
     else:

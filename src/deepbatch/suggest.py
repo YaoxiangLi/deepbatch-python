@@ -14,7 +14,8 @@ from .registry import DATA_TYPES, _shipped
 
 INTEGRATED = ("scrna", "scatac", "spatial")  # Cells whose batches are joined without looking at the sample table.
 CELLS = (*INTEGRATED, "cytometry")
-BENCHMARK = "deepbatch benchmark on simulated, RNA-seq, proteomics and metabolomics data: "
+BENCHMARK = "deepbatch benchmark on simulated data and 14 public datasets: "
+TESTED = ("microarray", "rnaseq", "methylation", "proteomics", "metabolomics", "microbiome")  # Kinds of these datasets.
 REPEATS = "deepbatch benchmark, spread of repeated samples in two metabolomics sets: "
 GUIDANCE = "Published guidance, not our benchmark: "
 TRAN = GUIDANCE + "Tran et al. 2020, Genome Biology, https://doi.org/10.1186/s13059-019-1850-9"
@@ -22,10 +23,8 @@ LUECKEN = GUIDANCE + "Luecken et al. 2022, Nature Methods, https://doi.org/10.10
 YU = "Published guidance on RNA, protein and metabolite data, not our benchmark: " + (
     "Yu et al. 2023, Genome Biology, https://doi.org/10.1186/s13059-023-03047-z")
 WANG = GUIDANCE + "Wang and Lê Cao 2023, Briefings in Bioinformatics, https://doi.org/10.1093/bib/bbac622"
-# Comparisons in which ComBat did well, for data that our benchmark does not hold.
-COMBAT = {"microarray": GUIDANCE + "Chen et al. 2011, PLoS ONE, https://doi.org/10.1371/journal.pone.0017238",
-          "methylation": GUIDANCE + "Sun et al. 2011, BMC Medical Genomics, https://doi.org/10.1186/1755-8794-4-84",
-          "imaging": GUIDANCE + "Fortin et al. 2018, NeuroImage, https://doi.org/10.1016/j.neuroimage.2017.11.024"}
+# A comparison in which ComBat did well, for data that our benchmark does not hold.
+COMBAT = {"imaging": GUIDANCE + "Fortin et al. 2018, NeuroImage, https://doi.org/10.1016/j.neuroimage.2017.11.024"}
 
 
 def _cell_rules(data, s):
@@ -54,6 +53,13 @@ def _cell_rules(data, s):
 
 def _model_rules(data, s):
     """Methods that estimate batch from the study samples themselves."""
+    new = "" if data in TESTED else " Your data type is not part of it."
+    apart = ", and batch can be separated from the protected covariates." if s.protected else "."
+    yield "shrink", "Learns from all features how large the batch effect is" + apart, (
+        BENCHMARK + "the lowest average error of all methods." + new)
+    if s.ordered and s.most >= 10:
+        yield "drift", "The run order is known, so drift within batches can be removed too, without QC samples.", (
+            BENCHMARK + "a lower error than 'shrink' where values drift, and the same elsewhere." + new)
     if data == "microbiome":
         yield "mmuphin", "Allows for the many zeros in microbiome counts.", None
         if not s.numeric:
@@ -62,14 +68,13 @@ def _model_rules(data, s):
         yield "limma", ("Among the best for balanced designs in a comparison on such data, in which ComBat left more "
                         "batch variation than the others."), WANG
         return
-    new = "" if data in ("rnaseq", "proteomics", "metabolomics") else " Your data type is not part of it."
     if s.least >= 2:
-        yield "combat", "Every batch has two or more samples" + (
-            ", and batch can be separated from the protected covariates." if s.protected else "."), COMBAT.get(
-            data, BENCHMARK + "the lowest average error of the established methods." + new)
+        yield "combat", "The most used method, and every batch has the two or more samples it needs.", COMBAT.get(
+            data, BENCHMARK + "the lowest average error of the established methods, level with its variant "
+                                    "'recombat'." + new)
     yield "limma", ("A simpler choice when batches differ in level and not in spread." if s.least >= 2 else
                     "Can use a batch with a single sample, which ComBat cannot, but that sample then adds nothing to "
-                    "comparisons."), BENCHMARK + "the second lowest average error of the established methods." + new
+                    "comparisons."), BENCHMARK + "as good as ComBat on the real data, and worse on the simulated data." + new
     if s.least >= 2:
         yield "combat_seq", "Returns whole-number counts, for tools that need them.", None
     if s.controls:
@@ -81,8 +86,7 @@ def _model_rules(data, s):
     if s.curved:
         yield "neuroharmonize", f"Fits a smooth curve for {', '.join(s.curved)}, where ComBat fits a line.", None
     if s.whole and s.samples >= 8:
-        yield "waveica", "The run order is known, so drift within batches can be removed too.", (
-            REPEATS + "the least of all methods that use the run order.")
+        yield "waveica", "Looks for drift at several speeds, from fast to slow.", None
 
 
 def _bulk_rules(data, s):
@@ -127,6 +131,7 @@ def _facts(obs, batch, protected, reference, order, sample, controls, standards=
     met = b.groupby(obs[sample], sort=False).nunique() == b.nunique() if sample in obs else pd.Series(dtype=bool)
     return SimpleNamespace(
         design=design, separable=design.status != "confounded", samples=len(obs), least=design.batch_sizes.min(),
+        most=design.batch_sizes.max(),
         references=ref.groupby(b).sum().min(), others=(~ref).groupby(b).sum().min(), ordered=ordered,
         runs=run.where(ref).groupby(b).nunique().min() if ordered else 0, whole=ordered and run.is_unique,
         protected=protected, numeric=numeric, curved=[p for p in numeric if obs[p].nunique() > 10],

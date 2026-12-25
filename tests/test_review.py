@@ -60,7 +60,7 @@ class CorrectionTests(unittest.TestCase):
     def test_a_reference_column_about_something_else(self):
         x, obs = study()
         obs = obs.assign(reference="hg38", order=np.arange(len(obs)))
-        self.assertEqual(db.correct(x, obs, protected="group").method, "combat")
+        self.assertEqual(db.correct(x, obs, protected="group").method, "shrink")
         with tempfile.TemporaryDirectory() as d:
             db.report(x, obs, Path(d) / "r.html", protected="group", permutations=9)
             self.assertTrue((Path(d) / "r.html").exists())

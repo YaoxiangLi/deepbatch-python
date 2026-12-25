@@ -740,11 +740,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Experimental. Leaves data without a batch effect nearly unchanged.",
+  "note": "The default in Python. Judges every feature against its own noise, and learns from all features how many have a batch effect and how large it is. The R package still holds an earlier version, which gives other results.",
   "cite": "deepbatch",
   "doi": "",
-  "use_when": "Suits data with a weak or doubtful batch effect, because it leaves such data nearly unchanged.",
-  "avoid_when": "Is experimental, and corrects too little when shifts are hard to tell from noise."
+  "use_when": "Suits most bulk data, including tiny batches and batch effects in only a few features, and leaves data without a batch effect nearly unchanged.",
+  "avoid_when": "Moves whole batches, so it leaves drift within batches in place and is not made for single cells."
  },
  {
   "id": "ratio",
@@ -921,11 +921,11 @@
    "package": null
   },
   "licence": "",
-  "note": "Experimental. Followed by 'shrink' for the batches.",
+  "note": "Followed by 'shrink' for the batches themselves.",
   "cite": "deepbatch",
   "doi": "",
   "use_when": "Suits runs with a known order but without QC samples, to remove slow patterns that many features share and that follow the run beyond chance.",
-  "avoid_when": "Is experimental, and leaves drift in place in small batches or where the run order follows the groups."
+  "avoid_when": "Leaves drift in place in small batches, or where the run order follows the groups."
  },
  {
   "id": "ruvg",

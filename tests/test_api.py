@@ -185,23 +185,35 @@ class ApiTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             db.correct(x, obs.assign(group=obs.batch), method="shrink", protected="group")
 
-    def test_auto_uses_combat_and_warns_without_a_batch_effect(self):
+    def test_auto_uses_shrink_and_warns_without_a_batch_effect(self):
         def run(effect, seed):
             d = db.simulate({"effect": effect, "batches": 3, "features": 100}, seed=seed).observed
             r = db.correct(d.matrix, d.obs, protected="group")
             pd.testing.assert_frame_equal(r.matrix, db.correct(d.matrix, d.obs, method=r.method, protected="group").matrix)
-            return r.method, any("may add more noise" in w for w in r.warnings)
+            return r.method, any("too weak to matter" in w for w in r.warnings)
         null, dense = [run("null", i) for i in range(20)], [run("dense", i) for i in range(5)]
-        self.assertEqual({m for m, _ in null + dense}, {"combat"})
+        self.assertEqual({m for m, _ in null + dense}, {"shrink"})
         self.assertGreaterEqual(np.mean([w for _, w in null]), 0.9)
         self.assertFalse(any(w for _, w in dense))
 
-    def test_auto_falls_back_when_combat_cannot_run(self):
+    def test_auto_works_where_combat_cannot(self):
         keep = (self.obs.batch != self.obs.batch.iloc[0]) | (np.arange(len(self.obs)) == 0)
-        single = db.correct(self.x[keep], self.obs[keep], protected="group")
-        self.assertEqual(single.method, "limma")
-        self.assertIn("two samples", single.reason)
-        self.assertEqual(db.correct(self.x.iloc[:, :1], self.obs, protected="group").method, "limma")
+        for x, obs in ((self.x[keep], self.obs[keep]), (self.x.iloc[:, :1], self.obs)):
+            with self.assertRaises(ValueError):
+                db.correct(x, obs, method="combat", protected="group")
+            result = db.correct(x, obs, protected="group")
+            self.assertEqual(result.method, "shrink")
+            self.assertTrue(np.isfinite(result.matrix).all(axis=None))
+
+    def test_auto_mentions_drift_only_where_it_can_run(self):
+        def notes(obs):
+            return " ".join(db.correct(self.x, obs, protected="group").warnings)
+        obs = self.obs.drop(columns="reference", errors="ignore").assign(order=range(len(self.obs)))
+        self.assertGreaterEqual(obs.batch.value_counts().max(), 10)
+        self.assertIn("'drift' may also remove", notes(obs))
+        self.assertNotIn("'drift'", notes(obs.drop(columns="order")))
+        tied = obs.assign(group=obs.batch, reference=obs.groupby("batch").cumcount() < 3)
+        self.assertNotIn("'drift'", notes(tied))
 
     def test_undeclared_materials_hide_a_batch_effect_and_are_flagged(self):
         r = np.random.default_rng(3)
@@ -213,7 +225,7 @@ class ApiTests(unittest.TestCase):
         hidden, declared = db.correct(x, obs), db.correct(x, obs, protected="material")
         self.assertTrue(any("protect those columns too" in w for w in hidden.warnings))
         self.assertFalse(any("protect those columns too" in w for w in declared.warnings))
-        self.assertEqual({hidden.method, declared.method}, {"combat"})
+        self.assertEqual({hidden.method, declared.method}, {"shrink"})
 
     def test_options_reach_the_method_and_unknown_ones_are_refused(self):
         controls = list(self.x.columns[:9])
