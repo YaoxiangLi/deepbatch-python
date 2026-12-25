@@ -1,5 +1,0 @@
-injected_shift,method,repeats,rejection_rate,mcse
-0,guided_pca,200,0.045,0.0146954
-0,euclidean_permanova,200,0.035,0.0130278
-0.6,guided_pca,200,1,0
-0.6,euclidean_permanova,200,1,0

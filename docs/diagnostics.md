@@ -1,4 +1,4 @@
-# Estimates, benchmarks and pilots in detail
+# Estimates and benchmarks in detail
 
 This page is for readers who want the statistics behind the lower-level functions. For everyday use, start with the
 [guides](README.md).
@@ -21,8 +21,6 @@ print(benchmark_correction(quartet, protected=["group"], max_features=500))
 For user data, construct `Dataset(matrix, obs, scale, coverage=None)`. Use aligned sample IDs, a batch label and a Boolean test column. A subject column groups repeated visits for splitting. The analysis scale is continuous, counts (log2 CPM), intensity (log2 positive values), or methylated (log2 odds using coverage). Calibrate and apply a method directly with `fit_correction(x_train, obs_train, "combat", protected=["group"]).transform(x_test, obs_test)`. Transforms support known batches. The common-reference and QC-drift methods require a Boolean reference column identifying one common material in every batch. QC drift fits local linear trends in numeric injection order, clamps outside the calibration range and requires at least four distinct calibration QC orders per batch. Empirical Bayes ComBat estimates both location and scale on finite features and passes through features constant in a calibration batch. Feature selection uses calibration rows. Missing held-out values can make a method ineligible. All core matrices are in memory.
 
 `simulate` couples observed and batch-free outcomes through the same latent draws. It supports negative-binomial counts, continuous measurements and binomial methylated counts with coverage. Parameters control batch number, signal strength, sparsity scenario, scale changes, drift, dropout, group imbalance and repeated visits. Count dropout models technical zeros. Continuous dropout produces missing observations. Protected covariates and eligibility assumptions remain the analyst's responsibility.
-
-`python examples/paired_benchmarks.py` writes per-run results for 360 simulation runs and three real datasets. The study selects up to 500 features on calibration variance for the real benchmarks. Install `deepbatch[datasets]` for the SERRF workbook. CellBench needs base Rscript on PATH (or set RSCRIPT for the example). Downloads use pinned author repositories, SHA-256 checks and a local cache. See each catalog source for reuse terms. Other catalog entries document candidate designs for separate accession-specific preprocessing.
 
 Report simulation counterfactual RMSE alongside residual same-material disagreement and biological contrast error. On real data the contrast endpoint measures change from a held-out, within-batch contrast between the first two sorted material labels. Additive offsets preserve this contrast by construction. CellBench compares matched mixture and input mass. SERRF scores its 12 separate validation injections. Absolute biological recovery cannot be established from these endpoints. Batch-level t intervals are descriptive, especially with two protocols or a shared estimated center. Compare calibrated detection across independent simulation seeds. Repeated visits require a suitable independent unit for inference.
 
@@ -75,17 +73,11 @@ Use `python -m pip install ".[scib]"` for the scIB-metrics interface. Its depend
 
 Method references: [guided PCA](https://academic.oup.com/bioinformatics/article/29/22/2877/313226), [PERMANOVA](https://vegandevs.github.io/vegan/reference/adonis.html), [PERMDISP](https://vegandevs.github.io/vegan/reference/betadisper.html), [PVCA](https://bioconductor.org/packages/pvca), [variancePartition](https://bioconductor.org/packages/variancePartition), [scIB-metrics](https://scib-metrics.readthedocs.io/en/stable/api.html).
 
-### Experimental estimators and benchmarks
+### Experimental estimators
 
-For independent samples in two observed batches, `adaptive_location_test(data, batch, strata=group)` combines a sum and a maximum of squared within-stratum batch correlations to detect widespread and localized intensity shifts. Use categorical strata within which batch assignments are exchangeable, with both batches observed in each stratum. The function returns the two component p-values and a permutation-calibrated `omnibus_p` for the joint screen. Use a prespecified effect estimator such as `fit_batch` to quantify shifts and intervals on the relevant assay scale. The permutation test assumes exchangeability of the joint measurements under the null; unequal residual distributions can invalidate a mean-only interpretation.
-
-Run `python examples/adaptive_detection.py` to reproduce the [two-batch pilot](../examples/adaptive_detection_results.csv). Its 95% Wilson intervals quantify simulation uncertainty under the specific data-generating designs.
-
-- `pc_batch_share(data, batch, protected, clip_mad=3)` clips each feature at its median ±3 scaled median absolute deviations before PCA. This experimental GVA variant uses adjusted fixed-effects shares in the retained representation. Its benchmark asks how well that representation estimates a known clean full-space target under outliers.
+- `adaptive_location_test(data, batch, strata=group)` combines a sum and a maximum of squared within-stratum batch correlations, for independent samples in two observed batches, to detect widespread and localized intensity shifts. Use categorical strata within which batch assignments are exchangeable, with both batches observed in each stratum. It returns the two component p-values and a permutation-calibrated `omnibus_p` for the joint screen. Use a prespecified effect estimator such as `fit_batch` to quantify shifts and intervals on the relevant assay scale. The permutation test assumes exchangeability of the joint measurements under the null; unequal residual distributions can invalidate a mean-only interpretation.
+- `pc_batch_share(data, batch, protected, clip_mad=3)` clips each feature at its median ±3 scaled median absolute deviations before PCA, and uses adjusted fixed-effects shares in the retained representation.
 - `reference_contrast(data, batch, references, reference_batch, target="B", baseline="A", protected=metadata)` reports study-only, reference-mean, reference-median and inverse-variance-combined estimates of the signed B-minus-A shift. The combined estimate assumes independent study and reference errors and a transferable technical shift. Estimated weights are feature-specific. This is an experimental use of standard inverse-variance weighting.
-- Run `python examples/evaluation_suite.py` for clean, contaminated, mismatched-reference and null simulations. Add `--exports <export-directory>` to resample whole, standardized within-export reference residuals with a known injected shift. Run `python examples/evaluation_suite.py --detection` for an independent detection benchmark. Each scenario uses 200 simulation replicates with seed 2026. Compare RMSE within a target only. Monte Carlo SEs describe simulation uncertainty.
-
-Full results: [estimation RMSE](../examples/evaluation_results.csv) and [detection rates](../examples/detection_results.csv). In the contamination scenario the clipped PC score reduced RMSE for clean variance share from 0.119 to 0.073 relative to ordinary retained PCs. In clean data, full-space adjusted regression achieved 0.011 versus 0.028 for clipped PCs. Combining reference and study shifts improved clean-data RMSE from 0.256 to 0.221, but reference mismatch increased it from 0.259 to 0.328. These scenarios support conditional method choices.
 
 ### Assay inputs
 
@@ -98,20 +90,3 @@ Full results: [estimation RMSE](../examples/evaluation_results.csv) and [detecti
 | Shared references across batches | `reference_correct(data, batch, references, reference_batch)` uses offsets from a common material independently of biological labels. `reference_dispersion(references, reference_batch)` estimates the root sum of feature variances in each batch. Use separate reference replicates to evaluate correction. |
 
 The matrix fit requires finite dense data. This release provides transformed-scale diagnostics for count and methylation assays.
-
-## Reproduce the pilot
-
-### Batch magnitude
-
-Run `python examples/batch_magnitude.py` for a CSV of bias, RMSE, pointwise interval coverage, sparse-feature recovery and Monte Carlo standard errors. Each scenario has 200 independent simulations. Known truth uses the variance of the injected shifts after removing the true within-group means, on a population sampled uniformly over the designed rows with unit noise variance per feature. The total denominator includes biological signal, technical signal, their covariance and noise. The remaining denominator includes unique technical signal and noise.
-
-The [recorded results](../examples/batch_magnitude_results.csv) cover 32 scenarios (seed 2026). With 120 samples, 100 features, 80% of cases and 20% of controls in batch B, and zero true batch shift, raw remaining-share bias was 0.00846 (Monte Carlo SE 0.000086). Adjusted bias was −0.000013 (SE 0.000087). In the same design with five shifted features, ranking by partial R² recovered 98.5% of them among the top five (SE 0.37 percentage points). At 40 samples, recovery fell to 68.5% (SE 1.24 points). These simulations use independent Gaussian errors and additive shifts.
-
-Run `python examples/batch_magnitude.py --scaling` for median fit time over three runs and peak traced allocations during fitting. On the development machine with one BLAS thread, 200 × 100, 1,000 × 100, 1,000 × 1,000 and 2,000 × 2,000 matrices took 0.002, 0.003, 0.015 and 0.071 seconds and peaked at 0.55, 2.48, 23.11 and 91.94 MiB, respectively. Tracing starts after input creation and excludes untraced native memory.
-
-### Contrast distortion
-
-Run `python examples/benchmark.py` after installation. It simulates paired clean and batch-affected matrices, holds the biology and noise fixed, varies batch imbalance, and scores predicted distortion and corrected group differences against the hidden clean contrast. In this particular additive fit the last two estimation errors have the same magnitude by construction. This pilot exercises the estimator under its assumptions. Independent reference materials and additional noise models are needed to evaluate transfer across assays.
-
-Run `python -m unittest discover -s tests -v` to check numerical and input-handling behavior.
-

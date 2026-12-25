@@ -83,6 +83,10 @@
   "text": "Johnson WE, Li C, Rabinovic A (2007). Adjusting batch effects in microarray expression data using empirical Bayes methods. Biostatistics 8(1), 118-127. https://doi.org/10.1093/biostatistics/kxj037",
   "bibtex": "@article{Johnson2007,\n  author = {Johnson, W. Evan and Li, Cheng and Rabinovic, Ariel},\n  title = {{Adjusting batch effects in microarray expression data using empirical Bayes methods}},\n  journal = {Biostatistics},\n  year = {2007},\n  volume = {8},\n  number = {1},\n  pages = {118--127},\n  doi = {10.1093/biostatistics/kxj037},\n  url = {https://doi.org/10.1093/biostatistics/kxj037}\n}"
  },
+ "10.1093/biostatistics/kxw041": {
+  "text": "Stephens M (2017). False discovery rates: a new deal. Biostatistics 18(2), 275-294. https://doi.org/10.1093/biostatistics/kxw041",
+  "bibtex": "@article{Stephens2017,\n  author = {Stephens, Matthew},\n  title = {{False discovery rates: a new deal}},\n  journal = {Biostatistics},\n  year = {2017},\n  volume = {18},\n  number = {2},\n  pages = {275--294},\n  doi = {10.1093/biostatistics/kxw041},\n  url = {https://doi.org/10.1093/biostatistics/kxw041}\n}"
+ },
  "10.1186/s13059-023-03047-z": {
   "text": "Yu Y, Zhang N, Mai Y, et al. (2023). Correcting batch effects in large-scale multiomics studies using a reference-material-based ratio method. Genome Biology 24(1), 201. https://doi.org/10.1186/s13059-023-03047-z",
   "bibtex": "@article{Yu2023,\n  author = {Yu, Ying and Zhang, Naixin and Mai, Yuanbang and Ren, Luyao and Chen, Qiaochu and Cao, Zehui and Chen, Qingwang and Liu, Yaqing and Hou, Wanwan and Yang, Jingcheng and Hong, Huixiao and Xu, Joshua and Tong, Weida and Dong, Lianhua and Shi, Leming and Fang, Xiang and Zheng, Yuanting},\n  title = {{Correcting batch effects in large-scale multiomics studies using a reference-material-based ratio method}},\n  journal = {Genome Biology},\n  year = {2023},\n  volume = {24},\n  number = {1},\n  pages = {201},\n  doi = {10.1186/s13059-023-03047-z},\n  url = {https://doi.org/10.1186/s13059-023-03047-z}\n}"

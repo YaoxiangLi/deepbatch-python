@@ -257,7 +257,7 @@ CELL_SETS = {"pancreas": "Pancreas, 9 techniques", "immune": "Immune cells, 10 b
 
 
 def results(name):
-    return pd.read_csv(HERE.parent / "examples" / name)
+    return pd.read_csv(HERE.parent / "benchmarks" / name)
 
 
 def keep(fig, name):

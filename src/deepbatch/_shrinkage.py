@@ -1,6 +1,9 @@
 """Batch shifts and spread, shrunk towards no change. The default correction.
 
 Every feature is judged against its own noise. A few noisy features would otherwise hide the batch effect of all others.
+The idea is not new: shifts are shrunk with a mixture prior learned from all features, as in ashr (Stephens 2017,
+doi 10.1093/biostatistics/kxw041), and noise variances are moderated as in limma (Smyth 2004, doi 10.2202/1544-6115.1027).
+Here both are applied to batch shifts, with a test before and the spread after. The code is our own.
 """
 from dataclasses import dataclass
 
@@ -12,7 +15,7 @@ from scipy.stats import chi2
 from ._table import CORRECT_METHODS
 from .model import _dummies, _labels, _matrix, fit_batch
 
-DOUBT = 10  # How many extra features without a batch effect the prior starts with.
+DOUBT = 10  # How many extra features without a batch effect the prior starts with, as in ashr.
 ALPHA = 0.05  # Shifts are corrected only if a test of any batch effect falls below this.
 ENOUGH = 50000  # Shifts from which the prior is learned. Wide data give an even sample of features.
 

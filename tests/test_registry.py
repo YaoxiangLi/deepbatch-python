@@ -16,7 +16,7 @@ from deepbatch import suggest
 from deepbatch.registry import DATA_TYPES, _shipped
 
 HAS_MPL = importlib.util.find_spec("matplotlib") is not None
-RESULTS = Path(__file__).parents[1] / "examples" / "correction_benchmark_results.csv"
+RESULTS = Path(__file__).parents[1] / "benchmarks" / "correction_benchmark_results.csv"
 BULK = RESULTS.with_name("bulk_benchmark_results.csv")
 
 
@@ -48,12 +48,12 @@ class RegistryTests(unittest.TestCase):
 
     def test_references_come_once_and_need_no_network(self):
         with mock.patch.object(socket, "socket", side_effect=AssertionError("network used")):
-            out = db.cite_methods(["ruvg", "ruvseq", "combat", "shrink", "center_mean", "zscore"]).split("\n")
+            out = db.cite_methods(["ruvg", "ruvseq", "combat", "drift", "center_mean", "zscore"]).split("\n")
             bib = db.cite_methods(db.list_methods().id, bibtex=True)
         self.assertEqual(len(out), 4)
         self.assertTrue(out[0].startswith("Risso D, Ngai J, Speed TP, Dudoit S (2014). Normalization of RNA-seq data"))
         self.assertTrue(out[1].endswith("https://doi.org/10.1093/biostatistics/kxj037"))
-        self.assertEqual(out[2:], ["shrink: part of deepbatch itself. Cite the package and its version.",
+        self.assertEqual(out[2:], ["drift: part of deepbatch itself. Cite the package and its version.",
                                    "center_mean, zscore: standard practice, without a paper to cite."])
         self.assertEqual(db.cite_methods("combat"), out[1])
         keys = re.findall(r"^@(?:article|incollection)\{([A-Za-z]+\d{4}[a-z]?),$", bib, re.M)
@@ -79,7 +79,7 @@ class RegistryTests(unittest.TestCase):
 
         doi, cite = (db.list_methods().set_index("id")[c] for c in ("doi", "cite"))
         tied = d.obs.assign(group=d.obs.batch).drop(columns="reference")
-        compared = {"pcr", "dispersion", "silhouette", "feature_scale", "limma", "combat", "ratio"}
+        compared = {"pcr", "dispersion", "silhouette", "feature_scale", "limma", "combat", "shrink", "ratio"}
         # Where batch and group overlap completely, most methods cannot run and are not cited. A user's own function
         # has no paper, whatever its name.
         for obs, options, used in ((d.obs, {}, compared), (d.obs, {"method": "qc_drift"}, compared | {"qc_drift"}),

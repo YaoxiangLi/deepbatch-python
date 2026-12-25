@@ -66,8 +66,8 @@ deepbatch report table.csv samples.csv --type proteomics --protect group -o repo
 
 ## Good to know
 
-`correct` picks `shrink`, our own method, unless the design asks for another. It removes no more than the data support, so
-data without a batch effect stay nearly as they are. In our benchmark it did as well as ComBat on real data, and better on
+`correct` picks `shrink` unless the design asks for another. It applies the idea of [ashr](https://doi.org/10.1093/biostatistics/kxw041)
+(Stephens 2017) to batch shifts: it removes no more than the data support, so data without a batch effect stay nearly as they are. In our benchmark it did as well as ComBat on real data, and better on
 simulated data. `correct(x, obs, method="combat")` gives the classic.
 
 Corrected values suit plots, clustering and prediction. To find features that differ between groups, use `test_groups` on the

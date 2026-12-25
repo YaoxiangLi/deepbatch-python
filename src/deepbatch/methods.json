@@ -740,9 +740,9 @@
    "package": null
   },
   "licence": "",
-  "note": "The default in Python. Judges every feature against its own noise, and learns from all features how many have a batch effect and how large it is. The R package still holds an earlier version, which gives other results.",
-  "cite": "deepbatch",
-  "doi": "",
+  "note": "The default in Python. Applies the idea of ashr (Stephens 2017) to batch shifts, with our own code: judges every feature against its own noise, and learns from all features how many have a batch effect and how large it is. The R package still holds an earlier version, which gives other results.",
+  "cite": "Stephens 2017, Biostatistics",
+  "doi": "10.1093/biostatistics/kxw041",
   "use_when": "Suits most bulk data, including tiny batches and batch effects in only a few features, and leaves data without a batch effect nearly unchanged.",
   "avoid_when": "Moves whole batches, so it leaves drift within batches in place and is not made for single cells."
  },

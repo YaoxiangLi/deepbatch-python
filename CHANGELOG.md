@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 (2026-12-25)
+
+- **Credit where it is due.** `shrink` applies the idea of `ashr` (Stephens 2017) to batch shifts, and `test_groups` is the mixed
+  model of limma (Smyth, Michaud and Scott 2005). Version 0.5.0 called `shrink` our own method. `cite_methods("shrink")` now
+  gives the paper. No result changes.
+- The benchmark scripts are in `benchmarks/`, and the first pilots are gone.
+
 ## 0.5.0 (2026-12-24)
 
 - **`correct` now picks `shrink` instead of ComBat.** It passed four rules that were set before a new benchmark ran on 1,000

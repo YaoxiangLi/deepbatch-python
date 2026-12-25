@@ -1,7 +1,7 @@
 # Benchmarks
 
 Which methods work, and when? We tested 55 of them: 18 that find batch effects and 37 that remove them. The rules of each
-benchmark were written down before it ran, and they stand at the top of its script in `examples/`. One rule was changed after
+benchmark were written down before it ran, and they stand at the top of its script in `benchmarks/`. One rule was changed after
 a first run, and [that section](#single-cells) says so.
 
 - [Finding a batch effect](#finding-a-batch-effect)
@@ -89,7 +89,8 @@ data without a batch effect.
 
 ### Testing for group differences
 
-Do not run a t-test on corrected values. `test_groups` works on the original data, with batch in the model:
+Do not run a t-test on corrected values. `test_groups` works on the original data, with batch in the model. It is the mixed model
+of limma (`duplicateCorrelation` followed by `eBayes`) in Python, so the gains below are limma's idea and not ours:
 
 ![False positives and real differences found by each kind of test](figures/benchmark_tests.png)
 
@@ -290,6 +291,6 @@ So use the default to start, and `compare_methods` to check it on your own data.
 | Controls and standards | `helper_benchmark.py` | `helper_benchmark_results.csv` |
 | Single cells | `cell_benchmark.py`, `cell_benchmark.R` | `cell_benchmark_results.csv` |
 
-All are in `examples/`. `bulk_tables.py` and `benchmark_tables.py` turn raw results into these tables,
+All are in `benchmarks/`. `bulk_tables.py` and `benchmark_tables.py` turn raw results into these tables,
 `sealed_data.R` and `sealed_data.py` prepare the 14 datasets, and `python docs/build.py benchmark`
 draws the figures from them.
