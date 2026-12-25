@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-24)
 
 - **`correct` now picks `shrink` instead of ComBat.** It passed four rules that were set before a new benchmark ran on 1,000
   simulated studies and 14 public datasets. `method="combat"` gives the results of earlier versions.
